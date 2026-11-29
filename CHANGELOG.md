@@ -14,9 +14,9 @@ Wisp builds with Kiln. Existing callers don't need to change.
   workspaces (so their libraries come too) and fetches RapidJSON, stb and
   hamr, each at its pin, into the checkout's `.kiln/` folder. The `wisp`
   plugin's modules are `wisp` (the UI and its renderer on Hearth's GPU
-  layer), `fonts`, `applet` and `gallery` (with the `wisp_applet` feature)
-  and `im` (with `wisp_applet` or `wisp_im`); `wisp_text` is a plugin of
-  its own; each suite is a target. A Kiln workspace that includes Wisp's
+  layer), `fonts` and `applet` (with the `wisp_applet` feature) and `im`
+  (with `wisp_applet` or `wisp_im`); `wisp_text` is a plugin of its own,
+  and so are the gallery and each suite, each with its target. A Kiln workspace that includes Wisp's
   and Hearth's or tmath's itself, or has a plugin for one of their
   libraries, uses its own. The CMake build stays, at the same pins; its
   examples build in `build-cmake/`, because `build/` holds the Kiln

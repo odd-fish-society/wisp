@@ -1,0 +1,16 @@
+// wisp_gallery: the sample applet that shows every widget, the dock, the
+// code editor, a graph, the charts and the document view.
+
+const flags = require "build/flags"
+
+plugin "wisp_gallery" {
+    enabled_by_default = false,
+    public_deps = { "wisp", "hearth" },
+}
+
+module "gallery" {
+    sources = glob("../../gallery/src/*.cpp"),
+    deps = { private = { "wisp/applet", "wisp/im", "hearth/default_host" } },
+    flags = flags.flags,
+    cpp_std = "c++20",
+}

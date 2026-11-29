@@ -2,7 +2,7 @@
 // charts and the document view, on hearth::App.
 target "wisp_gallery" {
     platforms = { "linux" },
-    enable_plugins = { "wisp", "wisp_text", "hearth", "tmath", "glm", "rapidjson", "stb", "stb_image", "glfw", "vulkan_headers", "volk", "vma", "loom", "blake3", "spirv_cross", "hamr" },
+    enable_plugins = { "wisp_gallery", "wisp", "wisp_text", "hearth", "tmath", "glm", "rapidjson", "stb", "stb_image", "glfw", "vulkan_headers", "volk", "vma", "loom", "blake3", "spirv_cross", "hamr" },
     features = { hearth_app = "1", wisp_applet = "1" },
-    link = { "wisp/gallery" },
+    link = { "wisp_gallery/gallery" },
 }

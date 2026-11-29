@@ -4,11 +4,12 @@
 //             a torn-out dock window needs and Hearth's host functions
 //   fonts     the house faces built in (JetBrains Mono and TinyIcons)
 //   applet    Wisp as a program of its own on hearth::App
-//   gallery   the sample that shows every widget (wisp_gallery)
 //   im        the immediate-mode layer
 // A module may not name a plugin its target hasn't enabled, and the applet
-// needs hearth/app, so fonts, applet and gallery are declared only with the
-// wisp_applet feature, and im with wisp_applet or wisp_im.
+// needs hearth/app, so fonts and applet are declared only with the
+// wisp_applet feature, and im with wisp_applet or wisp_im. The gallery, a
+// program, is the wisp_gallery plugin: a main in this plugin's library could
+// be linked into any program using it.
 
 const flags = require "build/flags"
 
@@ -48,14 +49,6 @@ if (flags.applet) {
         sources = glob("../../applet/src/**/*.cpp"),
         public_includes = { "../../applet/src" },
         deps = { public = { "wisp/wisp", "wisp/fonts", "hearth/app" } },
-        flags = flags.flags,
-        public_link_flags = flags.link_flags,
-        cpp_std = "c++20",
-    }
-    module "gallery" {
-        sources = glob("../../gallery/src/*.cpp"),
-        public_includes = {},
-        deps = { public = { "wisp/applet", "wisp/im", "hearth/default_host" } },
         flags = flags.flags,
         public_link_flags = flags.link_flags,
         cpp_std = "c++20",

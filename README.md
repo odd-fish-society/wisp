@@ -175,9 +175,10 @@ widget reflector and the focus overlay (the `shipping` config does too), and
 `--feature werror=1` makes warnings errors, as CI builds. `--dependency
 <name>=<dir>` builds against a local checkout. The `wisp` plugin's modules
 are `wisp/wisp` (the UI with its renderer on Hearth's GPU layer),
-`wisp/fonts`, `wisp/applet` and `wisp/gallery` (with `--feature
-wisp_applet=1` and Hearth's `hearth_app`) and `wisp/im` (with
-`wisp_applet` or `wisp_im`); the `wisp_text` plugin's is `wisp_text/wisp_text`.
+`wisp/fonts` and `wisp/applet` (with `--feature wisp_applet=1` and Hearth's
+`hearth_app`) and `wisp/im` (with `wisp_applet` or `wisp_im`); the
+`wisp_text` plugin's is `wisp_text/wisp_text`, and the gallery is the
+`wisp_gallery` plugin's.
 A Kiln workspace (Kiln 0.6 or later) includes Wisp's with
 `workspaces = { { path = "libs/wisp" } }`: where it includes Hearth or tmath
 itself, or has a plugin for one of their libraries, its own is used.

@@ -10,9 +10,9 @@
 // Features (`--feature name=1`):
 //   werror            warnings are errors (what CI builds with)
 //   no_debug_tools    build without the developer tools
-//   wisp_applet       declare wisp/fonts, wisp/applet, wisp/gallery and
-//                     wisp/im (the applet needs hearth/app: with Hearth's
-//                     hearth_app feature)
+//   wisp_applet       declare wisp/fonts, wisp/applet and wisp/im (the
+//                     applet needs hearth/app: with Hearth's hearth_app
+//                     feature)
 //   wisp_im           declare wisp/im
 
 let conf = config.config
