@@ -1,0 +1,20 @@
+// wisp_rhi_gpu_tests: the renderer on this machine's Vulkan device
+// (lavapipe in CI), and the applet drawing into hearth::App's offscreen
+// image.
+
+const flags = require "build/flags"
+
+plugin "wisp_rhi_gpu_tests" {
+    enabled_by_default = false,
+    public_deps = { "wisp", "hearth", "hamr", "volk", "vma", "loom", "vulkan_headers" },
+}
+
+module "tests" {
+    sources = { "../../tests/main.cpp", "../../tests/RhiGpuTests.cpp", "../../tests/AppletGpuTests.cpp" },
+    deps = {
+        private = { "wisp/wisp", "wisp/applet", "wisp/im", "hearth/default_host", "hamr/test", "volk/volk", "vma/vma",
+            "loom/loom", "vulkan_headers/vulkan_headers" },
+    },
+    flags = flags.flags,
+    cpp_std = "c++20",
+}

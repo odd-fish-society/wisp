@@ -1,15 +1,19 @@
-// Wisp's suite for hamr (github.com/Aosiee/hamr): `hamr run` here.
+// Wisp's suite for hamr (github.com/odd-fish-society/hamr): `hamr run` here.
 //
-// Each configuration builds in its own build-hamr-<name> directory and runs
-// both suite binaries' cases side by side. The fast tier is GCC release and
+// Each configuration builds with Kiln (its binaries copied into
+// build-kiln-<name>/, since Kiln writes every build of a config to one bin
+// folder) or, with `--set builder=cmake`, with CMake in build-hamr-<name>/,
+// and runs both suite binaries' cases side by side. The fast tier is GCC release and
 // debug and a Clang release; the nightly tier adds the address and
 // undefined-behaviour sanitizers and a build without the debug tools.
 //
 //     hamr run                       the fast tier
 //     hamr run --tier nightly        every configuration
-//     hamr run --set hamrDir=<dir>   a local hamr checkout instead of fetching
+//     hamr run --set builder=cmake   built with CMake
+//     hamr run --set kiln=<path>     another Kiln binary (default: kiln on PATH)
+//     hamr run --set hamrDir=<dir>   (CMake) a local hamr checkout instead of fetching
 //
-// The same goes for every other dependency: hearthDir, tmathDir, glmDir,
+// The same goes, with CMake, for every other dependency: hearthDir, tmathDir, glmDir,
 // rapidjsonDir, stbDir, glfwDir and vulkanHeadersDir. Hearth's GLFW builds
 // with its null platform only, as in CI: no display or window-system
 // libraries needed.
@@ -20,6 +24,8 @@ type Context = hamr.Context
 const suite = hamr.suite("wisp", { budgets = { fast = 180, nightly = 600 } })
 const gcc = suite:var("gcc", "g++")
 const clang = suite:var("clang", "clang++")
+const builder = suite:var("builder", "kiln")
+const kiln = suite:var("kiln", "kiln")
 
 // Each local checkout and the CMake cache entry it sets.
 const checkouts: { { name: string, option: string } } = {
@@ -41,29 +47,60 @@ for (_, c in checkouts) {
 	}
 }
 
-type Config = { name: string, cxx: string, type: string, flags: { string }, tier: string, sanitizer: string? }
+// type and flags are CMake's; config, features and clang are Kiln's.
+type Config = { name: string, cxx: string, type: string, flags: { string }, tier: string, sanitizer: string?,
+	config: string, features: { string }?, clang: boolean? }
 
 const configs: { Config } = {
-	{ name = "gcc-release", cxx = gcc, type = "Release", flags = {}, tier = "fast" },
-	{ name = "gcc-debug", cxx = gcc, type = "Debug", flags = {}, tier = "fast" },
-	{ name = "clang-release", cxx = clang, type = "Release", flags = {}, tier = "fast" },
-	{ name = "no-debug-tools", cxx = gcc, type = "Debug", flags = { "-DWISP_DEBUG_TOOLS=OFF" }, tier = "nightly" },
-	{ name = "asan", cxx = gcc, type = "RelWithDebInfo", flags = { "-DWISP_SANITIZE=address" }, tier = "nightly", sanitizer = "address" },
-	{ name = "ubsan", cxx = gcc, type = "RelWithDebInfo", flags = { "-DWISP_SANITIZE=undefined" }, tier = "nightly", sanitizer = "undefined" },
+	{ name = "gcc-release", cxx = gcc, type = "Release", flags = {}, tier = "fast", config = "release" },
+	{ name = "gcc-debug", cxx = gcc, type = "Debug", flags = {}, tier = "fast", config = "dev" },
+	{ name = "clang-release", cxx = clang, type = "Release", flags = {}, tier = "fast", config = "release", clang = true },
+	{ name = "no-debug-tools", cxx = gcc, type = "Debug", flags = { "-DWISP_DEBUG_TOOLS=OFF" }, tier = "nightly", config = "dev", features = { "no_debug_tools=1" } },
+	{ name = "asan", cxx = gcc, type = "RelWithDebInfo", flags = { "-DWISP_SANITIZE=address" }, tier = "nightly", sanitizer = "address", config = "dev-asan" },
+	{ name = "ubsan", cxx = gcc, type = "RelWithDebInfo", flags = { "-DWISP_SANITIZE=undefined" }, tier = "nightly", sanitizer = "undefined", config = "dev-ubsan" },
 }
 
-const kPaths = { "src/**", "text/**", "rhi/**", "fonts/**", "im/**", "applet/**", "gallery/**", "tests/**", "CMakeLists.txt" }
+const kPaths = { "src/**", "text/**", "rhi/**", "fonts/**", "im/**", "applet/**", "gallery/**", "tests/**", "CMakeLists.txt",
+	"kiln.workspace.cluau", "build/*.cluau", "plugins/**" }
+const kBinaries = { "wisp_tests", "wisp_text_tests" }
 
 for (_, c in configs) {
-	const dir = `build-hamr-{c.name}`
+	const dir = if (builder == "cmake") `build-hamr-{c.name}` else `build-kiln-{c.name}`
 	suite:step(`build:{c.name}`, {
 		tier = c.tier,
-		doc = `Configures and builds Wisp and its suite ({c.cxx}, {c.type}).`,
+		doc = if (builder == "cmake") `Configures and builds Wisp and its suite with CMake ({c.cxx}, {c.type}).`
+			else `Builds Wisp and its suite with Kiln ({c.config}{if (c.clang) ", Clang" else ""}).`,
 		resources = { exclusive = true },
 		timeout = 1200,
 		budget = if (c.sanitizer != nil) 120 else 60,
 		paths = kPaths,
 		run = function(ctx: Context) {
+			if (builder != "cmake") {
+				// The targets first: --feature and --tool take every value after them.
+				const build = { kiln, "build" }
+				for (_, b in kBinaries) {
+					table.insert(build, b)
+				}
+				for (_, a in { "--config", c.config, "--feature", "null_platform=1", "--feature", "werror=1", "-j", tostring(host.cores()) }) {
+					table.insert(build, a)
+				}
+				for (_, f in c.features or {}) {
+					table.insert(build, "--feature")
+					table.insert(build, f)
+				}
+				if (c.clang) {
+					for (_, t in { "cxx=clang++", "cc=clang" }) {
+						table.insert(build, "--tool")
+						table.insert(build, t)
+					}
+				}
+				ctx:run(build)
+				ctx:run({ "mkdir", "-p", dir })
+				for (_, b in kBinaries) {
+					ctx:run({ "cp", `.kiln/out/linux-{c.config}/bin/{b}`, `{dir}/{b}` })
+				}
+				return
+			}
 			const configure = { "cmake", "-S", ".", "-B", dir, "-G", "Ninja", `-DCMAKE_BUILD_TYPE={c.type}`, `-DCMAKE_CXX_COMPILER={c.cxx}`, "-DHEARTH_NULL_PLATFORM_ONLY=ON" }
 			for (_, flag in checkoutFlags) {
 				table.insert(configure, flag)
@@ -75,7 +112,7 @@ for (_, c in configs) {
 			ctx:run({ "cmake", "--build", dir, "-j", tostring(host.cores()) })
 		},
 	})
-	for (_, binary in { "wisp_tests", "wisp_text_tests" }) {
+	for (_, binary in kBinaries) {
 		hamr.tests(suite, `{binary}:{c.name}`, {
 			doc = "The suite, each case in its own worker process.",
 			tier = c.tier,

@@ -1,13 +1,17 @@
-# Builds Wisp and runs its suite in each configuration it is checked in:
-# GCC and Clang, Debug and Release, without the debug tools, and the
-# address and undefined-behaviour sanitizers; the GPU cases and the gallery's
-# offscreen capture on Mesa's lavapipe; and the committed UI shader SPIR-V
-# and built-in faces against their sources.
+# Builds Wisp with Kiln and runs its suite in each configuration it is
+# checked in: GCC and Clang, release and dev, without the debug tools, and
+# the address and undefined-behaviour sanitizers, warnings as errors; the GPU
+# cases and the gallery's offscreen capture on Mesa's lavapipe. One job builds
+# and runs it with CMake instead, so the CMake build can't break unnoticed,
+# and one checks the committed UI shader SPIR-V and built-in faces against
+# their sources.
 #
-# hamr (the suite's test library) is checked out at the commit
-# CMakeLists.txt pins; Hearth, tmath, RapidJSON and stb (and, through them,
-# GLFW, Vulkan-Headers and glm) are fetched at theirs. GLFW builds with its
-# null platform only, so the runner needs no X11 or Wayland libraries.
+# Kiln fetches Hearth and tmath and includes their workspaces, so their
+# dependencies (GLFW, Vulkan-Headers, volk, the Vulkan Memory Allocator,
+# loom, BLAKE3, SPIRV-Cross, stb, glm) come too, with RapidJSON, stb and
+# hamr (the suite's test library), at the commits the workspaces pin; the
+# setup-kiln action caches them between runs. GLFW builds with its null
+# platform only, so the runner needs no X11 or Wayland libraries.
 name: Linux
 
 # dev is where streams land and every push is checked. main moves only to a
@@ -25,7 +29,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  kiln:
     name: ${{ matrix.name }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
@@ -33,68 +37,62 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: gcc release,       cxx: g++,     type: Release }
-          - { name: gcc debug,         cxx: g++,     type: Debug }
-          - { name: clang release,     cxx: clang++, type: Release }
-          - { name: no debug tools,    cxx: g++,     type: Debug,          flags: -DWISP_DEBUG_TOOLS=OFF }
-          - { name: address sanitizer, cxx: g++,     type: RelWithDebInfo, flags: -DWISP_SANITIZE=address }
-          - { name: ub sanitizer,      cxx: g++,     type: RelWithDebInfo, flags: -DWISP_SANITIZE=undefined }
+          - { name: gcc release,       config: release,   args: '' }
+          - { name: gcc dev,           config: dev,       args: '' }
+          - { name: clang release,     config: release,   args: '--tool cxx=clang++ --tool cc=clang' }
+          - { name: no debug tools,    config: dev,       args: '--feature no_debug_tools=1' }
+          - { name: address sanitizer, config: dev-asan,  args: '' }
+          - { name: ub sanitizer,      config: dev-ubsan, args: '' }
+    env:
+      BIN: .kiln/out/linux-${{ matrix.config }}/bin
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
     steps:
       - uses: actions/checkout@v5
 
-      - name: The pinned hamr commit
-        id: pins
-        run: echo "hamr=$(sed -n 's/^set(WISP_HAMR_COMMIT \([0-9a-f]*\).*/\1/p' CMakeLists.txt)" >> "$GITHUB_OUTPUT"
-
-      - name: Check out hamr
-        uses: actions/checkout@v5
+      - uses: odd-fish-society/kiln/.github/actions/setup-kiln@v0.6.0
+        id: kiln
         with:
-          repository: Aosiee/hamr
-          ref: ${{ steps.pins.outputs.hamr }}
-          path: external/hamr
+          version: 0.6.0
+
+      - name: Check the manifests
+        run: kiln check --defs "$(dirname "${{ steps.kiln.outputs.kiln }}")/../types/build.d.luau"
 
       # The sanitizers' shadow memory does not fit beside the runner's
       # default address randomisation.
       - name: Reduce address randomisation
-        if: contains(matrix.flags, 'WISP_SANITIZE')
+        if: startsWith(matrix.config, 'dev-')
         run: sudo sysctl -w vm.mmap_rnd_bits=28
 
-      - name: Configure
-        run: |
-          ${{ matrix.cxx }} --version
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.type }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} \
-            -DWISP_HAMR_DIR="$GITHUB_WORKSPACE/external/hamr" -DHEARTH_NULL_PLATFORM_ONLY=ON ${{ matrix.flags }}
-
       - name: Build
-        run: cmake --build build -j "$(nproc)"
+        run: |
+          kiln build wisp_text_tests wisp_tests wisp_rhi_gpu_tests wisp_gallery --config ${{ matrix.config }} \
+            ${{ matrix.args }} --feature null_platform=1 --feature werror=1 -j "$(nproc)" --progress plain
 
       - name: Test
-        env:
-          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
         run: |
-          timeout 10m build/wisp_tests
-          timeout 10m build/wisp_text_tests
+          timeout 10m $BIN/wisp_tests
+          timeout 10m $BIN/wisp_text_tests
 
-      # The GPU case on Mesa's software rasterizer. Not under the
+      # The GPU cases on Mesa's software rasterizer. Not under the
       # sanitizers: the driver is not built with them.
       - name: Install lavapipe
-        if: "!contains(matrix.flags, 'WISP_SANITIZE')"
+        if: "!startsWith(matrix.config, 'dev-')"
         run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers
 
       - name: GPU test
-        if: "!contains(matrix.flags, 'WISP_SANITIZE')"
-        run: timeout 10m build/wisp_rhi_gpu_tests
+        if: "!startsWith(matrix.config, 'dev-')"
+        run: timeout 10m $BIN/wisp_rhi_gpu_tests
 
       # The gallery offscreen, twice, then with its immediate Widgets panel:
       # each run must capture (exit 0 and a sidecar), and the three captures
       # must be the same pixels.
       - name: Gallery capture
-        if: "!contains(matrix.flags, 'WISP_SANITIZE')"
+        if: "!startsWith(matrix.config, 'dev-')"
         run: |
           for run in 1 2 immediate; do
             widgets=retained
             if [ "$run" = immediate ]; then widgets=immediate; fi
-            timeout 5m build/wisp_gallery --display-mode offscreen --render-target 1280x800 \
+            timeout 5m $BIN/wisp_gallery --display-mode offscreen --render-target 1280x800 \
               --capture-ui "gallery-$run.png" --min-frames 30 --frames 300 --widgets "$widgets"
             test -s "gallery-$run.png.json"
           done
@@ -105,12 +103,46 @@ jobs:
           test "$(hash gallery-1.png.json)" = "$(hash gallery-immediate.png.json)"
 
       - name: Keep the gallery capture
-        if: "!contains(matrix.flags, 'WISP_SANITIZE') && always()"
+        if: "!startsWith(matrix.config, 'dev-') && always()"
         uses: actions/upload-artifact@v4
         with:
           name: gallery ${{ matrix.name }}
           path: gallery-*.png*
           if-no-files-found: ignore
+
+  cmake:
+    name: CMake (gcc release)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: The pinned hamr commit
+        id: pins
+        run: echo "hamr=$(sed -n 's/^set(WISP_HAMR_COMMIT \([0-9a-f]*\).*/\1/p' CMakeLists.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out hamr
+        uses: actions/checkout@v5
+        with:
+          repository: odd-fish-society/hamr
+          ref: ${{ steps.pins.outputs.hamr }}
+          path: external/hamr
+
+      - name: Build
+        run: |
+          cmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Release \
+            -DWISP_HAMR_DIR="$GITHUB_WORKSPACE/external/hamr" -DHEARTH_NULL_PLATFORM_ONLY=ON
+          cmake --build build-cmake -j "$(nproc)"
+
+      - name: Test
+        run: |
+          timeout 10m build-cmake/wisp_tests
+          timeout 10m build-cmake/wisp_text_tests
+
+      - name: GPU test
+        run: |
+          sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers
+          timeout 10m build-cmake/wisp_rhi_gpu_tests
 
   shaders:
     name: shader SPIR-V and faces
@@ -122,9 +154,9 @@ jobs:
       # The committed headers against the pinned glslang's build of the GLSL.
       - name: Check
         run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DWISP_BUILD_TESTS=OFF -DWISP_SHADER_TOOLS=ON \
+          cmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Release -DWISP_BUILD_TESTS=OFF -DWISP_SHADER_TOOLS=ON \
             -DHEARTH_NULL_PLATFORM_ONLY=ON
-          cmake --build build -j "$(nproc)" --target wisp_shaders_check
+          cmake --build build-cmake -j "$(nproc)" --target wisp_shaders_check
 
       # The built-in faces' arrays against fonts/ttf/.
       - name: Faces

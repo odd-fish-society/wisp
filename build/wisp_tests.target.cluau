@@ -1,0 +1,6 @@
+target "wisp_tests" {
+    platforms = { "linux" },
+    enable_plugins = { "wisp_tests", "wisp", "wisp_text", "hearth", "tmath", "glm", "rapidjson", "stb", "stb_image", "glfw", "vulkan_headers", "volk", "vma", "loom", "blake3", "spirv_cross", "hamr" },
+    features = { wisp_im = "1" },
+    link = { "wisp_tests/tests" },
+}

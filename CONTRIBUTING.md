@@ -7,8 +7,10 @@ Wisp keeps three kinds of branch.
   only moves forward to a `dev` commit that CI has passed, so CI does not
   run on `main` again.
 - **`dev`** is where work gathers between releases. Every push to it runs
-  the Linux workflow: GCC and Clang, Debug and Release, a build without the
-  debug tools, and the address and undefined-behaviour sanitizers.
+  the Linux workflow, built with Kiln: GCC and Clang, dev and release, a
+  build without the debug tools, and the address and undefined-behaviour
+  sanitizers; one GCC Release build with CMake; and the shader SPIR-V and
+  built-in faces checked against their sources.
 - **Streams**, `stream/<name>`, are where a feature or a fix is built. Each
   one branches from `dev` and holds one piece of work. CI does not run on a
   push to a stream; to check one on GitHub before it lands, start the Linux

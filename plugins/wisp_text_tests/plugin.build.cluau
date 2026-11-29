@@ -1,0 +1,15 @@
+// wisp_text_tests: the Markdown parser.
+
+const flags = require "build/flags"
+
+plugin "wisp_text_tests" {
+    enabled_by_default = false,
+    public_deps = { "wisp_text", "hamr" },
+}
+
+module "tests" {
+    sources = { "../../tests/main.cpp", "../../tests/MarkdownTests.cpp" },
+    deps = { private = { "wisp_text/wisp_text", "hamr/test" } },
+    flags = flags.flags,
+    cpp_std = "c++20",
+}

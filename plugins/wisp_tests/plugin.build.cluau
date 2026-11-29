@@ -1,0 +1,28 @@
+// wisp_tests: the code model, the contrast pairs, the dock model, the font
+// cache, the graph and the immediate layer. The font case reads its face
+// beside its source.
+
+const flags = require "build/flags"
+
+plugin "wisp_tests" {
+    enabled_by_default = false,
+    public_deps = { "wisp", "hearth", "hamr", "volk", "vma", "loom", "vulkan_headers" },
+}
+
+// The timing checks hold only for an optimised build without a sanitizer.
+const defines: { string } = flags.sanitized && { "WISP_SANITIZED" } || {}
+
+module "tests" {
+    sources = {
+        "../../tests/main.cpp", "../../tests/CodeModelTests.cpp", "../../tests/ContrastTests.cpp",
+        "../../tests/DockModelTests.cpp", "../../tests/FontCacheTests.cpp", "../../tests/GraphTests.cpp",
+        "../../tests/ImmediateTests.cpp",
+    },
+    private_defines = defines,
+    deps = {
+        private = { "wisp/wisp", "wisp/im", "hearth/default_host", "hamr/test", "volk/volk", "vma/vma", "loom/loom",
+            "vulkan_headers/vulkan_headers" },
+    },
+    flags = flags.flags,
+    cpp_std = "c++20",
+}

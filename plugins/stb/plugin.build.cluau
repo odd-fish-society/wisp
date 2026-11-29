@@ -1,0 +1,10 @@
+// stb's headers (stb_truetype.h), from the `stb` dependency.
+
+plugin "stb" {
+    enabled_by_default = false,
+}
+
+c_library "stb" {
+    sources = {},
+    public_includes = { "dep:stb" },
+}

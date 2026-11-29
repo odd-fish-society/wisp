@@ -1,0 +1,60 @@
+// The compile and link flags and the switches of Wisp's own code, by config
+// and feature.
+//
+//   release, dev, shipping   no sanitizer
+//   dev-asan, dev-ubsan, dev-tsan, dev-asan-ubsan   the sanitizers they name
+//
+// The developer tools (the widget reflector, the focus overlay) are on in
+// every config but shipping.
+//
+// Features (`--feature name=1`):
+//   werror            warnings are errors (what CI builds with)
+//   no_debug_tools    build without the developer tools
+//   wisp_applet       declare wisp/fonts, wisp/applet, wisp/gallery and
+//                     wisp/im (the applet needs hearth/app: with Hearth's
+//                     hearth_app feature)
+//   wisp_im           declare wisp/im
+
+let conf = config.config
+let features = config.features
+
+let debug = conf == "dev" || string.sub(conf, 1, 4) == "dev-"
+let shipping = !debug && conf != "release"
+
+let sanitize: { string } =
+    (conf == "dev-asan" && { "-fsanitize=address", "-fno-omit-frame-pointer" })
+    || (conf == "dev-tsan" && { "-fsanitize=thread" })
+    || (conf == "dev-ubsan" && { "-fsanitize=undefined", "-fno-sanitize-recover=undefined" })
+    || (conf == "dev-asan-ubsan" && { "-fsanitize=address", "-fsanitize=undefined", "-fno-sanitize-recover=undefined", "-fno-omit-frame-pointer" })
+    || {}
+
+let flags: { string } = {}
+for (_, f in ipairs(sanitize)) {
+    table.insert(flags, f)
+}
+table.insert(flags, "-Wall")
+table.insert(flags, "-Wextra")
+if (features.werror == "1") {
+    table.insert(flags, "-Werror")
+}
+
+let link_flags: { string } =
+    (conf == "dev-asan" && { "-fsanitize=address" })
+    || (conf == "dev-tsan" && { "-fsanitize=thread" })
+    || (conf == "dev-ubsan" && { "-fsanitize=undefined" })
+    || (conf == "dev-asan-ubsan" && { "-fsanitize=address", "-fsanitize=undefined" })
+    || {}
+
+let defines: { string } = {}
+if (!shipping && features.no_debug_tools != "1") {
+    table.insert(defines, "WISP_DEBUG_TOOLS")
+}
+
+return {
+    flags = flags,
+    link_flags = link_flags,
+    defines = defines,
+    sanitized = #sanitize > 0,
+    applet = features.wisp_applet == "1",
+    im = features.wisp_applet == "1" || features.wisp_im == "1",
+}

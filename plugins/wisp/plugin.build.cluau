@@ -1,0 +1,74 @@
+// Wisp:
+//   wisp      the UI, with its renderer and frame client on Hearth's GPU
+//             layer (src/ and rhi/src/); the program supplies the OS windows
+//             a torn-out dock window needs and Hearth's host functions
+//   fonts     the house faces built in (JetBrains Mono and TinyIcons)
+//   applet    Wisp as a program of its own on hearth::App
+//   gallery   the sample that shows every widget (wisp_gallery)
+//   im        the immediate-mode layer
+// A module may not name a plugin its target hasn't enabled, and the applet
+// needs hearth/app, so fonts, applet and gallery are declared only with the
+// wisp_applet feature, and im with wisp_applet or wisp_im.
+
+const flags = require "build/flags"
+
+plugin "wisp" {
+    enabled_by_default = false,
+    public_deps = { "tmath", "hearth", "wisp_text", "glm", "rapidjson", "stb", "volk", "vma", "loom", "vulkan_headers" },
+}
+
+module "wisp" {
+    sources = { glob("../../src/**/*.cpp"), glob("../../rhi/src/**/*.cpp") },
+    pch = "../../src/Wisp/Pch.h",
+    public_includes = { "../../src", "../../rhi/src" },
+    public_defines = flags.defines,
+    deps = {
+        public = {
+            "tmath/tmath", "hearth/core", "hearth/platform", "hearth/rhi", "wisp_text/wisp_text",
+            "glm/glm", "rapidjson/rapidjson", "stb/stb",
+            // hearth/rhi's own public dependencies (Kiln does not pass them on).
+            "volk/volk", "vma/vma", "loom/loom", "vulkan_headers/vulkan_headers",
+        },
+    },
+    flags = flags.flags,
+    public_link_flags = flags.link_flags,
+    cpp_std = "c++20",
+}
+
+if (flags.applet) {
+    module "fonts" {
+        sources = { "../../fonts/src/Wisp/Fonts/HouseFaces.cpp" },
+        public_includes = { "../../fonts/src" },
+        deps = { public = { "wisp/wisp" } },
+        flags = flags.flags,
+        public_link_flags = flags.link_flags,
+        cpp_std = "c++20",
+    }
+    module "applet" {
+        sources = glob("../../applet/src/**/*.cpp"),
+        public_includes = { "../../applet/src" },
+        deps = { public = { "wisp/wisp", "wisp/fonts", "hearth/app" } },
+        flags = flags.flags,
+        public_link_flags = flags.link_flags,
+        cpp_std = "c++20",
+    }
+    module "gallery" {
+        sources = glob("../../gallery/src/*.cpp"),
+        public_includes = {},
+        deps = { public = { "wisp/applet", "wisp/im", "hearth/default_host" } },
+        flags = flags.flags,
+        public_link_flags = flags.link_flags,
+        cpp_std = "c++20",
+    }
+}
+
+if (flags.im) {
+    module "im" {
+        sources = { "../../im/src/Wisp/Im/Immediate.cpp" },
+        public_includes = { "../../im/src" },
+        deps = { public = { "wisp/wisp" } },
+        flags = flags.flags,
+        public_link_flags = flags.link_flags,
+        cpp_std = "c++20",
+    }
+}

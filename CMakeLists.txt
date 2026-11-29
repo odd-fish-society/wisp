@@ -37,11 +37,11 @@ set(WISP_GLSLANG_DIR "" CACHE PATH "A glslang checkout, for the shader tools (em
 # wisp::rhi, the GPU layer and its window presenter), tmath
 # (and glm through it), RapidJSON (the dock layout's files), stb_truetype
 # (the glyph rasterizer) and hamr's C++ test library for the suite.
-set(WISP_HEARTH_COMMIT c4f074270e833b976f31a8a27fae7463f97f2cdb) # Hearth 0.5.0 (v0.5.0)
-set(WISP_TMATH_COMMIT 20226ccfd033d66985a720da5028b5887c74ee74) # tmath 0.1.0 (v0.1.0)
+set(WISP_HEARTH_COMMIT 58f26059d69267523366cf7897a37a215ddc293e) # Hearth 0.6.0 (v0.6.0)
+set(WISP_TMATH_COMMIT 2e2d7a6e9d253ceba66d1bc016060f5f42e532ab) # tmath 0.2.0 (v0.2.0)
 set(WISP_RAPIDJSON_COMMIT 24b5e7a8b27f42fa16b96fc70aade9106cf7102f)
 set(WISP_STB_COMMIT 6b5799bae8a1fe3792691ef4b72ae26434c3e799)
-set(WISP_HAMR_COMMIT a4d43e9ffe9c084955d28aab5d77c71ff2c8f597) # hamr 0.1.0 (v0.1.0)
+set(WISP_HAMR_COMMIT bf6027108676679c16a684ef3c5e0ccf2825a85c) # hamr 0.2.1 (v0.2.1)
 set(WISP_GLSLANG_TAG 16.0.0) # the shader tools only
 
 # A library built with its own CMake (Hearth, tmath), unless the host
@@ -69,10 +69,10 @@ function(wisp_source_of name url commit dir_var out_var)
 endfunction()
 
 if(NOT TARGET tmath::tmath)
-    wisp_project_of(tmath https://github.com/Aosiee/tmath.git ${WISP_TMATH_COMMIT} WISP_TMATH_DIR)
+    wisp_project_of(tmath https://github.com/odd-fish-society/tmath.git ${WISP_TMATH_COMMIT} WISP_TMATH_DIR)
 endif()
 if(NOT TARGET hearth::app)
-    wisp_project_of(hearth https://github.com/Aosiee/hearth.git ${WISP_HEARTH_COMMIT} WISP_HEARTH_DIR)
+    wisp_project_of(hearth https://github.com/odd-fish-society/hearth.git ${WISP_HEARTH_COMMIT} WISP_HEARTH_DIR)
 endif()
 wisp_source_of(rapidjson https://github.com/Tencent/rapidjson.git ${WISP_RAPIDJSON_COMMIT} WISP_RAPIDJSON_DIR WISP_RAPIDJSON_SOURCE)
 wisp_source_of(stb https://github.com/nothings/stb.git ${WISP_STB_COMMIT} WISP_STB_DIR WISP_STB_SOURCE)
@@ -204,7 +204,7 @@ if(WISP_SHADER_TOOLS)
 endif()
 
 if(WISP_BUILD_TESTS)
-    wisp_source_of(hamr https://github.com/Aosiee/hamr.git ${WISP_HAMR_COMMIT} WISP_HAMR_DIR WISP_HAMR_SOURCE)
+    wisp_source_of(hamr https://github.com/odd-fish-society/hamr.git ${WISP_HAMR_COMMIT} WISP_HAMR_DIR WISP_HAMR_SOURCE)
 
     add_executable(wisp_text_tests tests/main.cpp tests/MarkdownTests.cpp)
     target_include_directories(wisp_text_tests PRIVATE "${WISP_HAMR_SOURCE}/include")

@@ -1,0 +1,56 @@
+// Wisp's Kiln workspace. Hearth and tmath are dependencies whose own
+// workspaces this one includes (Kiln 0.6): their plugins and their
+// dependencies join, at the commits below. RapidJSON, stb and hamr (the
+// suite's test library) are dependencies with a wrapper each. Kiln fetches
+// them into .kiln/store and links them at .kiln/deps/<name>
+// (`--dependency hearth=<dir>` builds against your own checkout instead).
+// CMakeLists.txt pins the same commits for the CMake build.
+//
+//     kiln build wisp_text_tests wisp_tests wisp_rhi_gpu_tests wisp_gallery
+//     kiln build ... --feature null_platform=1      GLFW's null platform only (Hearth's feature)
+//     kiln build ... --config dev-asan              with a sanitizer
+//
+// A workspace that includes this one and Hearth's or tmath's itself, or has
+// a plugin of one of these names, uses its own and fetches nothing for it.
+
+workspace "wisp" {
+    kiln_version = ">=0.6",
+    strict_globs = true,
+    cpp_std = "c++20",
+    default_config = "release",
+    workspaces = {
+        { dependency = "hearth" },
+        { dependency = "tmath" },
+    },
+}
+
+// Hearth 0.6.0: the host seam, the platform and, for the renderer, the GPU
+// layer and its window presenter.
+dependency "hearth" {
+    git = "https://github.com/odd-fish-society/hearth.git",
+    commit = "58f26059d69267523366cf7897a37a215ddc293e",
+}
+
+// tmath 0.2.0 (and glm through it).
+dependency "tmath" {
+    git = "https://github.com/odd-fish-society/tmath.git",
+    commit = "2e2d7a6e9d253ceba66d1bc016060f5f42e532ab",
+}
+
+// RapidJSON: the dock layout's files.
+dependency "rapidjson" {
+    git = "https://github.com/Tencent/rapidjson.git",
+    commit = "24b5e7a8b27f42fa16b96fc70aade9106cf7102f",
+}
+
+// stb: stb_truetype, the glyph rasterizer.
+dependency "stb" {
+    git = "https://github.com/nothings/stb.git",
+    commit = "6b5799bae8a1fe3792691ef4b72ae26434c3e799",
+}
+
+// hamr 0.2.1: only its C++ test library, for the suite.
+dependency "hamr" {
+    git = "https://github.com/odd-fish-society/hamr.git",
+    commit = "bf6027108676679c16a684ef3c5e0ccf2825a85c",
+}

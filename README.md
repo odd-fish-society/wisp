@@ -1,10 +1,10 @@
 # Wisp
 
-[![Linux](https://github.com/Aosiee/wisp/actions/workflows/linux.yml/badge.svg?branch=dev)](https://github.com/Aosiee/wisp/actions/workflows/linux.yml)
+[![Linux](https://github.com/odd-fish-society/wisp/actions/workflows/linux.yml/badge.svg?branch=dev)](https://github.com/odd-fish-society/wisp/actions/workflows/linux.yml)
 [![Windows: not supported](https://img.shields.io/badge/Windows-not%20supported-lightgrey)](#building)
 [![macOS: not supported](https://img.shields.io/badge/macOS-not%20supported-lightgrey)](#building)
 
-[![Release](https://img.shields.io/github/v/release/Aosiee/wisp)](https://github.com/Aosiee/wisp/releases/latest)
+[![Release](https://img.shields.io/github/v/release/odd-fish-society/wisp)](https://github.com/odd-fish-society/wisp/releases/latest)
 
 A retained-mode UI library for real-time applications and the tools around
 them: widgets, layout, popups and menus, drag and drop, animation, a
@@ -12,8 +12,8 @@ docking system with torn-out windows, a code editor and a document viewer.
 Wisp builds each window's frame into draw batches; the program's renderer
 records them.
 
-Wisp stands on [Hearth](https://github.com/Aosiee/hearth) (the platform,
-the host seam and, for `wisp::rhi`, the GPU layer) and [tmath](https://github.com/Aosiee/tmath). It was written
+Wisp stands on [Hearth](https://github.com/odd-fish-society/hearth) (the platform,
+the host seam and, for `wisp::rhi`, the GPU layer) and [tmath](https://github.com/odd-fish-society/tmath). It was written
 for [TinyEngine](https://github.com/Aosiee/TinyEngine)'s editor and tools
 and knows nothing about it.
 
@@ -40,7 +40,7 @@ and knows nothing about it.
   that describes its UI every frame and reads the results back, on the
   retained widgets (below).
 - **`wisp::applet`** - Wisp as a program of its own, on
-  [Hearth](https://github.com/Aosiee/hearth)'s `hearth::App`
+  [Hearth](https://github.com/odd-fish-society/hearth)'s `hearth::App`
   (`Wisp/Applet/Applet.h`): the renderer, the main window's frame client,
   the platform's events routed to Wisp, the dock's torn-out windows, and an
   input script for scripted captures. `wisp_gallery` (`gallery/`) is the
@@ -152,32 +152,58 @@ if (const wisp::BatchedDrawData* batches = app.GetFrameBatches(&window, frameInd
 
 ## Building
 
-C++20, Hearth, tmath (and glm through it), RapidJSON and stb_truetype,
-each fetched at the commit `CMakeLists.txt` pins (`-DWISP_<NAME>_DIR=<dir>`
-uses a local checkout instead), and for the suite hamr's C++ test library.
-Linux is what is checked today; `-DHEARTH_NULL_PLATFORM_ONLY=ON` builds
-Hearth's GLFW with its null platform alone (no window-system libraries, as
-CI does).
+C++20, Hearth, tmath (and glm through it), RapidJSON and stb_truetype, and
+for the suite hamr's C++ test library. Linux is what is checked today.
+
+With [Kiln](https://github.com/odd-fish-society/kiln) 0.6 or later, which
+fetches Hearth and tmath, includes their workspaces (so their libraries
+come too) and fetches the rest, each at the commit `kiln.workspace.cluau`
+pins, into the checkout's `.kiln/` folder:
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHEARTH_NULL_PLATFORM_ONLY=ON
-cmake --build build
-build/wisp_tests && build/wisp_text_tests
-build/wisp_rhi_gpu_tests   # needs a Vulkan device
+kiln build wisp_text_tests wisp_tests wisp_rhi_gpu_tests wisp_gallery --feature null_platform=1
+B=.kiln/out/linux-release/bin
+$B/wisp_tests && $B/wisp_text_tests
+$B/wisp_rhi_gpu_tests   # needs a Vulkan device
+```
+
+`--feature null_platform=1` (Hearth's) builds GLFW with its null platform
+alone, no window-system libraries, as CI does. `--config dev` is a debug
+build, `--config dev-asan`, `dev-ubsan` and the other `dev-*` configs build
+with the sanitizers they name, `--feature no_debug_tools=1` leaves out the
+widget reflector and the focus overlay (the `shipping` config does too), and
+`--feature werror=1` makes warnings errors, as CI builds. `--dependency
+<name>=<dir>` builds against a local checkout. The `wisp` plugin's modules
+are `wisp/wisp` (the UI with its renderer on Hearth's GPU layer),
+`wisp/fonts`, `wisp/applet` and `wisp/gallery` (with `--feature
+wisp_applet=1` and Hearth's `hearth_app`) and `wisp/im` (with
+`wisp_applet` or `wisp_im`); the `wisp_text` plugin's is `wisp_text/wisp_text`.
+A Kiln workspace (Kiln 0.6 or later) includes Wisp's with
+`workspaces = { { path = "libs/wisp" } }`: where it includes Hearth or tmath
+itself, or has a plugin for one of their libraries, its own is used.
+
+With CMake (3.20 or later), which fetches each dependency at the commit
+`CMakeLists.txt` pins (`-DWISP_<NAME>_DIR=<dir>` uses a local checkout):
+
+```sh
+cmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Release -DHEARTH_NULL_PLATFORM_ONLY=ON
+cmake --build build-cmake
+build-cmake/wisp_tests   # and the same binaries as above
 ```
 
 The UI shaders' GLSL is in `rhi/shaders/` and their SPIR-V is committed
 beside the renderer (`rhi/src/Wisp/Rhi/Shaders/`). After a shader edit,
-configure with `-DWISP_SHADER_TOOLS=ON` (it builds the pinned glslang;
-`-DWISP_GLSLANG_DIR=<dir>` uses a local checkout) and build
+configure CMake with `-DWISP_SHADER_TOOLS=ON` (it builds the pinned
+glslang; `-DWISP_GLSLANG_DIR=<dir>` uses a local checkout) and build
 `wisp_shaders_update`; CI builds `wisp_shaders_check`.
 
 A host build adds Wisp with `add_subdirectory` and links `wisp::wisp` (or
 `wisp::text` alone); a host that already has Hearth or tmath targets keeps
 its own. `-DWISP_DEBUG_TOOLS=OFF` leaves out the widget reflector and the
 focus overlay. The full suite, side by side and in every configuration,
-runs through [hamr](https://github.com/Aosiee/hamr): `hamr run`
-(`--tier nightly` adds the sanitizers).
+runs through [hamr](https://github.com/odd-fish-society/hamr): `hamr run`
+(`--tier nightly` adds the sanitizers) builds with Kiln, or with CMake given
+`--set builder=cmake`.
 
 ## Branches and releases
 
