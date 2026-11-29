@@ -4,6 +4,27 @@ Each release is an annotated tag (`v0.x.0`, or `v0.x.y` for a release of
 fixes only) whose message is the entry below. Versions before 1.0 may change
 the API; every entry says what callers need to change.
 
+## 0.5.0
+
+Wisp builds with Kiln. Existing callers don't need to change.
+
+- Wisp builds with [Kiln](https://github.com/odd-fish-society/kiln) 0.6 or
+  later (`kiln build wisp_text_tests wisp_tests wisp_rhi_gpu_tests
+  wisp_gallery`), which fetches Hearth and tmath, includes their
+  workspaces (so their libraries come too) and fetches RapidJSON, stb and
+  hamr, each at its pin, into the checkout's `.kiln/` folder. The `wisp`
+  plugin's modules are `wisp` (the UI and its renderer on Hearth's GPU
+  layer), `fonts`, `applet` and `gallery` (with the `wisp_applet` feature)
+  and `im` (with `wisp_applet` or `wisp_im`); `wisp_text` is a plugin of
+  its own; each suite is a target. A Kiln workspace that includes Wisp's
+  and Hearth's or tmath's itself, or has a plugin for one of their
+  libraries, uses its own. The CMake build stays, at the same pins; its
+  examples build in `build-cmake/`, because `build/` holds the Kiln
+  targets.
+- Wisp builds on Hearth 0.6.0 and tmath 0.2.0, and the suite's test
+  library is hamr 0.2.1.
+- Wisp is under the Odd Fish Society License.
+
 ## 0.4.0
 
 The immediate-mode layer. Every change is an addition: no caller needs to
