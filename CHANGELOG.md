@@ -4,6 +4,15 @@ Each release is an annotated tag (`v0.x.0`, or `v0.x.y` for a release of
 fixes only) whose message is the entry below. Versions before 1.0 may change
 the API; every entry says what callers need to change.
 
+## 0.5.1
+
+Wisp builds on Hearth 0.7.0. Existing callers don't need to change.
+
+- Hearth is pinned at 0.7.0, for Kiln and for CMake; it builds on loom
+  0.21.2 (from 0.9.0). Wisp calls no loom API itself, but a host that
+  runs its own thread pool for Hearth's `App` needs loom 0.21 or later
+  (Hearth's CHANGELOG.md says what changed).
+
 ## 0.5.0
 
 Wisp builds with Kiln. Existing callers don't need to change.
