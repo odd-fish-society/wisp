@@ -24,11 +24,11 @@ workspace "wisp" {
     },
 }
 
-// Hearth 0.6.0: the host seam, the platform and, for the renderer, the GPU
+// Hearth 0.7.0: the host seam, the platform and, for the renderer, the GPU
 // layer and its window presenter.
 dependency "hearth" {
     git = "https://github.com/odd-fish-society/hearth.git",
-    commit = "58f26059d69267523366cf7897a37a215ddc293e",
+    commit = "4b069ecd84bf01cac492e36ddcf3b29edb85ba1c",
 }
 
 // tmath 0.2.0 (and glm through it).
