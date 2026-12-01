@@ -3,8 +3,6 @@
 #include "Wisp/Application.h"
 #include "Wisp/Rhi/RhiRenderer.h"
 
-#include "hearth/rhi/vulkan/VulkanRhiDevice.h"
-
 #include "tmath/Projection.h"
 
 #include <algorithm>

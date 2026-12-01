@@ -6,7 +6,7 @@
 // program that draws the UI somewhere of its own (an offscreen target)
 // calls Draw from its own pass.
 
-#include "hearth/rhi/vulkan/WindowPresenter.h"
+#include "hearth/rhi/Presenter.h"
 
 #include <cstdint>
 #include <functional>
