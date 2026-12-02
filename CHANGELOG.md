@@ -4,6 +4,20 @@ Each release is an annotated tag (`v0.x.0`, or `v0.x.y` for a release of
 fixes only) whose message is the entry below. Versions before 1.0 may change
 the API; every entry says what callers need to change.
 
+## 0.6.0
+
+Wisp builds on Hearth 0.14.0. A host that reached Hearth's Vulkan presenter
+through `Wisp/Rhi/RhiFrameClient.h` includes it itself.
+
+- Hearth is pinned at 0.14.0, for Kiln and for CMake. Its GPU layer
+  changed between 0.7.0 and 0.14.0 (resource tables, texture usage flags,
+  one presenter interface for Vulkan and WebGPU); Hearth's CHANGELOG.md
+  says what a host that uses it directly changes.
+- `RhiFrameClient.h` includes only Hearth's backend-neutral
+  `hearth/rhi/Presenter.h` (the frame-client types), not the Vulkan
+  `WindowPresenter.h`, and the frame client no longer includes Hearth's
+  Vulkan device.
+
 ## 0.5.1
 
 Wisp builds on Hearth 0.7.0. Existing callers don't need to change.
