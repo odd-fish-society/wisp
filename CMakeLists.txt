@@ -37,7 +37,7 @@ set(WISP_GLSLANG_DIR "" CACHE PATH "A glslang checkout, for the shader tools (em
 # wisp::rhi, the GPU layer and its window presenter), tmath
 # (and glm through it), RapidJSON (the dock layout's files), stb_truetype
 # (the glyph rasterizer) and hamr's C++ test library for the suite.
-set(WISP_HEARTH_COMMIT 4b069ecd84bf01cac492e36ddcf3b29edb85ba1c) # Hearth 0.7.0 (v0.7.0)
+set(WISP_HEARTH_COMMIT a9b9582b5f29622e150a3c67f081f8ce3a97f102) # Hearth 0.14.0 (v0.14.0)
 set(WISP_TMATH_COMMIT 2e2d7a6e9d253ceba66d1bc016060f5f42e532ab) # tmath 0.2.0 (v0.2.0)
 set(WISP_RAPIDJSON_COMMIT 24b5e7a8b27f42fa16b96fc70aade9106cf7102f)
 set(WISP_STB_COMMIT 6b5799bae8a1fe3792691ef4b72ae26434c3e799)
