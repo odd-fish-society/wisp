@@ -70,6 +70,19 @@ namespace wisp::rhi_gpu_tests {
 		renderer.DestroyTexture(second);
 		CHECK(renderer.CreateTexture(0, 8, pixels.data()) == 0u);
 
+		// A program's texture, wrapped (a view of its first level): the
+		// wrapper goes, the texture stays the program's.
+		TextureDesc desc;
+		desc.Width = 8;
+		desc.Height = 8;
+		desc.MipLevels = 4;
+		const TextureHandle owned = gpu.Rhi.CreateTexture(desc, pixels.data(), pixels.size(), "test texture");
+		const uint64_t wrapped = renderer.WrapTexture(owned, 8, 8);
+		CHECK(wrapped >= 3u);
+		CHECK(renderer.WrapTexture(TextureHandle{}, 8, 8) == 0u);
+		renderer.DestroyTexture(wrapped);
+		gpu.Rhi.DestroyTexture(owned);
+
 		renderer.Shutdown();
 	}
 

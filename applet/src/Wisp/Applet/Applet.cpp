@@ -7,8 +7,7 @@
 
 #include "hearth/platform/Event.h"
 #include "hearth/platform/Window.h"
-#include "hearth/rhi/vulkan/VulkanRhiDevice.h"
-#include "hearth/rhi/vulkan/WindowPresenter.h"
+#include "hearth/rhi/Presenter.h"
 
 #include <rapidjson/document.h>
 
@@ -36,12 +35,7 @@ namespace wisp {
 			desc.Height = height;
 			desc.Visible = app.Desc().Display == hearth::DisplayMode::Windowed;
 			m_Window = std::make_unique<platform::Window>(app.GetPlatform(), desc);
-
-			rhi::WindowPresenterDesc presenterDesc;
-			presenterDesc.Window = m_Window.get();
-			presenterDesc.Owner = this;
-			m_Presenter = std::make_unique<rhi::WindowPresenter>(app.GetDevice(), presenterDesc);
-			m_Presenter->SetVsync(app.Desc().Vsync);
+			m_Presenter = app.CreateWindowPresenter(*m_Window, this);
 			rhi::FrameClient* clients[] = { &applet.m_Client };
 			m_Presenter->SetClients(clients);
 		}
@@ -61,22 +55,21 @@ namespace wisp {
 	private:
 		Applet& m_Applet;
 		std::unique_ptr<platform::Window> m_Window;
-		std::unique_ptr<rhi::WindowPresenter> m_Presenter;
+		std::unique_ptr<rhi::Presenter> m_Presenter;
 	};
 
 	Applet::Applet(hearth::App& app)
 		: m_App(app)
 	{
 		auto renderer = std::make_unique<RhiRenderer>();
-		renderer->Init(app.GetDevice(), &m_Fonts);
+		renderer->Init(app.GetDevice(), &m_Fonts, app.GetPresenter().TargetFormat());
 
 		UIApplicationDesc desc;
 		desc.Fonts = &m_Fonts;
 		desc.Platform = &app.GetPlatform();
 		desc.Renderer = std::move(renderer);
 		// Every window's record reads the context list on the record workers.
-		rhi::VulkanDevice* device = app.GetDevice().GetVulkan();
-		desc.WaitForRenderIdle = [device] { rhi::WindowPresenter::WaitForAllRecordIdle(*device); };
+		desc.WaitForRenderIdle = [&app] { app.WaitForAllRecordIdle(); };
 		UIApplication::Init(std::move(desc));
 		// The default context is the main window's from the start (input
 		// before the first frame finds it).
@@ -110,7 +103,7 @@ namespace wisp {
 		m_App.RemoveEventHandler(m_Handler);
 		// No record of the main window may still draw the UI.
 		m_App.RemoveFrameClient(m_Client);
-		rhi::WindowPresenter::WaitForAllRecordIdle(*m_App.GetDevice().GetVulkan());
+		m_App.WaitForAllRecordIdle();
 		// The roots, the window state and the renderer, before the App takes
 		// the device down.
 		UIApplication::Shutdown();
@@ -139,7 +132,12 @@ namespace wisp {
 
 	bool Applet::CanOpenWindows() const
 	{
+		// A page has one canvas.
+#if defined(HEARTH_PLATFORM_WEB)
+		return false;
+#else
 		return !m_App.IsOffscreen();
+#endif
 	}
 
 	std::unique_ptr<HostWindow> Applet::OpenWindow(const std::string& title, uint32_t width, uint32_t height,

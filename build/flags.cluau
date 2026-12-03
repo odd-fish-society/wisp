@@ -14,15 +14,21 @@
 //                     applet needs hearth/app: with Hearth's hearth_app
 //                     feature)
 //   wisp_im           declare wisp/im
+//
+// The web platform (`config.platform == "web"`, built with Emscripten) is
+// wasm64 with threads, as Hearth's is, and has no sanitizer; the renderer
+// draws through Hearth's WebGPU device there.
 
 let conf = config.config
 let features = config.features
+let web = config.platform == "web"
 
 let debug = conf == "dev" || string.sub(conf, 1, 4) == "dev-"
 let shipping = !debug && conf != "release"
 
 let sanitize: { string } =
-    (conf == "dev-asan" && { "-fsanitize=address", "-fno-omit-frame-pointer" })
+    (web && {})
+    || (conf == "dev-asan" && { "-fsanitize=address", "-fno-omit-frame-pointer" })
     || (conf == "dev-tsan" && { "-fsanitize=thread" })
     || (conf == "dev-ubsan" && { "-fsanitize=undefined", "-fno-sanitize-recover=undefined" })
     || (conf == "dev-asan-ubsan" && { "-fsanitize=address", "-fsanitize=undefined", "-fno-sanitize-recover=undefined", "-fno-omit-frame-pointer" })
@@ -32,6 +38,10 @@ let flags: { string } = {}
 for (_, f in ipairs(sanitize)) {
     table.insert(flags, f)
 }
+if (web) {
+    table.insert(flags, "-m64")
+    table.insert(flags, "-pthread")
+}
 table.insert(flags, "-Wall")
 table.insert(flags, "-Wextra")
 if (features.werror == "1") {
@@ -39,7 +49,8 @@ if (features.werror == "1") {
 }
 
 let link_flags: { string } =
-    (conf == "dev-asan" && { "-fsanitize=address" })
+    (web && { "-m64", "-pthread" })
+    || (conf == "dev-asan" && { "-fsanitize=address" })
     || (conf == "dev-tsan" && { "-fsanitize=thread" })
     || (conf == "dev-ubsan" && { "-fsanitize=undefined" })
     || (conf == "dev-asan-ubsan" && { "-fsanitize=address", "-fsanitize=undefined" })
@@ -55,6 +66,7 @@ return {
     link_flags = link_flags,
     defines = defines,
     sanitized = #sanitize > 0,
+    web = web,
     applet = features.wisp_applet == "1",
     im = features.wisp_applet == "1" || features.wisp_im == "1",
 }

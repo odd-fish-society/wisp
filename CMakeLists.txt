@@ -19,10 +19,11 @@ include(FetchContent)
 option(WISP_BUILD_TESTS "Build the suite" ${PROJECT_IS_TOP_LEVEL})
 option(WISP_DEBUG_TOOLS "Build the widget reflector and the focus overlay" ON)
 option(WISP_RHI "Build wisp::rhi, the renderer and frame client on Hearth's GPU layer" ON)
-# The UI shaders' SPIR-V is committed (rhi/src/Wisp/Rhi/Shaders/); this
-# builds the pinned glslang to check it against the GLSL (wisp_shaders_check)
-# or rewrite it (wisp_shaders_update).
-option(WISP_SHADER_TOOLS "Build glslang for the shader check" OFF)
+# The UI shaders' SPIR-V and WGSL are committed (rhi/src/Wisp/Rhi/Shaders/);
+# this builds the pinned glslang (and takes the pinned Dawn release's tint)
+# to check them against the GLSL (wisp_shaders_check) or rewrite them
+# (wisp_shaders_update).
+option(WISP_SHADER_TOOLS "Build glslang and fetch tint for the shader check" OFF)
 # address | undefined: the sanitizer the library and the suite build with.
 set(WISP_SANITIZE "" CACHE STRING "Build with a sanitizer (address or undefined)")
 # Checkouts to use instead of fetching the pinned commits below.
@@ -32,17 +33,22 @@ set(WISP_RAPIDJSON_DIR "" CACHE PATH "A RapidJSON checkout (empty: fetch the pin
 set(WISP_STB_DIR "" CACHE PATH "An stb checkout (empty: fetch the pinned commit)")
 set(WISP_HAMR_DIR "" CACHE PATH "A hamr checkout, for the suite's test library (empty: fetch the pinned commit)")
 set(WISP_GLSLANG_DIR "" CACHE PATH "A glslang checkout, for the shader tools (empty: fetch the pinned tag)")
+set(WISP_TINT "" CACHE FILEPATH "A tint binary, for the shader tools' WGSL (empty: fetch the pinned Dawn release's)")
 
 # The pinned dependencies: Hearth (the host seam, the platform and, for
 # wisp::rhi, the GPU layer and its window presenter), tmath
 # (and glm through it), RapidJSON (the dock layout's files), stb_truetype
 # (the glyph rasterizer) and hamr's C++ test library for the suite.
-set(WISP_HEARTH_COMMIT a9b9582b5f29622e150a3c67f081f8ce3a97f102) # Hearth 0.14.0 (v0.14.0)
+set(WISP_HEARTH_COMMIT 25b6b6d08d6a7bcefc3bb7c2afc0979c809ec054) # Hearth 0.16.0 (v0.16.0)
 set(WISP_TMATH_COMMIT 2e2d7a6e9d253ceba66d1bc016060f5f42e532ab) # tmath 0.2.0 (v0.2.0)
 set(WISP_RAPIDJSON_COMMIT 24b5e7a8b27f42fa16b96fc70aade9106cf7102f)
 set(WISP_STB_COMMIT 6b5799bae8a1fe3792691ef4b72ae26434c3e799)
 set(WISP_HAMR_COMMIT bf6027108676679c16a684ef3c5e0ccf2825a85c) # hamr 0.2.1 (v0.2.1)
 set(WISP_GLSLANG_TAG 16.0.0) # the shader tools only
+# The shader tools' tint: a Dawn release's Linux build.
+set(WISP_DAWN_TAG v20261127.173033)
+set(WISP_DAWN_ARCHIVE Dawn-e4775a0d00343d02d32daecd45e1eb683224214b-ubuntu-latest-Release.tar.gz)
+set(WISP_DAWN_SHA256 84d837340e30063745765624e1176be4c548ab3d77f5ecf912b48dbdcfcdc060)
 
 # A library built with its own CMake (Hearth, tmath), unless the host
 # already has its target.
@@ -177,19 +183,44 @@ if(WISP_SHADER_TOOLS)
         FetchContent_MakeAvailable(glslang)
     endif()
 
+    if(NOT WISP_TINT)
+        set(archive ${CMAKE_BINARY_DIR}/${WISP_DAWN_ARCHIVE})
+        file(DOWNLOAD https://github.com/google/dawn/releases/download/${WISP_DAWN_TAG}/${WISP_DAWN_ARCHIVE} ${archive}
+            EXPECTED_HASH SHA256=${WISP_DAWN_SHA256})
+        if(NOT EXISTS ${CMAKE_BINARY_DIR}/dawn/.complete)
+            file(REMOVE_RECURSE ${CMAKE_BINARY_DIR}/dawn)
+            file(ARCHIVE_EXTRACT INPUT ${archive} DESTINATION ${CMAKE_BINARY_DIR}/dawn)
+            file(TOUCH ${CMAKE_BINARY_DIR}/dawn/.complete)
+        endif()
+        file(GLOB_RECURSE tint_found ${CMAKE_BINARY_DIR}/dawn/*/bin/tint)
+        list(GET tint_found 0 WISP_TINT)
+    endif()
+
     set(WISP_SHADER_NAMES ui_image.frag ui_image.vert ui_rect.frag ui_rect.vert
         ui_roundedbox.frag ui_roundedbox.vert ui_text.frag ui_text.vert)
     set(WISP_SHADER_OUTPUTS "")
     file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/wisp-shaders)
     foreach(shader ${WISP_SHADER_NAMES})
         string(REPLACE "." "_" variable ${shader})
+        set(source ${CMAKE_CURRENT_SOURCE_DIR}/rhi/shaders/${shader})
         set(output ${CMAKE_BINARY_DIR}/wisp-shaders/${shader}.h)
         add_custom_command(OUTPUT ${output}
-            COMMAND glslang-standalone -V --target-env vulkan1.3 --vn ${variable} -o ${output}
-                ${CMAKE_CURRENT_SOURCE_DIR}/rhi/shaders/${shader}
-            DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/rhi/shaders/${shader} glslang-standalone
+            COMMAND glslang-standalone -V --target-env vulkan1.3 --vn ${variable} -o ${output} ${source}
+            DEPENDS ${source} glslang-standalone
             COMMENT "glslang ${shader}")
-        list(APPEND WISP_SHADER_OUTPUTS ${output})
+        # WebGPU's form: the GLSL's WebGPU branch, through tint, its push
+        # constants where Hearth's WebGPU device binds them.
+        set(web_spirv ${CMAKE_BINARY_DIR}/wisp-shaders/${shader}.web.spv)
+        set(wgsl ${CMAKE_BINARY_DIR}/wisp-shaders/${shader}.wgsl)
+        set(wgsl_output ${CMAKE_BINARY_DIR}/wisp-shaders/${shader}.wgsl.h)
+        add_custom_command(OUTPUT ${wgsl_output}
+            COMMAND glslang-standalone -V --target-env vulkan1.1 -DWISP_TARGET_WEBGPU -o ${web_spirv} ${source}
+            COMMAND ${WISP_TINT} --format wgsl -o ${wgsl} ${web_spirv}
+            COMMAND ${CMAKE_COMMAND} -DWGSL=${wgsl} -DOUTPUT=${wgsl_output} -DNAME=${variable}_wgsl
+                -P ${CMAKE_CURRENT_SOURCE_DIR}/rhi/shaders/Wgsl.cmake
+            DEPENDS ${source} glslang-standalone ${CMAKE_CURRENT_SOURCE_DIR}/rhi/shaders/Wgsl.cmake
+            COMMENT "glslang + tint ${shader}")
+        list(APPEND WISP_SHADER_OUTPUTS ${output} ${wgsl_output})
     endforeach()
     add_custom_target(wisp_shaders_check
         COMMAND ${CMAKE_COMMAND} -DGENERATED=${CMAKE_BINARY_DIR}/wisp-shaders

@@ -1,0 +1,27 @@
+// The sample applet in a browser (Emscripten, wasm64, WebGPU): the gallery
+// on Hearth's web platform and WebGPU device. It builds from a workspace
+// that includes this one and has a web toolchain (`<target>:web-<config>`)
+// and an `emdawnwebgpu` plugin (Dawn's webgpu.h for Emscripten), as
+// TinyEngine's does; it links `wisp_gallery_web.js` beside its `.wasm`.
+// A page loads it with a `#canvas` and Module.arguments (the gallery's
+// flags: `--display-mode offscreen --render-target 1280x800 --capture-ui
+// <name>` hands the capture to the page as globalThis.hearthCapture), served
+// cross-origin isolated (the threads need SharedArrayBuffer).
+target "wisp_gallery_web" {
+    platforms = { "web" },
+    default_config = "release",
+    enable_plugins = { "wisp_gallery", "wisp", "wisp_text", "hearth", "tmath", "glm", "rapidjson", "stb", "loom", "blake3", "emdawnwebgpu" },
+    features = { hearth_app = "1", wisp_applet = "1" },
+    link = { "wisp_gallery/gallery" },
+    // The browser drives the frames (hearth::App::Main), the runtime ends
+    // with the exit code, the memory grows, and the pool's workers (and the
+    // loom pool's, hearth::App::kWebWorkers) start before main.
+    link_flags = {
+        "-sEXIT_RUNTIME=1",
+        "-sALLOW_MEMORY_GROWTH=1",
+        "-sSTACK_SIZE=4MB",
+        "-sPTHREAD_POOL_SIZE=6",
+        "-sENVIRONMENT=web,worker",
+        "-Wno-pthreads-mem-growth",
+    },
+}

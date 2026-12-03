@@ -13,9 +13,24 @@
 
 const flags = require "build/flags"
 
+// On the web Hearth's GPU layer is its WebGPU device, on the workspace's
+// `emdawnwebgpu` plugin (Dawn's webgpu.h for Emscripten), which Wisp's own
+// workspace does not fetch.
 plugin "wisp" {
     enabled_by_default = false,
-    public_deps = { "tmath", "hearth", "wisp_text", "glm", "rapidjson", "stb", "volk", "vma", "loom", "vulkan_headers" },
+    public_deps = { "tmath", "hearth", "wisp_text", "glm", "rapidjson", "stb", "loom" },
+    optional_deps = { "volk", "vma", "vulkan_headers", "emdawnwebgpu" },
+}
+
+// hearth/rhi's own public dependencies (Kiln does not pass them on).
+const rhi_deps: { string } = flags.web && { "loom/loom", "emdawnwebgpu/emdawnwebgpu" }
+    || { "volk/volk", "vma/vma", "loom/loom", "vulkan_headers/vulkan_headers" }
+const public_deps: { string } = {
+    "tmath/tmath", "hearth/core", "hearth/platform", "hearth/rhi", "wisp_text/wisp_text",
+    "glm/glm", "rapidjson/rapidjson", "stb/stb",
+}
+for (_, dep in ipairs(rhi_deps)) {
+    table.insert(public_deps, dep)
 }
 
 module "wisp" {
@@ -23,14 +38,7 @@ module "wisp" {
     pch = "../../src/Wisp/Pch.h",
     public_includes = { "../../src", "../../rhi/src" },
     public_defines = flags.defines,
-    deps = {
-        public = {
-            "tmath/tmath", "hearth/core", "hearth/platform", "hearth/rhi", "wisp_text/wisp_text",
-            "glm/glm", "rapidjson/rapidjson", "stb/stb",
-            // hearth/rhi's own public dependencies (Kiln does not pass them on).
-            "volk/volk", "vma/vma", "loom/loom", "vulkan_headers/vulkan_headers",
-        },
-    },
+    deps = { public = public_deps },
     flags = flags.flags,
     public_link_flags = flags.link_flags,
     cpp_std = "c++20",

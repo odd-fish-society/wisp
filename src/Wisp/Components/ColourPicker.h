@@ -58,10 +58,14 @@ struct ColourPaletteData
 // (logical coords) + `grim -t ppm -g "<x>,<y> 1x1" -` (grim's geometry is
 // logical and it scales the output itself; a binary PPM on stdout, read
 // here). Returns {-1,-1,-1,-1} when sampling is unavailable (no
-// hyprctl/grim, or capture failure).
+// hyprctl/grim, or capture failure, and always in a browser, where a page
+// can neither run a program nor read the screen).
 inline glm::vec4 SampleScreenPixelAtCursor()
 {
 	glm::vec4 fallback{ -1.0f, -1.0f, -1.0f, -1.0f };
+#if defined(HEARTH_PLATFORM_WEB)
+	return fallback;
+#else
 	int x = 0, y = 0;
 	char buf[128];
 	FILE* pipe = popen("hyprctl cursorpos 2>/dev/null", "r");
@@ -84,6 +88,7 @@ inline glm::vec4 SampleScreenPixelAtCursor()
 	pclose(capture);
 	if (!pixel) return fallback;
 	return { rgb[0] / 255.0f, rgb[1] / 255.0f, rgb[2] / 255.0f, 1.0f };
+#endif
 }
 
 struct ColourPickerState

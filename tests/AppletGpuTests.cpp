@@ -59,7 +59,7 @@ namespace wisp::applet_gpu_tests {
 			root->SetBrush({ glm::vec4(1.0f, 0.0f, 0.0f, 1.0f) });
 			ui.SetRoot(std::move(root));
 			CHECK(app.Run() == 0);
-			REQUIRE(app.GetPresenter().ReadOffscreenImage(rgba));
+			REQUIRE(static_cast<hearth::rhi::WindowPresenter&>(app.GetPresenter()).ReadOffscreenImage(rgba));
 		}
 		REQUIRE(rgba.size() == 64u * 32u * 4u);
 		CHECK(Near(Pixel(rgba, 64, 0, 0), { 255, 0, 0, 255 }));

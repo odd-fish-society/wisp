@@ -27,12 +27,13 @@ and knows nothing about it.
 - **`wisp::text`** - the text models with no UI: the Markdown parser
   (`Wisp/Doc/Markdown.h`) and the Luau tokenizer (`Wisp/Code/`), for a tool
   that renders documents or highlights code without Wisp's widgets.
-- **`wisp::rhi`** - Wisp drawn through Hearth's GPU layer: `RhiRenderer`
-  (`Wisp/Rhi/RhiRenderer.h`, the UI pipelines with their SPIR-V built in,
-  the glyph atlas, images and each window's staging) and `RhiFrameClient`
-  (`Wisp/Rhi/RhiFrameClient.h`, a window's UI as one of its
-  `hearth::rhi::WindowPresenter`'s frame clients: the update, then a pass
-  over the swapchain). `-DWISP_RHI=OFF` leaves it out.
+- **`wisp::rhi`** - Wisp drawn through Hearth's GPU layer, on Vulkan or,
+  in a browser, WebGPU: `RhiRenderer` (`Wisp/Rhi/RhiRenderer.h`, the UI
+  pipelines with their SPIR-V and WGSL built in, the glyph atlas, images -
+  a program's own textures through `WrapTexture` - and each window's
+  staging) and `RhiFrameClient` (`Wisp/Rhi/RhiFrameClient.h`, a window's UI
+  as one of its `hearth::rhi::Presenter`'s frame clients: the update, then
+  a pass over the window's target). `-DWISP_RHI=OFF` leaves it out.
 - **`wisp::fonts`** - the house faces built in: JetBrains Mono (Regular,
   Medium, SemiBold) and TinyIcons, the icon font `Wisp/Icons.h` names
   (`Wisp/Fonts/HouseFaces.h`: `AddHouseFaces`, `ApplyHouseFaces`).
@@ -45,7 +46,8 @@ and knows nothing about it.
   the platform's events routed to Wisp, the dock's torn-out windows, and an
   input script for scripted captures. `wisp_gallery` (`gallery/`) is the
   sample: every base widget, the dock with a panel in a second window, the
-  code editor, a graph canvas, the charts and the document view.
+  code editor, a graph canvas, the charts and the document view;
+  `wisp_gallery_web` is the same program in a browser.
 
 ## An applet
 
@@ -70,6 +72,31 @@ Every applet takes Hearth's flags; offscreen it captures itself:
 ```sh
 wisp_gallery --display-mode offscreen --render-target 1280x800 --capture-ui gallery.png
 ```
+
+A program that runs in a browser too starts through `hearth::App::Main`,
+which makes the program once the device is there (in a browser that is
+after `main` returns; see `hearth/App.h`), as the gallery does:
+
+```cpp
+struct Program final : hearth::App::Program
+{
+    explicit Program(hearth::App& app) : Ui(app) { Ui.AddHouseFaces(); Ui.SetRoot(BuildMyUi()); }
+    wisp::Applet Ui;
+};
+
+int main(int argc, char** argv)
+{
+    return hearth::App::Main(hearth::App::ParseArgs(argc, argv, { .Title = "Hello" }),
+        [](hearth::App& app) { return std::make_unique<Program>(app); });
+}
+```
+
+The web build (`wisp_gallery_web`, Emscripten's wasm64 with threads) needs
+a workspace that includes Wisp's and has a web toolchain and an
+`emdawnwebgpu` plugin (Dawn's `webgpu.h` for Emscripten), as TinyEngine's
+does; its page provides a `#canvas` and serves it cross-origin isolated.
+In a browser the dock tears no panel out (a page has one canvas), and the
+colour picker cannot sample the screen.
 
 ## Immediate mode
 
@@ -192,11 +219,15 @@ cmake --build build-cmake
 build-cmake/wisp_tests   # and the same binaries as above
 ```
 
-The UI shaders' GLSL is in `rhi/shaders/` and their SPIR-V is committed
-beside the renderer (`rhi/src/Wisp/Rhi/Shaders/`). After a shader edit,
-configure CMake with `-DWISP_SHADER_TOOLS=ON` (it builds the pinned
-glslang; `-DWISP_GLSLANG_DIR=<dir>` uses a local checkout) and build
-`wisp_shaders_update`; CI builds `wisp_shaders_check`.
+The UI shaders' GLSL is in `rhi/shaders/` and their SPIR-V and WGSL are
+committed beside the renderer (`rhi/src/Wisp/Rhi/Shaders/`): each shader's
+`WISP_TARGET_WEBGPU` branch is WebGPU's form (its texture as group 0's
+texture and sampler, its y flipped for WebGPU's clip space), compiled by
+glslang and translated by tint. After a shader edit, configure CMake with
+`-DWISP_SHADER_TOOLS=ON` (it builds the pinned glslang and fetches the
+pinned Dawn release's tint; `-DWISP_GLSLANG_DIR=<dir>` and
+`-DWISP_TINT=<binary>` use local ones) and build `wisp_shaders_update`; CI
+builds `wisp_shaders_check`.
 
 A host build adds Wisp with `add_subdirectory` and links `wisp::wisp` (or
 `wisp::text` alone); a host that already has Hearth or tmath targets keeps

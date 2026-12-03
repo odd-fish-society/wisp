@@ -29,11 +29,14 @@ namespace wisp {
 		~RhiRenderer() override;
 
 		// After the device exists: the pipelines (their shaders are the
-		// SPIR-V built into Wisp, named by their source files - "ui_rect.vert"
-		// - so a device's reload by name reaches them) and the atlas, shared
-		// by every window. The UI draws into B8G8R8A8 colour with a D32
-		// depth attachment it neither tests nor writes.
-		bool Init(hearth::rhi::Device& device, const FontCache* fontCache);
+		// SPIR-V and WGSL built into Wisp, named by their source files -
+		// "ui_rect.vert" - so a device's reload by name reaches them) and the
+		// atlas, shared by every window. The UI draws into colour of
+		// `colourFormat` (every target it draws into: the presenter's
+		// TargetFormat) with a D32 depth attachment it neither tests nor
+		// writes.
+		bool Init(hearth::rhi::Device& device, const FontCache* fontCache,
+			hearth::rhi::Format colourFormat = hearth::rhi::Format::B8G8R8A8_UNORM);
 		// Before the device is destroyed.
 		void Shutdown();
 
@@ -50,11 +53,12 @@ namespace wisp {
 		// RenderBatches never creates device objects.
 		void PrepareFrame(const BatchedDrawData& data, WindowRenderState& state, uint64_t frameIndex) override;
 
-		// A program's image (a render target's or a texture's, resting in
-		// the shader-read layout whenever the UI samples it) as a texture
-		// Wisp can draw. The caller keeps the image: DestroyTexture frees
-		// only the wrapper. `nativeImage` is the backend's image handle.
-		uint64_t WrapImage(void* nativeImage, uint32_t width, uint32_t height, hearth::rhi::Format format);
+		// A program's texture (a render target's colour or a loaded
+		// texture, in the shader-read state whenever the UI samples it) as a
+		// texture Wisp can draw: its first level, sampled linearly and
+		// clamped. The caller keeps the texture: DestroyTexture frees only
+		// the wrapper (a view), which must go before the texture does.
+		uint64_t WrapTexture(hearth::rhi::TextureHandle texture, uint32_t width, uint32_t height);
 
 		// The window's viewport for its next record.
 		void SetWindowViewport(WindowRenderState& state, uint32_t width, uint32_t height);

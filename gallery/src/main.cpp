@@ -554,9 +554,17 @@ int main(int argc, char** argv)
 	for (size_t i = 0; i + 1 < desc.Args.size(); i++)
 		if (desc.Args[i] == "--widgets")
 			immediateWidgets = desc.Args[i + 1] == "immediate";
-	hearth::App app(std::move(desc));
-	wisp::Applet ui(app);
-	ui.AddHouseFaces();
-	gallery::Gallery gallery(ui, immediateWidgets);
-	return app.Run();
+	// Started once the device is there (in a browser, after main returns).
+	struct Program final : hearth::App::Program
+	{
+		Program(hearth::App& app, bool immediate)
+			: Ui(app), Gallery((Ui.AddHouseFaces(), Ui), immediate)
+		{
+		}
+		wisp::Applet Ui;
+		gallery::Gallery Gallery;
+	};
+	return hearth::App::Main(std::move(desc), [immediateWidgets](hearth::App& app) {
+		return std::make_unique<Program>(app, immediateWidgets);
+	});
 }

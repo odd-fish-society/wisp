@@ -145,13 +145,14 @@ jobs:
           timeout 10m build-cmake/wisp_rhi_gpu_tests
 
   shaders:
-    name: shader SPIR-V and faces
+    name: shader SPIR-V, WGSL and faces
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
 
-      # The committed headers against the pinned glslang's build of the GLSL.
+      # The committed headers against the pinned glslang's (and the pinned Dawn
+      # release's tint's) build of the GLSL.
       - name: Check
         run: |
           cmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Release -DWISP_BUILD_TESTS=OFF -DWISP_SHADER_TOOLS=ON \

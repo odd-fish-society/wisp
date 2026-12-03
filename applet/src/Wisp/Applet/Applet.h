@@ -14,6 +14,10 @@
 //         return app.Run();
 //     }
 //
+// A program that runs in a browser too makes it in hearth::App::Main's start
+// (the gallery does). There a page has one canvas: no panel tears out into
+// a window of its own.
+//
 // `--input-script <file.json>` plays recorded input into the main window:
 // { "events": [ { "frame": N, "type": "move" | "click" | "down" | "up" |
 // "wheel" | "key" | "text", "x", "y", "button", "delta", "key", "mods",

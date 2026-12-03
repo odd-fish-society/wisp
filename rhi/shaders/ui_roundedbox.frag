@@ -30,9 +30,11 @@ void main() {
     outCol = vCol;
     outCol.a *= fillAlpha;
 
+    // The outline's derivative is taken before its branch: WGSL takes
+    // derivatives in uniform control flow only.
+    float outer = abs(d) - vOutlineWidth;
+    float outerAA = fwidth(outer);
     if (vOutlineWidth > 0.0) {
-        float outer = abs(d) - vOutlineWidth;
-        float outerAA = fwidth(outer);
         float ring = 1.0 - smoothstep(-outerAA, outerAA, outer);
         outCol = mix(outCol, vOutlineColour, ring);
     }

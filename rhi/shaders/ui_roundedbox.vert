@@ -1,4 +1,6 @@
 #version 450
+// WISP_TARGET_WEBGPU builds WebGPU's form: its clip space is y-up, so the y
+// flips (the UI's viewport has a positive height on both devices).
 layout(push_constant) uniform PC {
     mat4 projection;
     layout(offset=64) vec4 radii;
@@ -20,4 +22,7 @@ void main() {
     vCol = aCol; vUV = aUV;
     vRadii = pc.radii; vOutlineWidth = pc.outlineWidth; vOutlineColour = pc.outlineColour;
     vHalfSize = pc.halfSize;
+#if defined(WISP_TARGET_WEBGPU)
+    gl_Position.y = -gl_Position.y;
+#endif
 }
