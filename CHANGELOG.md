@@ -4,6 +4,38 @@ Each release is an annotated tag (`v0.x.0`, or `v0.x.y` for a release of
 fixes only) whose message is the entry below. Versions before 1.0 may change
 the API; every entry says what callers need to change.
 
+## 0.7.0
+
+Wisp on WebGPU, and the gallery in a browser. Needs Hearth 0.16.0.
+`RhiRenderer::WrapImage(void* nativeImage, ...)` is
+`WrapTexture(rhi::TextureHandle, width, height)`, and `Init` takes the
+targets' colour format (default B8G8R8A8).
+
+- The UI shaders carry a WebGPU form: each GLSL source has a
+  `WISP_TARGET_WEBGPU` branch (the texture as group 0's texture and
+  sampler, the y flipped for WebGPU's clip space), whose WGSL - glslang,
+  then tint - is committed beside the SPIR-V. The Vulkan SPIR-V is
+  unchanged but for the rounded box's fragment shader, which takes the
+  outline's derivative before its branch (WGSL's uniformity rule; the same
+  pixels). The CMake shader tools fetch the pinned Dawn release's tint
+  (`-DWISP_TINT` names another) and check both forms.
+- The text and image pipelines bind their texture through a resource table
+  (`SetResources`); nothing binds the global set by hand.
+- `WrapTexture` wraps a program's texture as a one-mip view sampled
+  linearly and clamped (what the native-image wrapper did, on both
+  devices).
+- The Applet names no Vulkan type; in a browser no panel tears out into a
+  window of its own (`CanOpenWindows` is false), and the colour picker
+  cannot sample the screen.
+- The gallery starts through `hearth::App::Main`, and `wisp_gallery_web`
+  builds it for the web (from a workspace with a web toolchain and an
+  `emdawnwebgpu` plugin).
+- `RhiRenderer` records each frame from the textures taken when that frame
+  was prepared (per frame slot, beside the staging buffers), never from the
+  shared atlas handle or texture table: the next frame's prepare on the loop
+  thread could rebuild the atlas while the record read it, binding an
+  invalid handle or a new atlas against the old glyph positions.
+
 ## 0.6.0
 
 Wisp builds on Hearth 0.14.0. A host that reached Hearth's Vulkan presenter
