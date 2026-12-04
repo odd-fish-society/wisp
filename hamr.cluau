@@ -62,7 +62,7 @@ const configs: { Config } = {
 
 const kPaths = { "src/**", "text/**", "rhi/**", "fonts/**", "im/**", "applet/**", "gallery/**", "tests/**", "CMakeLists.txt",
 	"kiln.workspace.cluau", "build/*.cluau", "plugins/**" }
-const kBinaries = { "wisp_tests", "wisp_text_tests" }
+const kBinaries = { "wisp_tests" }
 
 for (_, c in configs) {
 	const dir = if (builder == "cmake") `build-hamr-{c.name}` else `build-kiln-{c.name}`

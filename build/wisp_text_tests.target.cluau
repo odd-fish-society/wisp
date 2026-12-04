@@ -1,5 +1,0 @@
-target "wisp_text_tests" {
-    platforms = { "linux" },
-    enable_plugins = { "wisp_text_tests", "wisp_text", "hamr" },
-    link = { "wisp_text_tests/tests" },
-}

@@ -81,7 +81,7 @@ namespace wisp {
 		SetSupportsFocus(true);
 	}
 
-	void DocView::SetDocument(doc::Document document, bool keepPlace)
+	void DocView::SetDocument(lantern::md::Document document, bool keepPlace)
 	{
 		m_PendingBlock = -1;
 		m_PendingAnchor.clear();
@@ -108,8 +108,8 @@ namespace wisp {
 		if (m_LayoutWidth < 0.0f)
 		{
 			m_PendingAnchor = slug;
-			for (const doc::Block& b : m_Document.Blocks)
-				if (b.Kind == doc::BlockKind::Heading && doc::Slug(doc::PlainText(b.Inlines)) == slug)
+			for (const lantern::md::Block& b : m_Document.Blocks)
+				if (b.Kind == lantern::md::BlockKind::Heading && lantern::md::Slug(lantern::md::PlainText(b.Inlines)) == slug)
 					return true;
 			return false;
 		}
@@ -159,33 +159,33 @@ namespace wisp {
 
 	// ---- layout -------------------------------------------------------------
 
-	void DocView::Flatten(const std::vector<doc::Inline>& inlines, const Style& style, bool measureOnly,
+	void DocView::Flatten(const std::vector<lantern::md::Inline>& inlines, const Style& style, bool measureOnly,
 		std::vector<std::pair<std::string, Style>>& out) const
 	{
-		for (const doc::Inline& in : inlines)
+		for (const lantern::md::Inline& in : inlines)
 		{
 			Style s = style;
 			switch (in.Kind)
 			{
-			case doc::InlineKind::Text: out.emplace_back(in.Text, style); break;
-			case doc::InlineKind::Emphasis:
+			case lantern::md::InlineKind::Text: out.emplace_back(in.Text, style); break;
+			case lantern::md::InlineKind::Emphasis:
 				s.Font = Face(FontRole::Medium);
 				s.Colour = style.Link >= 0 ? style.Colour : tokens::DocHeading;
 				Flatten(in.Children, s, measureOnly, out);
 				break;
-			case doc::InlineKind::Strong:
+			case lantern::md::InlineKind::Strong:
 				s.Font = Face(FontRole::SemiBold);
 				s.Colour = style.Link >= 0 ? style.Colour : tokens::DocHeading;
 				Flatten(in.Children, s, measureOnly, out);
 				break;
-			case doc::InlineKind::Code:
+			case lantern::md::InlineKind::Code:
 				s.Font = Face(FontRole::Mono);
 				s.Size = std::min(style.Size, tokens::DocFontCode);
 				s.Colour = style.Link >= 0 ? style.Colour : tokens::DocCodeText;
 				s.Code = m_NextCodeSpan++;
 				out.emplace_back(in.Text, s);
 				break;
-			case doc::InlineKind::Link:
+			case lantern::md::InlineKind::Link:
 				if (!measureOnly)
 				{
 					s.Link = (int)m_Links.size();
@@ -194,7 +194,7 @@ namespace wisp {
 				s.Colour = tokens::TextLink;
 				Flatten(in.Children, s, measureOnly, out);
 				break;
-			case doc::InlineKind::DocLink:
+			case lantern::md::InlineKind::DocLink:
 			{
 				std::string label = in.Text;
 				if (label.empty() && m_Host.LinkLabel)
@@ -211,7 +211,7 @@ namespace wisp {
 				out.emplace_back(label, s);
 				break;
 			}
-			case doc::InlineKind::Image:
+			case lantern::md::InlineKind::Image:
 				s.Colour = tokens::TextMuted;
 				out.emplace_back("[" + (in.Text.empty() ? in.Target : in.Text) + "]", s);
 				break;
@@ -219,7 +219,7 @@ namespace wisp {
 		}
 	}
 
-	float DocView::FlowInlines(const std::vector<doc::Inline>& inlines, float x, float width, float y, const Style& base, bool measureOnly,
+	float DocView::FlowInlines(const std::vector<lantern::md::Inline>& inlines, float x, float width, float y, const Style& base, bool measureOnly,
 		float* naturalWidth, float* longestWord) const
 	{
 		std::vector<std::pair<std::string, Style>> segments;
@@ -320,7 +320,7 @@ namespace wisp {
 		return lineEmpty ? 0.0f : top - y + lh;
 	}
 
-	void DocView::LayoutCode(const doc::Block& block, float x, float width, float& y) const
+	void DocView::LayoutCode(const lantern::md::Block& block, float x, float width, float& y) const
 	{
 		const FontHandle mono = Face(FontRole::Mono);
 		const float size = tokens::DocFontCode;
@@ -380,7 +380,7 @@ namespace wisp {
 		y += m_Boxes[box].Size.y + tokens::DocBlockGap;
 	}
 
-	void DocView::LayoutTable(const doc::Block& block, float x, float width, float& y) const
+	void DocView::LayoutTable(const lantern::md::Block& block, float x, float width, float& y) const
 	{
 		const size_t columns = block.Aligns.size();
 		if (columns == 0 || block.Rows.empty())
@@ -441,9 +441,9 @@ namespace wisp {
 					float natural = 0.0f;
 					FlowInlines(block.Rows[r][c], 0.0f, avail, 0.0f, style, true, &natural);
 					float offset = 0.0f;
-					if (natural < avail && block.Aligns[c] == doc::Align::Right)
+					if (natural < avail && block.Aligns[c] == lantern::md::Align::Right)
 						offset = avail - natural;
-					else if (natural < avail && block.Aligns[c] == doc::Align::Centre)
+					else if (natural < avail && block.Aligns[c] == lantern::md::Align::Centre)
 						offset = std::round((avail - natural) * 0.5f);
 					FlowInlines(block.Rows[r][c], cx + pad + offset, avail, y + pad * 0.6f, style, false);
 				}
@@ -459,19 +459,19 @@ namespace wisp {
 		y += tokens::DocBlockGap;
 	}
 
-	void DocView::LayoutBlock(const doc::Block& block, float x, float width, float& y, bool tight) const
+	void DocView::LayoutBlock(const lantern::md::Block& block, float x, float width, float& y, bool tight) const
 	{
 		const Style body{ Face(FontRole::Regular), tokens::DocFontBody, tokens::DocText };
 		switch (block.Kind)
 		{
-		case doc::BlockKind::Heading:
+		case lantern::md::BlockKind::Heading:
 		{
 			const float sizes[] = { tokens::DocFontH1, tokens::DocFontH2, tokens::DocFontH3, tokens::DocFontH4 };
 			const float margins[] = { 22.0f, 18.0f, 12.0f, 8.0f };
 			const int level = std::clamp(block.Level, 1, 4);
 			if (y > 0.0f)
 				y += margins[level - 1];
-			m_Anchors.emplace_back(doc::Slug(doc::PlainText(block.Inlines)), std::max(0.0f, y - 8.0f));
+			m_Anchors.emplace_back(lantern::md::Slug(lantern::md::PlainText(block.Inlines)), std::max(0.0f, y - 8.0f));
 			Style s{ Face(FontRole::SemiBold), sizes[level - 1], tokens::DocHeading };
 			y += FlowInlines(block.Inlines, x, width, y, s, false);
 			if (level <= 2)
@@ -484,11 +484,11 @@ namespace wisp {
 				y += 6.0f;
 			break;
 		}
-		case doc::BlockKind::Paragraph:
+		case lantern::md::BlockKind::Paragraph:
 		{
 			Brush brush;
 			glm::vec2 size{ 0.0f };
-			if (block.Inlines.size() == 1 && block.Inlines[0].Kind == doc::InlineKind::Image && m_Host.Image
+			if (block.Inlines.size() == 1 && block.Inlines[0].Kind == lantern::md::InlineKind::Image && m_Host.Image
 				&& m_Host.Image(block.Inlines[0].Target, brush, size) && size.x > 0.0f)
 			{
 				if (size.x > width)
@@ -501,14 +501,14 @@ namespace wisp {
 			y += tight ? 3.0f : tokens::DocBlockGap;
 			break;
 		}
-		case doc::BlockKind::Code: LayoutCode(block, x, width, y); break;
-		case doc::BlockKind::Table: LayoutTable(block, x, width, y); break;
-		case doc::BlockKind::Rule:
+		case lantern::md::BlockKind::Code: LayoutCode(block, x, width, y); break;
+		case lantern::md::BlockKind::Table: LayoutTable(block, x, width, y); break;
+		case lantern::md::BlockKind::Rule:
 			y += 6.0f;
 			m_Boxes.push_back({ { x, y }, { width, 1.0f }, tokens::Separator, 0.0f });
 			y += 6.0f + tokens::DocBlockGap;
 			break;
-		case doc::BlockKind::List:
+		case lantern::md::BlockKind::List:
 		{
 			const float indent = tokens::DocListIndent;
 			const float ascent = AscentOf(body.Font, body.Size);
@@ -532,7 +532,7 @@ namespace wisp {
 			y += block.Tight ? tokens::DocBlockGap - 3.0f : 0.0f;
 			break;
 		}
-		case doc::BlockKind::Quote:
+		case lantern::md::BlockKind::Quote:
 		{
 			const bool callout = !block.Info.empty();
 			const glm::vec4 colour = CalloutColour(block.Info);
@@ -546,7 +546,7 @@ namespace wisp {
 			if (callout)
 			{
 				Style title{ Face(FontRole::SemiBold), body.Size, colour };
-				y += FlowInlines(doc::ParseInlines(CalloutTitle(block.Info)), x + inset, width - inset, y, title, false) + 2.0f;
+				y += FlowInlines(lantern::md::ParseInlines(CalloutTitle(block.Info)), x + inset, width - inset, y, title, false) + 2.0f;
 			}
 			LayoutBlocks(block.Children, x + inset, width - inset - (callout ? 10.0f : 0.0f), y, false);
 			y -= tokens::DocBlockGap;
@@ -556,13 +556,13 @@ namespace wisp {
 			y += tokens::DocBlockGap;
 			break;
 		}
-		case doc::BlockKind::ListItem: LayoutBlocks(block.Children, x, width, y, tight); break;
+		case lantern::md::BlockKind::ListItem: LayoutBlocks(block.Children, x, width, y, tight); break;
 		}
 	}
 
-	void DocView::LayoutBlocks(const std::vector<doc::Block>& blocks, float x, float width, float& y, bool tight) const
+	void DocView::LayoutBlocks(const std::vector<lantern::md::Block>& blocks, float x, float width, float& y, bool tight) const
 	{
-		for (const doc::Block& block : blocks)
+		for (const lantern::md::Block& block : blocks)
 			LayoutBlock(block, x, width, y, tight);
 	}
 
@@ -577,7 +577,7 @@ namespace wisp {
 		m_BlockTops.clear();
 		m_NextCodeSpan = 0;
 		float y = 0.0f;
-		for (const doc::Block& block : m_Document.Blocks)
+		for (const lantern::md::Block& block : m_Document.Blocks)
 		{
 			m_BlockTops.push_back(y);
 			LayoutBlock(block, 0.0f, width, y, false);

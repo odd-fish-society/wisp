@@ -65,13 +65,12 @@ jobs:
 
       - name: Build
         run: |
-          kiln build wisp_text_tests wisp_tests wisp_rhi_gpu_tests wisp_gallery --config ${{ matrix.config }} \
+          kiln build wisp_tests wisp_rhi_gpu_tests wisp_gallery --config ${{ matrix.config }} \
             ${{ matrix.args }} --feature null_platform=1 --feature werror=1 -j "$(nproc)" --progress plain
 
       - name: Test
         run: |
           timeout 10m $BIN/wisp_tests
-          timeout 10m $BIN/wisp_text_tests
 
       # The GPU cases on Mesa's software rasterizer. Not under the
       # sanitizers: the driver is not built with them.
@@ -137,7 +136,6 @@ jobs:
       - name: Test
         run: |
           timeout 10m build-cmake/wisp_tests
-          timeout 10m build-cmake/wisp_text_tests
 
       - name: GPU test
         run: |

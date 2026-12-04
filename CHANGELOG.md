@@ -4,6 +4,20 @@ Each release is an annotated tag (`v0.x.0`, or `v0.x.y` for a release of
 fixes only) whose message is the entry below. Versions before 1.0 may change
 the API; every entry says what callers need to change.
 
+## Unreleased
+
+The Markdown parser is Lantern's. Needs Lantern 0.1.0. `wisp::doc`
+(`Wisp/Doc/Markdown.h`) is `lantern::md` (`lantern/Markdown.h`): the same
+parser and document tree under a new name; `DocView` takes a
+`lantern::md::Document`.
+
+- `wisp_text` keeps the Luau tokenizer only; its suite, `wisp_text_tests`,
+  is gone (the Markdown cases are Lantern's suite).
+- Kiln includes Lantern's workspace from its pin. The CMake build has no
+  Lantern build to call, so it builds `lantern::core` from the pinned
+  sources (`-DWISP_LANTERN_DIR` uses a checkout), unless the host has the
+  target.
+
 ## 0.7.0
 
 Wisp on WebGPU, and the gallery in a browser. Needs Hearth 0.16.0.

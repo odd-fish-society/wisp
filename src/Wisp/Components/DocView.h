@@ -1,7 +1,7 @@
 #pragma once
 
-// The Markdown view - paints a wisp::doc::Document (Wisp/Doc/Markdown.h, the
-// parser tinydoc's site shares) as a scrolling page: headings, wrapped
+// The Markdown view - paints a lantern::md::Document (lantern/Markdown.h,
+// Lantern's parser, which its HTML renderer shares) as a scrolling page: headings, wrapped
 // paragraphs, lists, callouts, tables and code blocks (coloured by the host's
 // tokenizer for their language). Wisp knows no engine API: the host names doc
 // links, says which resolve, opens them and supplies images. Every glyph goes
@@ -13,9 +13,10 @@
 
 #include "Wisp/Code/Tokenizer.h"
 #include "Wisp/Core.h"
-#include "Wisp/Doc/Markdown.h"
 #include "Wisp/DrawList.h"
 #include "Wisp/FontCache.h"
+
+#include "lantern/Markdown.h"
 
 #include <functional>
 #include <memory>
@@ -52,11 +53,11 @@ namespace wisp {
 		}
 		// A new page; `keepPlace` holds the reader's place (the same top
 		// block at the same offset - a reload of the open page).
-		void SetDocument(doc::Document document, bool keepPlace = false);
-		void SetMarkdown(std::string_view markdown, bool keepPlace = false) { SetDocument(doc::Parse(markdown), keepPlace); }
-		const doc::Document& GetDocument() const { return m_Document; }
+		void SetDocument(lantern::md::Document document, bool keepPlace = false);
+		void SetMarkdown(std::string_view markdown, bool keepPlace = false) { SetDocument(lantern::md::Parse(markdown), keepPlace); }
+		const lantern::md::Document& GetDocument() const { return m_Document; }
 
-		// Scrolls a heading (its doc::Slug) to the top; false when the page has none.
+		// Scrolls a heading (its lantern::md::Slug) to the top; false when the page has none.
 		bool ScrollToAnchor(const std::string& slug);
 		float GetScroll() const { return m_Scroll; }
 		void SetScroll(float y) { m_Scroll = y; }
@@ -123,16 +124,16 @@ namespace wisp {
 
 		// Layout (paint-time, cached by width).
 		void Relayout(float width) const;
-		void LayoutBlocks(const std::vector<doc::Block>& blocks, float x, float width, float& y, bool tight) const;
-		void LayoutBlock(const doc::Block& block, float x, float width, float& y, bool tight) const;
+		void LayoutBlocks(const std::vector<lantern::md::Block>& blocks, float x, float width, float& y, bool tight) const;
+		void LayoutBlock(const lantern::md::Block& block, float x, float width, float& y, bool tight) const;
 		// Flows inlines into [x, x + width) from the line at `y` (its top);
 		// returns the height used. `measureOnly` emits nothing.
-		float FlowInlines(const std::vector<doc::Inline>& inlines, float x, float width, float y, const Style& base, bool measureOnly,
+		float FlowInlines(const std::vector<lantern::md::Inline>& inlines, float x, float width, float y, const Style& base, bool measureOnly,
 			float* naturalWidth = nullptr, float* longestWord = nullptr) const;
-		void Flatten(const std::vector<doc::Inline>& inlines, const Style& style, bool measureOnly,
+		void Flatten(const std::vector<lantern::md::Inline>& inlines, const Style& style, bool measureOnly,
 			std::vector<std::pair<std::string, Style>>& out) const;
-		void LayoutCode(const doc::Block& block, float x, float width, float& y) const;
-		void LayoutTable(const doc::Block& block, float x, float width, float& y) const;
+		void LayoutCode(const lantern::md::Block& block, float x, float width, float& y) const;
+		void LayoutTable(const lantern::md::Block& block, float x, float width, float& y) const;
 		float MeasureWord(const std::string& text, FontHandle font, float size) const;
 		float LineHeightOf(FontHandle font, float size) const;
 		float AscentOf(FontHandle font, float size) const;
@@ -143,7 +144,7 @@ namespace wisp {
 
 		FontCache* m_FontCache;
 		Host m_Host;
-		doc::Document m_Document;
+		lantern::md::Document m_Document;
 
 		// The last layout.
 		mutable float m_LayoutWidth = -1.0f;

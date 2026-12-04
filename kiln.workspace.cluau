@@ -1,16 +1,16 @@
-// Wisp's Kiln workspace. Hearth and tmath are dependencies whose own
-// workspaces this one includes (Kiln 0.6): their plugins and their
+// Wisp's Kiln workspace. Hearth, tmath and Lantern are dependencies whose
+// own workspaces this one includes (Kiln 0.6): their plugins and their
 // dependencies join, at the commits below. RapidJSON, stb and hamr (the
 // suite's test library) are dependencies with a wrapper each. Kiln fetches
 // them into .kiln/store and links them at .kiln/deps/<name>
 // (`--dependency hearth=<dir>` builds against your own checkout instead).
 // CMakeLists.txt pins the same commits for the CMake build.
 //
-//     kiln build wisp_text_tests wisp_tests wisp_rhi_gpu_tests wisp_gallery
+//     kiln build wisp_tests wisp_rhi_gpu_tests wisp_gallery
 //     kiln build ... --feature null_platform=1      GLFW's null platform only (Hearth's feature)
 //     kiln build ... --config dev-asan              with a sanitizer
 //
-// A workspace that includes this one and Hearth's or tmath's itself, or has
+// A workspace that includes this one and Hearth's, tmath's or Lantern's itself, or has
 // a plugin of one of these names, uses its own and fetches nothing for it.
 
 workspace "wisp" {
@@ -21,6 +21,7 @@ workspace "wisp" {
     workspaces = {
         { dependency = "hearth" },
         { dependency = "tmath" },
+        { dependency = "lantern" },
     },
 }
 
@@ -35,6 +36,12 @@ dependency "hearth" {
 dependency "tmath" {
     git = "https://github.com/odd-fish-society/tmath.git",
     commit = "2e2d7a6e9d253ceba66d1bc016060f5f42e532ab",
+}
+
+// Lantern 0.1.0: the Markdown parser the document view paints.
+dependency "lantern" {
+    git = "https://github.com/odd-fish-society/lantern.git",
+    commit = "d9d79823767cd3998e3e485b6416a4ef92fdce48",
 }
 
 // RapidJSON: the dock layout's files.

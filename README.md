@@ -24,9 +24,11 @@ and knows nothing about it.
   (`Wisp/Declarative.h`), docking (`Wisp/Docking/`), the graph view
   (`Wisp/Graph/`), the code editor's model and widget (`Wisp/Code/`,
   `Wisp/Components/CodeEditor.h`), the font cache and the style tokens.
-- **`wisp::text`** - the text models with no UI: the Markdown parser
-  (`Wisp/Doc/Markdown.h`) and the Luau tokenizer (`Wisp/Code/`), for a tool
-  that renders documents or highlights code without Wisp's widgets.
+- **`wisp::text`** - the text models with no UI: the Luau tokenizer
+  (`Wisp/Code/`), for a tool that highlights code without Wisp's widgets.
+  The document view paints Markdown parsed by
+  [Lantern](https://github.com/odd-fish-society/lantern)'s parser
+  (`lantern/Markdown.h`).
 - **`wisp::rhi`** - Wisp drawn through Hearth's GPU layer, on Vulkan or,
   in a browser, WebGPU: `RhiRenderer` (`Wisp/Rhi/RhiRenderer.h`, the UI
   pipelines with their SPIR-V and WGSL built in, the glyph atlas, images -
@@ -179,18 +181,18 @@ if (const wisp::BatchedDrawData* batches = app.GetFrameBatches(&window, frameInd
 
 ## Building
 
-C++20, Hearth, tmath (and glm through it), RapidJSON and stb_truetype, and
+C++20, Hearth, tmath (and glm through it), Lantern, RapidJSON and stb_truetype, and
 for the suite hamr's C++ test library. Linux is what is checked today.
 
 With [Kiln](https://github.com/odd-fish-society/kiln) 0.6 or later, which
-fetches Hearth and tmath, includes their workspaces (so their libraries
+fetches Hearth, tmath and Lantern, includes their workspaces (so their libraries
 come too) and fetches the rest, each at the commit `kiln.workspace.cluau`
 pins, into the checkout's `.kiln/` folder:
 
 ```sh
-kiln build wisp_text_tests wisp_tests wisp_rhi_gpu_tests wisp_gallery --feature null_platform=1
+kiln build wisp_tests wisp_rhi_gpu_tests wisp_gallery --feature null_platform=1
 B=.kiln/out/linux-release/bin
-$B/wisp_tests && $B/wisp_text_tests
+$B/wisp_tests
 $B/wisp_rhi_gpu_tests   # needs a Vulkan device
 ```
 
@@ -207,8 +209,8 @@ are `wisp/wisp` (the UI with its renderer on Hearth's GPU layer),
 `wisp_text` plugin's is `wisp_text/wisp_text`, and the gallery is the
 `wisp_gallery` plugin's.
 A Kiln workspace (Kiln 0.6 or later) includes Wisp's with
-`workspaces = { { path = "libs/wisp" } }`: where it includes Hearth or tmath
-itself, or has a plugin for one of their libraries, its own is used.
+`workspaces = { { path = "libs/wisp" } }`: where it includes Hearth, tmath or
+Lantern itself, or has a plugin for one of their libraries, its own is used.
 
 With CMake (3.20 or later), which fetches each dependency at the commit
 `CMakeLists.txt` pins (`-DWISP_<NAME>_DIR=<dir>` uses a local checkout):
@@ -230,8 +232,9 @@ pinned Dawn release's tint; `-DWISP_GLSLANG_DIR=<dir>` and
 builds `wisp_shaders_check`.
 
 A host build adds Wisp with `add_subdirectory` and links `wisp::wisp` (or
-`wisp::text` alone); a host that already has Hearth or tmath targets keeps
-its own. `-DWISP_DEBUG_TOOLS=OFF` leaves out the widget reflector and the
+`wisp::text` alone); a host that already has Hearth or tmath targets, or a
+`lantern::core` target, keeps its own. Lantern has no CMake build of its
+own: Wisp's builds its core from the pinned checkout. `-DWISP_DEBUG_TOOLS=OFF` leaves out the widget reflector and the
 focus overlay. The full suite, side by side and in every configuration,
 runs through [hamr](https://github.com/odd-fish-society/hamr): `hamr run`
 (`--tier nightly` adds the sanitizers) builds with Kiln, or with CMake given

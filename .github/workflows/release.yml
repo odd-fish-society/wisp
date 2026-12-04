@@ -46,13 +46,12 @@ jobs:
 
       - name: Build
         run: |
-          kiln build wisp_text_tests wisp_tests wisp_rhi_gpu_tests wisp_gallery \
+          kiln build wisp_tests wisp_rhi_gpu_tests wisp_gallery \
             --feature null_platform=1 --feature werror=1 -j "$(nproc)" --progress plain
 
       - name: Suite
         run: |
           timeout 10m .kiln/out/linux-release/bin/wisp_tests
-          timeout 10m .kiln/out/linux-release/bin/wisp_text_tests
 
       - name: GPU test
         run: |
