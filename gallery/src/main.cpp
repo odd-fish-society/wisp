@@ -12,7 +12,7 @@
 
 #include "Wisp/Application.h"
 #include "Wisp/Widgets.h"
-#include "Wisp/Code/Tokenizer.h"
+#include "lantern/Code.h"
 #include "Wisp/Components/CodeEditor.h"
 #include "Wisp/Components/ColourPicker.h"
 #include "Wisp/Components/DocView.h"
@@ -448,7 +448,7 @@ ui.Button("Hello")
 		{
 			const wisp::FontHandle mono = wisp::UIApplication::FontOr(wisp::FontRole::Mono, m_Font);
 			auto editor = std::make_unique<wisp::CodeEditor>(m_Fonts, mono, tokens::FontBody,
-				std::make_shared<wisp::code::LuauTokenizer>());
+				std::make_shared<lantern::code::LuauTokenizer>());
 			editor->SetText(kCode);
 			return Panel(std::move(editor));
 		}
@@ -456,8 +456,8 @@ ui.Button("Hello")
 		std::unique_ptr<wisp::Widget> BuildDocument()
 		{
 			wisp::DocView::Host host;
-			host.Tokenizer = [](const std::string&) -> std::shared_ptr<const wisp::code::ITokenizer> {
-				return std::make_shared<wisp::code::LuauTokenizer>();
+			host.Tokenizer = [](const std::string&) -> std::shared_ptr<const lantern::code::ITokenizer> {
+				return std::make_shared<lantern::code::LuauTokenizer>();
 			};
 			auto view = std::make_unique<wisp::DocView>(m_Fonts, host);
 			view->SetMarkdown(kDocument);

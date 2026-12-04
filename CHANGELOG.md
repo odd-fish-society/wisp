@@ -11,12 +11,19 @@ The Markdown parser is Lantern's. Needs Lantern 0.1.0. `wisp::doc`
 parser and document tree under a new name; `DocView` takes a
 `lantern::md::Document`.
 
-- `wisp_text` keeps the Luau tokenizer only; its suite, `wisp_text_tests`,
-  is gone (the Markdown cases are Lantern's suite).
+- The code tokenizers are Lantern's too (`lantern/Code.h`, `lantern::code`:
+  `ITokenizer`, `Token`, `TokenKind`, `LuauTokenizer`, `LuauSyntax`):
+  `CodeEditor` and `DocView`'s `Tokenizer` hook take them. The `wisp_text`
+  plugin and its suite are gone; link `lantern/code` instead.
+- `DocView::ScrollToAnchor` and a page's anchors use the parser's heading
+  anchors (`lantern::md::Block::Anchor`, unique in the page).
+- The docs are built with Lantern (`docs.cluau`: an overview page and the
+  headers' reference); CI runs `lantern check`, and each release attaches
+  the docs database and publishes the site to GitHub Pages.
 - Kiln includes Lantern's workspace from its pin. The CMake build has no
   Lantern build to call, so it builds `lantern::core` from the pinned
-  sources (`-DWISP_LANTERN_DIR` uses a checkout), unless the host has the
-  target.
+  sources (`-DWISP_LANTERN_DIR` uses a checkout), and `lantern::code`
+  with it, unless the host has the targets.
 
 ## 0.7.0
 

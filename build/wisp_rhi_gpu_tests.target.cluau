@@ -1,6 +1,6 @@
 target "wisp_rhi_gpu_tests" {
     platforms = { "linux" },
-    enable_plugins = { "wisp_rhi_gpu_tests", "wisp", "wisp_text", "lantern", "hearth", "tmath", "glm", "rapidjson", "stb", "stb_image", "glfw", "vulkan_headers", "volk", "vma", "loom", "blake3", "spirv_cross", "hamr" },
+    enable_plugins = { "wisp_rhi_gpu_tests", "wisp", "lantern", "hearth", "tmath", "glm", "rapidjson", "stb", "stb_image", "glfw", "vulkan_headers", "volk", "vma", "loom", "blake3", "spirv_cross", "hamr" },
     features = { hearth_app = "1", wisp_applet = "1" },
     link = { "wisp_rhi_gpu_tests/tests" },
 }

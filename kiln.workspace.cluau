@@ -40,8 +40,8 @@ dependency "tmath" {
 
 // Lantern 0.1.0: the Markdown parser the document view paints.
 dependency "lantern" {
-    git = "https://github.com/odd-fish-society/lantern.git",
-    commit = "d9d79823767cd3998e3e485b6416a4ef92fdce48",
+    git = "/home/workstation/lantern",
+    commit = "8bf25386be34709b1c639927260b3106cc686e7f",
 }
 
 // RapidJSON: the dock layout's files.

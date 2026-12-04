@@ -10,7 +10,7 @@
 target "wisp_gallery_web" {
     platforms = { "web" },
     default_config = "release",
-    enable_plugins = { "wisp_gallery", "wisp", "wisp_text", "lantern", "hearth", "tmath", "glm", "rapidjson", "stb", "loom", "blake3", "emdawnwebgpu" },
+    enable_plugins = { "wisp_gallery", "wisp", "lantern", "hearth", "tmath", "glm", "rapidjson", "stb", "loom", "blake3", "emdawnwebgpu" },
     features = { hearth_app = "1", wisp_applet = "1" },
     link = { "wisp_gallery/gallery" },
     // The browser drives the frames (hearth::App::Main), the runtime ends

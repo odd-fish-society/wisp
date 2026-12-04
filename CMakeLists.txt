@@ -86,16 +86,24 @@ endif()
 wisp_source_of(rapidjson https://github.com/Tencent/rapidjson.git ${WISP_RAPIDJSON_COMMIT} WISP_RAPIDJSON_DIR WISP_RAPIDJSON_SOURCE)
 wisp_source_of(stb https://github.com/nothings/stb.git ${WISP_STB_COMMIT} WISP_STB_DIR WISP_STB_SOURCE)
 
-# lantern::core - Lantern builds only with Kiln, so its core library (the
-# Markdown parser, the doc model, the HTML renderer) is built here from the
-# pinned sources, unless the host already has the target.
+# lantern::core and lantern::code - Lantern builds only with Kiln, so its
+# libraries Wisp uses (the Markdown parser and the doc model; the code
+# tokenizers) are built here from the pinned sources, unless the host
+# already has the targets.
 if(NOT TARGET lantern::core)
     wisp_source_of(lantern https://github.com/odd-fish-society/lantern.git ${WISP_LANTERN_COMMIT} WISP_LANTERN_DIR WISP_LANTERN_SOURCE)
+    file(GLOB WISP_LANTERN_CODE_SOURCES CONFIGURE_DEPENDS "${WISP_LANTERN_SOURCE}/code/src/*.cpp")
+    add_library(lantern_code STATIC ${WISP_LANTERN_CODE_SOURCES})
+    add_library(lantern::code ALIAS lantern_code)
+    target_include_directories(lantern_code PUBLIC "${WISP_LANTERN_SOURCE}/code/include")
+    target_compile_features(lantern_code PUBLIC cxx_std_20)
     file(GLOB WISP_LANTERN_SOURCES CONFIGURE_DEPENDS "${WISP_LANTERN_SOURCE}/core/src/*.cpp")
     add_library(lantern_core STATIC ${WISP_LANTERN_SOURCES})
     add_library(lantern::core ALIAS lantern_core)
     target_include_directories(lantern_core PUBLIC "${WISP_LANTERN_SOURCE}/core/include")
+    target_include_directories(lantern_core PRIVATE "${WISP_LANTERN_SOURCE}/core/src")
     target_include_directories(lantern_core SYSTEM PRIVATE "${WISP_RAPIDJSON_SOURCE}/include")
+    target_link_libraries(lantern_core PRIVATE lantern::code)
     target_compile_features(lantern_core PUBLIC cxx_std_20)
 endif()
 
@@ -114,15 +122,6 @@ function(wisp_flags target)
     endif()
 endfunction()
 
-# wisp::text - the text models with no UI: the Luau tokenizer (Wisp/Code/),
-# for a tool that highlights code without Wisp's widgets.
-file(GLOB_RECURSE WISP_TEXT_SOURCES CONFIGURE_DEPENDS text/src/*.cpp)
-add_library(wisp_text STATIC ${WISP_TEXT_SOURCES})
-add_library(wisp::text ALIAS wisp_text)
-target_include_directories(wisp_text PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/text/src)
-target_compile_features(wisp_text PUBLIC cxx_std_20)
-wisp_flags(wisp_text)
-
 # wisp::wisp - the UI. The program supplies the renderer (Wisp/Renderer.h),
 # the OS windows a torn-out dock window needs (Wisp/Docking/WindowHost.h)
 # and Hearth's host functions.
@@ -131,7 +130,7 @@ add_library(wisp STATIC ${WISP_SOURCES})
 add_library(wisp::wisp ALIAS wisp)
 target_include_directories(wisp PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_include_directories(wisp SYSTEM PUBLIC "${WISP_RAPIDJSON_SOURCE}/include" PRIVATE "${WISP_STB_SOURCE}")
-target_link_libraries(wisp PUBLIC wisp_text lantern::core tmath::tmath hearth::core hearth::platform)
+target_link_libraries(wisp PUBLIC lantern::core lantern::code tmath::tmath hearth::core hearth::platform)
 target_precompile_headers(wisp PRIVATE src/Wisp/Pch.h)
 if(WISP_DEBUG_TOOLS)
     target_compile_definitions(wisp PUBLIC WISP_DEBUG_TOOLS)

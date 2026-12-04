@@ -18,7 +18,7 @@ const flags = require "build/flags"
 // workspace does not fetch.
 plugin "wisp" {
     enabled_by_default = false,
-    public_deps = { "tmath", "hearth", "wisp_text", "lantern", "glm", "rapidjson", "stb", "loom" },
+    public_deps = { "tmath", "hearth", "lantern", "glm", "rapidjson", "stb", "loom" },
     optional_deps = { "volk", "vma", "vulkan_headers", "emdawnwebgpu" },
 }
 
@@ -26,7 +26,7 @@ plugin "wisp" {
 const rhi_deps: { string } = flags.web && { "loom/loom", "emdawnwebgpu/emdawnwebgpu" }
     || { "volk/volk", "vma/vma", "loom/loom", "vulkan_headers/vulkan_headers" }
 const public_deps: { string } = {
-    "tmath/tmath", "hearth/core", "hearth/platform", "hearth/rhi", "wisp_text/wisp_text", "lantern/core",
+    "tmath/tmath", "hearth/core", "hearth/platform", "hearth/rhi", "lantern/core", "lantern/code",
     "glm/glm", "rapidjson/rapidjson", "stb/stb",
 }
 for (_, dep in ipairs(rhi_deps)) {

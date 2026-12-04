@@ -11,7 +11,7 @@
 // the host's OnLink; with the focus, Up / Down / PageUp / PageDown / Home /
 // End scroll.
 
-#include "Wisp/Code/Tokenizer.h"
+#include "lantern/Code.h"
 #include "Wisp/Core.h"
 #include "Wisp/DrawList.h"
 #include "Wisp/FontCache.h"
@@ -39,7 +39,7 @@ namespace wisp {
 			// A click: a doc id (`docLink`) or a url.
 			std::function<void(const std::string& target, bool docLink)> OnLink;
 			// The colouring for a fenced block's language (null = plain).
-			std::function<std::shared_ptr<const code::ITokenizer>(const std::string& language)> Tokenizer;
+			std::function<std::shared_ptr<const lantern::code::ITokenizer>(const std::string& language)> Tokenizer;
 			// An image's brush and pixel size (false = the alt text in a box).
 			std::function<bool(const std::string& path, Brush& brush, glm::vec2& size)> Image;
 		};
@@ -57,7 +57,7 @@ namespace wisp {
 		void SetMarkdown(std::string_view markdown, bool keepPlace = false) { SetDocument(lantern::md::Parse(markdown), keepPlace); }
 		const lantern::md::Document& GetDocument() const { return m_Document; }
 
-		// Scrolls a heading (its lantern::md::Slug) to the top; false when the page has none.
+		// Scrolls a heading (its lantern::md::Block::Anchor, unique in the page) to the top; false when the page has none.
 		bool ScrollToAnchor(const std::string& slug);
 		float GetScroll() const { return m_Scroll; }
 		void SetScroll(float y) { m_Scroll = y; }

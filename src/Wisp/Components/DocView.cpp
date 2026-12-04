@@ -31,18 +31,18 @@ namespace wisp {
 			}
 		}
 
-		glm::vec4 SyntaxColour(code::TokenKind kind)
+		glm::vec4 SyntaxColour(lantern::code::TokenKind kind)
 		{
 			switch (kind)
 			{
-			case code::TokenKind::Keyword: return tokens::SyntaxKeyword;
-			case code::TokenKind::Literal: return tokens::SyntaxLiteral;
-			case code::TokenKind::Number: return tokens::SyntaxNumber;
-			case code::TokenKind::String: return tokens::SyntaxString;
-			case code::TokenKind::Comment: return tokens::SyntaxComment;
-			case code::TokenKind::Operator: return tokens::SyntaxOperator;
-			case code::TokenKind::Function: return tokens::SyntaxFunction;
-			case code::TokenKind::Global: return tokens::SyntaxGlobal;
+			case lantern::code::TokenKind::Keyword: return tokens::SyntaxKeyword;
+			case lantern::code::TokenKind::Literal: return tokens::SyntaxLiteral;
+			case lantern::code::TokenKind::Number: return tokens::SyntaxNumber;
+			case lantern::code::TokenKind::String: return tokens::SyntaxString;
+			case lantern::code::TokenKind::Comment: return tokens::SyntaxComment;
+			case lantern::code::TokenKind::Operator: return tokens::SyntaxOperator;
+			case lantern::code::TokenKind::Function: return tokens::SyntaxFunction;
+			case lantern::code::TokenKind::Global: return tokens::SyntaxGlobal;
 			default: return tokens::DocCodeText;
 			}
 		}
@@ -108,8 +108,8 @@ namespace wisp {
 		if (m_LayoutWidth < 0.0f)
 		{
 			m_PendingAnchor = slug;
-			for (const lantern::md::Block& b : m_Document.Blocks)
-				if (b.Kind == lantern::md::BlockKind::Heading && lantern::md::Slug(lantern::md::PlainText(b.Inlines)) == slug)
+			for (const lantern::md::Heading& h : lantern::md::Outline(m_Document))
+				if (h.Anchor == slug)
 					return true;
 			return false;
 		}
@@ -338,9 +338,9 @@ namespace wisp {
 		const float pad = tokens::DocCodePad;
 		const int box = (int)m_Boxes.size();
 		m_Boxes.push_back({ { x, y }, { width, lines.size() * lh + pad * 2.0f }, tokens::CodeBackground, tokens::RadiusMedium, 1.0f, tokens::Border });
-		std::shared_ptr<const code::ITokenizer> tokenizer = m_Host.Tokenizer ? m_Host.Tokenizer(block.Info) : nullptr;
+		std::shared_ptr<const lantern::code::ITokenizer> tokenizer = m_Host.Tokenizer ? m_Host.Tokenizer(block.Info) : nullptr;
 		uint32_t state = 0;
-		std::vector<code::Token> tokens;
+		std::vector<lantern::code::Token> tokens;
 		for (size_t i = 0; i < lines.size(); i++)
 		{
 			const std::string& line = lines[i];
@@ -369,7 +369,7 @@ namespace wisp {
 				}
 				penX += w;
 			};
-			for (const code::Token& t : tokens)
+			for (const lantern::code::Token& t : tokens)
 			{
 				emit(col, t.Start, tokens::DocCodeText);
 				emit(t.Start, t.Start + t.Length, SyntaxColour(t.Kind));
@@ -471,7 +471,7 @@ namespace wisp {
 			const int level = std::clamp(block.Level, 1, 4);
 			if (y > 0.0f)
 				y += margins[level - 1];
-			m_Anchors.emplace_back(lantern::md::Slug(lantern::md::PlainText(block.Inlines)), std::max(0.0f, y - 8.0f));
+			m_Anchors.emplace_back(block.Anchor, std::max(0.0f, y - 8.0f));
 			Style s{ Face(FontRole::SemiBold), sizes[level - 1], tokens::DocHeading };
 			y += FlowInlines(block.Inlines, x, width, y, s, false);
 			if (level <= 2)

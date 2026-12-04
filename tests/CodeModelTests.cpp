@@ -1,11 +1,10 @@
 // The code editor's headless model - the line document, caret movement,
 // editing (auto-indent, pairs, multi-caret, line operations), undo
 // coalescing and the dirty state, find/replace, indentation folding with
-// the visible-line mapping, and the Luau tokenizer's carried state.
+// the visible-line mapping. (The tokenizers are Lantern's, tested there.)
 
 #include "hamr/test.h"
 #include "Wisp/Code/EditorModel.h"
-#include "Wisp/Code/Tokenizer.h"
 
 #include <string>
 #include <vector>
@@ -214,37 +213,6 @@ TEST_CASE("code model: a 10k-line document edits and maps lines without trouble"
 	CHECK(model.Doc().LineCount() == 10201);
 	CHECK(model.VisibleLineCount() == 10201);
 	CHECK(model.CountMatches("local", true) == 10000);
-}
-
-TEST_CASE("code tokenizer: Luau keywords, literals, numbers, strings, globals, calls and long comments across lines")
-{
-	LuauTokenizer tokenizer({ "World", "vec3" });
-	std::vector<Token> tokens;
-	CHECK(tokenizer.TokenizeLine("local t = World.Spawn(\"x\", 0x1F) -- go", 0, tokens) == 0);
-	auto kindAt = [&](int col) {
-		for (const Token& t : tokens)
-			if (col >= t.Start && col < t.Start + t.Length)
-				return t.Kind;
-		return TokenKind::Plain;
-	};
-	CHECK(kindAt(0) == TokenKind::Keyword);
-	CHECK(kindAt(10) == TokenKind::Global);
-	CHECK(kindAt(16) == TokenKind::Function); // Spawn(
-	CHECK(kindAt(23) == TokenKind::String);
-	CHECK(kindAt(28) == TokenKind::Number);
-	CHECK(kindAt(34) == TokenKind::Comment);
-
-	tokens.clear();
-	const uint32_t open = tokenizer.TokenizeLine("x = nil --[==[ start", 0, tokens);
-	CHECK(open != 0);
-	CHECK(kindAt(4) == TokenKind::Literal);
-	tokens.clear();
-	CHECK(tokenizer.TokenizeLine("still ]] inside", open, tokens) == open);
-	CHECK(kindAt(0) == TokenKind::Comment);
-	tokens.clear();
-	CHECK(tokenizer.TokenizeLine("done ]==] y", open, tokens) == 0);
-	CHECK(kindAt(0) == TokenKind::Comment);
-	CHECK(kindAt(10) == TokenKind::Plain);
 }
 
 TEST_CASE("code model: a completion replaces the typed word in one undo step and places the caret")

@@ -43,7 +43,7 @@
 
 #include "Wisp/Application.h"
 #include "Wisp/Code/EditorModel.h"
-#include "Wisp/Code/Tokenizer.h"
+#include "lantern/Code.h"
 #include "Wisp/Core.h"
 #include "Wisp/FontCache.h"
 
@@ -60,7 +60,7 @@ namespace wisp {
 	public:
 		WISP_WIDGET_TYPE(CodeEditor)
 
-		CodeEditor(FontCache* fontCache, FontHandle font, float fontSize, std::shared_ptr<const code::ITokenizer> tokenizer);
+		CodeEditor(FontCache* fontCache, FontHandle font, float fontSize, std::shared_ptr<const lantern::code::ITokenizer> tokenizer);
 
 		code::EditorModel& Model() { return *m_Model; }
 		const code::EditorModel& Model() const { return *m_Model; }
@@ -71,7 +71,7 @@ namespace wisp {
 		void SetModel(std::shared_ptr<code::EditorModel> model, glm::vec2 scroll = { 0.0f, 0.0f });
 		glm::vec2 GetScroll() const { return { m_ScrollX, m_ScrollY }; }
 		// The syntax colouring (a host's per-document language).
-		void SetTokenizer(std::shared_ptr<const code::ITokenizer> tokenizer)
+		void SetTokenizer(std::shared_ptr<const lantern::code::ITokenizer> tokenizer)
 		{
 			m_Tokenizer = std::move(tokenizer);
 			m_TokensValidTo = -1;
@@ -167,7 +167,7 @@ namespace wisp {
 		// `lines` start at file line `firstLine` (0-based); `focusLine` is
 		// highlighted. Escape closes it; Enter or a click on it opens.
 		void ShowPeek(code::TextPos anchor, std::string title, std::vector<std::string> lines, int firstLine, int focusLine,
-			std::shared_ptr<const code::ITokenizer> tokenizer);
+			std::shared_ptr<const lantern::code::ITokenizer> tokenizer);
 		void ClosePeek() { m_Peek.Visible = false; }
 		bool IsPeekOpen() const { return m_Peek.Visible; }
 		void SetOnPeekOpen(std::function<void()> fn) { m_OnPeekOpen = std::move(fn); }
@@ -298,7 +298,7 @@ namespace wisp {
 		FontCache* m_FontCache;
 		FontHandle m_Font;
 		float m_FontSize;
-		std::shared_ptr<const code::ITokenizer> m_Tokenizer;
+		std::shared_ptr<const lantern::code::ITokenizer> m_Tokenizer;
 		std::shared_ptr<code::EditorModel> m_Model = std::make_shared<code::EditorModel>();
 
 		std::vector<Marker> m_Markers;
@@ -320,7 +320,7 @@ namespace wisp {
 		mutable float m_ScrollY = 0.0f;
 		mutable float m_ScrollX = 0.0f;
 		mutable bool m_RevealCaret = false;
-		mutable std::vector<std::vector<code::Token>> m_Tokens; // per line
+		mutable std::vector<std::vector<lantern::code::Token>> m_Tokens; // per line
 		mutable std::vector<uint32_t> m_TokenState;            // the state each line starts in
 		mutable int m_TokensValidTo = -1;                      // lines [0, this] are current
 		mutable uint64_t m_TokensVersion = 0;
@@ -384,7 +384,7 @@ namespace wisp {
 			code::TextPos Anchor;
 			std::string Title;
 			std::vector<std::string> Lines;
-			std::vector<std::vector<code::Token>> Tokens;
+			std::vector<std::vector<lantern::code::Token>> Tokens;
 			int FirstLine = 0;
 			int FocusLine = 0;
 		};

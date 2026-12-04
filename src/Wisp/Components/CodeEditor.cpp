@@ -36,18 +36,18 @@ namespace wisp {
 		constexpr float kBreakpointColumn = 16.0f;
 		constexpr float kTextPad = 6.0f;
 
-		glm::vec4 ColourOf(code::TokenKind kind)
+		glm::vec4 ColourOf(lantern::code::TokenKind kind)
 		{
 			switch (kind)
 			{
-			case code::TokenKind::Keyword: return tokens::SyntaxKeyword;
-			case code::TokenKind::Literal: return tokens::SyntaxLiteral;
-			case code::TokenKind::Number: return tokens::SyntaxNumber;
-			case code::TokenKind::String: return tokens::SyntaxString;
-			case code::TokenKind::Comment: return tokens::SyntaxComment;
-			case code::TokenKind::Operator: return tokens::SyntaxOperator;
-			case code::TokenKind::Function: return tokens::SyntaxFunction;
-			case code::TokenKind::Global: return tokens::SyntaxGlobal;
+			case lantern::code::TokenKind::Keyword: return tokens::SyntaxKeyword;
+			case lantern::code::TokenKind::Literal: return tokens::SyntaxLiteral;
+			case lantern::code::TokenKind::Number: return tokens::SyntaxNumber;
+			case lantern::code::TokenKind::String: return tokens::SyntaxString;
+			case lantern::code::TokenKind::Comment: return tokens::SyntaxComment;
+			case lantern::code::TokenKind::Operator: return tokens::SyntaxOperator;
+			case lantern::code::TokenKind::Function: return tokens::SyntaxFunction;
+			case lantern::code::TokenKind::Global: return tokens::SyntaxGlobal;
 			default: return tokens::SyntaxPlain;
 			}
 		}
@@ -69,7 +69,7 @@ namespace wisp {
 
 	} // namespace
 
-	CodeEditor::CodeEditor(FontCache* fontCache, FontHandle font, float fontSize, std::shared_ptr<const code::ITokenizer> tokenizer)
+	CodeEditor::CodeEditor(FontCache* fontCache, FontHandle font, float fontSize, std::shared_ptr<const lantern::code::ITokenizer> tokenizer)
 		: m_FontCache(fontCache)
 		, m_Font(font)
 		, m_FontSize(fontSize)
@@ -260,7 +260,7 @@ namespace wisp {
 		{
 			const uint32_t state = line == 0 ? 0 : m_TokenState[(size_t)line];
 			m_TokenState[(size_t)line] = state;
-			std::vector<code::Token>& tokens = m_Tokens[(size_t)line];
+			std::vector<lantern::code::Token>& tokens = m_Tokens[(size_t)line];
 			tokens.clear();
 			const uint32_t next = m_Tokenizer->TokenizeLine(doc.Line(line), state, tokens);
 			if (line + 1 < count)
@@ -269,8 +269,8 @@ namespace wisp {
 				m_BracketDepth[0] = 0;
 			int depth = m_BracketDepth[(size_t)line];
 			const std::string& text = doc.Line(line);
-			for (const code::Token& token : tokens)
-				if (token.Kind == code::TokenKind::Operator)
+			for (const lantern::code::Token& token : tokens)
+				if (token.Kind == lantern::code::TokenKind::Operator)
 					for (int c = token.Start; c < token.Start + token.Length; c++)
 					{
 						const char ch = text[(size_t)c];
@@ -601,7 +601,7 @@ namespace wisp {
 				const int line = m_Model->LineForVisible(v);
 				const std::string& text = doc.Line(line);
 				const float y = L.Origin.y + ((float)v - minimapFirst) * kMinimapLine;
-				for (const code::Token& token : m_Tokens[(size_t)line])
+				for (const lantern::code::Token& token : m_Tokens[(size_t)line])
 				{
 					const int c0 = code::EditorModel::VisualColumn(text, token.Start);
 					const int c1 = code::EditorModel::VisualColumn(text, token.Start + token.Length);
@@ -1366,7 +1366,7 @@ namespace wisp {
 	{
 		const Layout& L = m_Layout;
 		const std::string& text = m_Model->Doc().Line(line);
-		const std::vector<code::Token>& lineTokens = m_Tokens[(size_t)line];
+		const std::vector<lantern::code::Token>& lineTokens = m_Tokens[(size_t)line];
 		static constexpr glm::vec4 kBrackets[3] = { tokens::SyntaxBracket1, tokens::SyntaxBracket2, tokens::SyntaxBracket3 };
 		int depth = line < (int)m_BracketDepth.size() ? m_BracketDepth[(size_t)line] : 0;
 		const LineOverlay* overlay = OverlayFor(line);
@@ -1400,11 +1400,11 @@ namespace wisp {
 			const float x = L.TextLeft - m_ScrollX + (float)visual * L.CharWidth;
 			while (tokenIndex < lineTokens.size() && lineTokens[tokenIndex].Start + lineTokens[tokenIndex].Length <= col)
 				tokenIndex++;
-			const code::TokenKind kind = tokenIndex < lineTokens.size() && lineTokens[tokenIndex].Start <= col
-				? lineTokens[tokenIndex].Kind : code::TokenKind::Plain;
+			const lantern::code::TokenKind kind = tokenIndex < lineTokens.size() && lineTokens[tokenIndex].Start <= col
+				? lineTokens[tokenIndex].Kind : lantern::code::TokenKind::Plain;
 			glm::vec4 tint = ColourOf(kind);
 			// Bracket pairs (outside strings and comments): a colour per depth.
-			if (kind == code::TokenKind::Operator)
+			if (kind == lantern::code::TokenKind::Operator)
 			{
 				if (cp == '(' || cp == '[' || cp == '{')
 					tint = kBrackets[depth++ % 3];
@@ -1412,7 +1412,7 @@ namespace wisp {
 					tint = kBrackets[(depth = std::max(0, depth - 1)) % 3];
 			}
 			// The host's semantic colour on an identifier.
-			if (overlay && (kind == code::TokenKind::Plain || kind == code::TokenKind::Global || kind == code::TokenKind::Function))
+			if (overlay && (kind == lantern::code::TokenKind::Plain || kind == lantern::code::TokenKind::Global || kind == lantern::code::TokenKind::Function))
 			{
 				while (spanIndex < overlay->Spans.size() && overlay->Spans[spanIndex].Col + overlay->Spans[spanIndex].Length <= col)
 					spanIndex++;
@@ -1528,7 +1528,7 @@ namespace wisp {
 	}
 
 	void CodeEditor::ShowPeek(code::TextPos anchor, std::string title, std::vector<std::string> lines, int firstLine, int focusLine,
-		std::shared_ptr<const code::ITokenizer> tokenizer)
+		std::shared_ptr<const lantern::code::ITokenizer> tokenizer)
 	{
 		m_Peek.Visible = true;
 		m_Peek.Anchor = anchor;
@@ -1540,7 +1540,7 @@ namespace wisp {
 		uint32_t state = 0;
 		for (const std::string& line : m_Peek.Lines)
 		{
-			std::vector<code::Token> tokens;
+			std::vector<lantern::code::Token> tokens;
 			if (tokenizer)
 				state = tokenizer->TokenizeLine(line, state, tokens);
 			m_Peek.Tokens.push_back(std::move(tokens));
@@ -1594,7 +1594,7 @@ namespace wisp {
 			PaintRun(dl, layer + 2, x + gutter - (float)(number.size() + 1) * L.CharWidth, std::round(rowY + L.Ascent), number,
 				fileLine == m_Peek.FocusLine ? tokens::CodeLineNumberActive : tokens::CodeLineNumber, inner);
 			const std::string& text = m_Peek.Lines[i];
-			const std::vector<code::Token>& lineTokens = m_Peek.Tokens[i];
+			const std::vector<lantern::code::Token>& lineTokens = m_Peek.Tokens[i];
 			size_t tokenIndex = 0;
 			int visual = 0;
 			for (int col = 0; col < (int)text.size();)
@@ -1604,7 +1604,7 @@ namespace wisp {
 				const int width = cp == '\t' ? code::EditorModel::kTabWidth - visual % code::EditorModel::kTabWidth : 1;
 				while (tokenIndex < lineTokens.size() && lineTokens[tokenIndex].Start + lineTokens[tokenIndex].Length <= col)
 					tokenIndex++;
-				const code::TokenKind kind = tokenIndex < lineTokens.size() && lineTokens[tokenIndex].Start <= col ? lineTokens[tokenIndex].Kind : code::TokenKind::Plain;
+				const lantern::code::TokenKind kind = tokenIndex < lineTokens.size() && lineTokens[tokenIndex].Start <= col ? lineTokens[tokenIndex].Kind : lantern::code::TokenKind::Plain;
 				if (cp != '\t' && cp != ' ')
 					if (const GlyphInfo* glyph = m_FontCache ? m_FontCache->GetGlyph(m_Font, cp, m_FontSize) : nullptr)
 						AddGlyph(dl, layer + 2, { std::round(x + gutter + (float)visual * L.CharWidth), std::round(rowY + L.Ascent) }, *glyph, ColourOf(kind), inner);
