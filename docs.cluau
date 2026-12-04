@@ -1,0 +1,22 @@
+// Wisp's documentation, built with Lantern (github.com/odd-fish-society/lantern):
+//
+//     lantern check                  the gate (CI runs it)
+//     lantern render --serve         the site, at http://127.0.0.1:8040/
+//
+// The reference comes from the public headers (src/Wisp/, rhi/src/Wisp/),
+// which document with `//` blocks.
+
+const lantern = require("@lantern/project")
+
+const project = lantern.project("wisp", {
+	title = "Wisp",
+	version = lantern.versionFrom("src/Wisp/Version.h"),
+	intro = "A retained-mode UI library for real-time applications and the tools around them: widgets, layout, popups and menus, drag and drop, animation, docking with torn-out windows, a code editor and a document viewer.",
+})
+
+project:sections({
+	{ id = "guide", title = "Guide" },
+})
+project:pages("docs/manual/**/*.md")
+project:cpp({ headers = { "src/Wisp/**/*.h", "rhi/src/Wisp/**/*.h" }, plain = true })
+project:coverage({ baseline = "docs/coverage.baseline.txt" })
