@@ -4,7 +4,7 @@ Each release is an annotated tag (`v0.x.0`, or `v0.x.y` for a release of
 fixes only) whose message is the entry below. Versions before 1.0 may change
 the API; every entry says what callers need to change.
 
-## Unreleased
+## 0.8.0
 
 The Markdown parser is Lantern's. Needs Lantern 0.1.0. `wisp::doc`
 (`Wisp/Doc/Markdown.h`) is `lantern::md` (`lantern/Markdown.h`): the same
