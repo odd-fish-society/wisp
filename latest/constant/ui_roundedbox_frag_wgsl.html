@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui_roundedbox_frag_wgsl - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="ui-roundedbox-frag-wgsl">ui_roundedbox_frag_wgsl</h1>
+<p><em>Constant</em></p>
+<p><em>No description yet.</em></p>
+<div class="table-wrap"><table>
+<tr><th></th><th></th></tr>
+<tr><td>Type</td><td><code>char[]</code></td></tr>
+<tr><td>Value</td><td><code>R&quot;wgsl(var&lt;private&gt; outCol : vec4&lt;f32&gt;; fn main_inner(vUV : vec2&lt;f32&gt;, vHalfSize : vec2&lt;f32&gt;, vRadii : vec4&lt;f32&gt;, vCol : vec4&lt;f32&gt;, vOutlineWidth : f32, vOutlineColour : vec4&lt;f32&gt;) { var p : vec2&lt;f32&gt;; var r : vec4&lt;f32&gt;; var m : f32; var d : f32; var param : vec2&lt;f32&gt;; var param_1 : vec2&lt;f32&gt;; var param_2 : vec4&lt;f32&gt;; var aa : f32; var fillAlpha : f32; var outer : f32; var outerAA : f32; var ring : f32; p = (((vUV - vec2&lt;f32&gt;(0.5)) * 2.0) * vHalfSize); r = vRadii; m = min(vHalfSize.x, vHalfSize.y); let v = r; let v_1 = m; r = min(v, vec4&lt;f32&gt;(v_1, v_1, v_1, v_1)); param = p; param_1 = vHalfSize; param_2 = r; d = v_2(&amp;(param), &amp;(param_1), &amp;(param_2)); aa = fwidth(d); fillAlpha = (1.0 - smoothstep(-(aa), aa, d)); outCol = vCol; let v_3 = fillAlpha; outCol.w = (outCol.w * v_3); outer = (abs(d) - vOutlineWidth); outerAA = fwidth(outer); if ((vOutlineWidth &gt; 0.0)) { ring = (1.0 - smoothstep(-(outerAA), outerAA, outer)); let v_4 = outCol; let v_5 = ring; outCol = mix(v_4, vOutlineColour, vec4&lt;f32&gt;(v_5, v_5, v_5, v_5)); } } fn v_2(p : ptr&lt;function, vec2&lt;f32&gt;&gt;, b : ptr&lt;function, vec2&lt;f32&gt;&gt;, r : ptr&lt;function, vec4&lt;f32&gt;&gt;) -&gt; f32 { var v_6 : vec2&lt;f32&gt;; var v_7 : f32; var q : vec2&lt;f32&gt;; if (((*(p)).x &gt; 0.0)) { v_6 = (*(r)).yw; } else { v_6 = (*(r)).xz; } let v_8 = v_6; (*(r)).x = v_8.x; (*(r)).y = v_8.y; if (((*(p)).y &gt; 0.0)) { v_7 = (*(r)).x; } else { v_7 = (*(r)).y; } (*(r)).x = v_7; let v_9 = (abs(*(p)) - *(b)); let v_10 = (*(r)).x; q = (v_9 + vec2&lt;f32&gt;(v_10, v_10)); return ((min(max(q.x, q.y), 0.0) + length(max(q, vec2&lt;f32&gt;()))) - (*(r)).x); } @fragment fn main(@location(1u) vUV : vec2&lt;f32&gt;, @location(5u) @interpolate(flat) vHalfSize : vec2&lt;f32&gt;, @location(2u) @interpolate(flat) vRadii : vec4&lt;f32&gt;, @location(0u) vCol : vec4&lt;f32&gt;, @location(3u) @interpolate(flat) vOutlineWidth : f32, @location(4u) @interpolate(flat) vOutlineColour : vec4&lt;f32&gt;) -&gt; @location(0u) vec4&lt;f32&gt; { main_inner(vUV, vHalfSize, vRadii, vCol, vOutlineWidth, vOutlineColour); return outCol; })wgsl&quot;</code></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2634 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

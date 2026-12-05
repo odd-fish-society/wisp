@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::DockWindowManager - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-dockwindowmanager">wisp::DockWindowManager</h1>
+<p><em>Type</em></p>
+<p>Window manager: the OS windows are a PROJECTION of the DockLayout's WindowNodes (the data-first rule extended to windows themselves).</p>
+<p>Each Update() reconciles model &lt;-&gt; windows:</p>
+<ul>
+<li>deferred WM-close requests route through CloseWindow(PerPanel)
+</li>
+<li>nodes without an OS window get one spawned (WindowNode.Size, no position request - tiling WMs tile it)
+</li>
+<li>OS windows whose node is gone are destroyed (context + window)
+</li>
+<li>each window's title tracks its active tab's display name
+</li>
+<li>secondary windows present their own frame (the program pumps every window's events once a frame) The OS windows come from the program's WindowHost (Attach). The main window stays owned by the engine loop; its DockSpace shares the same DockState and rebuilds off the shared model version.
+</li>
+</ul>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3ADockWindowManager.DockWindowManager.html">DockWindowManager</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockWindowManager.Attach.html">Attach</a></td><td>Bind the shared state + the main window's projection.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockWindowManager.SetTraceEnabled.html">SetTraceEnabled</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockWindowManager.GetState.html">GetState</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockWindowManager.GetSecondaryWindowCount.html">GetSecondaryWindowCount</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockWindowManager.FindNativeWindowOfPanel.html">FindNativeWindowOfPanel</a></td><td>The native window hosting <code>panel</code> (a PIE client's input window): <code>mainNative</code> when the panel is in the main window, the projected OS window's handle otherwise, null when the panel is closed or its window node is not projected (yet, or ever - offscreen).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockWindowManager.Update.html">Update</a></td><td>Call once per application frame (from the app layer's OnUpdate).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockWindowManager.Shutdown.html">Shutdown</a></td><td>Tear every secondary window down (app shutdown, before the Wisp renderer/device go away).</td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2634 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

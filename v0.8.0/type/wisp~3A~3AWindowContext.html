@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::WindowContext - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-windowcontext">wisp::WindowContext</h1>
+<p><em>Type</em></p>
+<p>One OS window's worth of Wisp state.</p>
+<p>Everything that used to live on UIApplication as a single-window member splits into: per-context here (input, hover, capture, popups, cursor, DPI, draw list, drag <em>press</em> state, tooltip, animating widgets) vs global-by-design on UIApplication (focus, focus layers, the drag <em>operation</em> router, pick-mode state - see there).</p>
+<h2 id="members">Members</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Type</th><th>Description</th></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.Window.html">Window</a></td><td><code>void*</code></td><td>the platform window (a hearth::platform::Window*, opaque here)</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.Root.html">Root</a></td><td><code>std::unique_ptr&lt;Widget&gt;</code></td><td>per-window root (DockSpace or shell VBox)</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.RenderState.html">RenderState</a></td><td><code>std::unique_ptr&lt;WindowRenderState&gt;</code></td><td>the renderer's own, per window</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.DrawList.html">DrawList</a></td><td><code>::wisp::DrawList</code></td><td>Per-window draw list + arrange cache (Tick is per context).</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.ArrangedChildren.html">ArrangedChildren</a></td><td><code>::wisp::ArrangedChildren</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.LastBatches.html">LastBatches</a></td><td><code>BatchedDrawData[2]</code></td><td>T-F-B.3: the update (extract, main thread) builds + stores the frame's batches; the draw callback (record, Loom worker) replays this stored copy - it never touches the widget tree.</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.MousePos.html">MousePos</a></td><td><code>glm::vec2</code></td><td>Input / hover.</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.MouseScale.html">MouseScale</a></td><td><code>glm::vec2</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.MouseButtonDown.html">MouseButtonDown</a></td><td><code>bool[8]</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.HoverPath.html">HoverPath</a></td><td><code>std::vector&lt;Widget*&gt;</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.LastHoverPath.html">LastHoverPath</a></td><td><code>std::vector&lt;Widget*&gt;</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.CaptureWidget.html">CaptureWidget</a></td><td><code>Widget*</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.PopupRoot.html">PopupRoot</a></td><td><code>std::unique_ptr&lt;Widget&gt;</code></td><td>Popups are window-local: they render in this window's overlay and clip to it.</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.PopupContentCount.html">PopupContentCount</a></td><td><code>int</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.ModalPopupCount.html">ModalPopupCount</a></td><td><code>int</code></td><td>The MODAL popup count (the dropdowns/menus/dialogs - not the tooltips): while &gt; 0 a click outside every popup's content dismisses the popups instead of reaching the widget beneath.</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.CurrentCursor.html">CurrentCursor</a></td><td><code>CursorType</code></td><td>Cursor (the platform window keeps its cursor objects).</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.TooltipTarget.html">TooltipTarget</a></td><td><code>Widget*</code></td><td>Tooltip dwell (per window - hover differs per window).</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.TooltipDwell.html">TooltipDwell</a></td><td><code>float</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.TooltipShown.html">TooltipShown</a></td><td><code>bool</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.PickedWidget.html">PickedWidget</a></td><td><code>Widget*</code></td><td>Pick candidate (per window): while a widget pick is active app-wide, each window tracks the candidate under ITS cursor, and the click commits whichever window it lands in.</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.PendingDragWidget.html">PendingDragWidget</a></td><td><code>Widget*</code></td><td>Pending drag press (per window).</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.PendingDragFactory.html">PendingDragFactory</a></td><td><code>std::function&lt;DragPayload()&gt;</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.PendingDragStart.html">PendingDragStart</a></td><td><code>glm::vec2</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.PendingDragCaptured.html">PendingDragCaptured</a></td><td><code>bool</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.AnimatingWidgets.html">AnimatingWidgets</a></td><td><code>std::set&lt;Widget*&gt;</code></td><td>Animating widgets (per window).</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.NextAnimatingWidgets.html">NextAnimatingWidgets</a></td><td><code>std::set&lt;Widget*&gt;</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.ViewportW.html">ViewportW</a></td><td><code>uint32_t</code></td><td>Viewport / DPI.</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.ViewportH.html">ViewportH</a></td><td><code>uint32_t</code></td><td>Viewport / DPI.</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.ContentScale.html">ContentScale</a></td><td><code>float</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.LastActivePanelLayer.html">LastActivePanelLayer</a></td><td><code>std::string</code></td><td>The layer name of this window's last-active panel (focus-in restores it via SwitchToLayer - &quot;back to where you were in that window&quot;).</td></tr>
+<tr><td><a href="../member/wisp~3A~3AWindowContext.FocusStamp.html">FocusStamp</a></td><td><code>uint64_t</code></td><td>Most-recent-focus stamp: cross-window drag hit-tests candidate windows in MRU order, most-recently-focused first.</td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2634 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

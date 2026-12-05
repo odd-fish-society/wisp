@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::graph::GraphSchema - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-graph-graphschema">wisp::graph::GraphSchema</h1>
+<p><em>Type</em></p>
+<p><em>No description yet.</em></p>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.~7EGraphSchema.html">~GraphSchema</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.Build.html">Build</a></td><td>Projects the domain into the view (the geometry + the title/subtitle + the flags via the layout) and fills the node -&gt; asset map (the click/tooltip reverse lookup).</td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.PaintNodeContent.html">PaintNodeContent</a></td><td>The domain content inside the node (the thumbnail / the type badge); the canvas owns the shell, the title, the subtitle.</td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.TooltipText.html">TooltipText</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.OnClick.html">OnClick</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.OnActivate.html">OnActivate</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.ShowContextMenu.html">ShowContextMenu</a></td><td>The right-click: the schema shows its own menu (the shared asset menu for the asset surfaces).</td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.NodesMovable.html">NodesMovable</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.PersistPositions.html">PersistPositions</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.OnNodesMoved.html">OnNodesMoved</a></td><td>An editing schema's hooks (a viewer leaves them be): the nodes a drag moved and where (graph space), a click on an edge (its index in the view), a click on the empty canvas, a right-click there (the graph-space point and the screen point for a menu), and a key the canvas has focus for (true = handled).</td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.OnEdgeClick.html">OnEdgeClick</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.OnBackgroundClick.html">OnBackgroundClick</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.OnBackgroundActivate.html">OnBackgroundActivate</a></td><td>A double-click on empty canvas, at its graph-space position.</td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.ShowBackgroundMenu.html">ShowBackgroundMenu</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.OnKey.html">OnKey</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.NodeMovable.html">NodeMovable</a></td><td>One node's drag (default: every node or none, NodesMovable).</td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.SnapGrid.html">SnapGrid</a></td><td>Snapped node drags and the arrow-key nudge step (0 = free).</td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.OnSelectionChanged.html">OnSelectionChanged</a></td><td>The selection the canvas changed (a marquee, Ctrl+click, Ctrl+A, Escape).</td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.CanStartConnect.html">CanStartConnect</a></td><td>Connecting: a drag from a node's rim (or a Shift+drag) to another node, drawn as a rubber band.</td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.CanConnect.html">CanConnect</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.OnConnect.html">OnConnect</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.EdgeTooltipText.html">EdgeTooltipText</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.EdgeProgress.html">EdgeProgress</a></td><td>Live state read at every paint (no rebuild per frame): a fill running along the edge (0..1, below 0 none) and a fading glow (0..1).</td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.EdgeFlash.html">EdgeFlash</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.Breadcrumb.html">Breadcrumb</a></td><td>The path drawn in the canvas's top-left corner (the last segment brightest).</td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.AcceptsDrop.html">AcceptsDrop</a></td><td>A drag-and-drop payload dropped on the canvas, at its graph-space point.</td></tr>
+<tr><td><a href="../method/wisp~3A~3Agraph~3A~3AGraphSchema.OnDrop.html">OnDrop</a></td><td></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2634 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

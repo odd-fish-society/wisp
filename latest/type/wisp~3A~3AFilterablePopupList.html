@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::FilterablePopupList - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-filterablepopuplist">wisp::FilterablePopupList</h1>
+<p><em>Type</em></p>
+<p>The rows of every popup menu and flat dropdown list, typeable.</p>
+<p>It takes the keyboard focus once shown; typed text filters the rows (a case-insensitive substring of the label; the headers and separators hide while filtering), Backspace edits, Up / Down move the highlighted row, Enter runs it, Escape clears the filter and then closes the popup. The filter shows in a field row at the top - always for a long list, once typing starts for a short one. The width stays the full list's, so filtering never reflows the popup sideways.</p>
+<h2 id="members">Members</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Type</th><th>Description</th></tr>
+<tr><td><a href="../member/wisp~3A~3AFilterablePopupList.kAlwaysShowFieldAt.html">kAlwaysShowFieldAt</a></td><td><code>size_t</code></td><td>selectable rows</td></tr>
+<tr><td><a href="../member/wisp~3A~3AFilterablePopupList.kFieldHeight.html">kFieldHeight</a></td><td><code>float</code></td><td></td></tr>
+</table></div>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3AFilterablePopupList.FilterablePopupList.html">FilterablePopupList</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFilterablePopupList.GetFilter.html">GetFilter</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFilterablePopupList.ComputeDesiredSize.html">ComputeDesiredSize</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFilterablePopupList.ArrangeChildren.html">ArrangeChildren</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFilterablePopupList.OnPaint.html">OnPaint</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFilterablePopupList.ForEachChild.html">ForEachChild</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFilterablePopupList.TickAnimation.html">TickAnimation</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFilterablePopupList.OnTextInput.html">OnTextInput</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFilterablePopupList.OnKeyDown.html">OnKeyDown</a></td><td></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2634 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>
