@@ -14,7 +14,7 @@
 // a plugin of one of these names, uses its own and fetches nothing for it.
 
 workspace "wisp" {
-    kiln_version = ">=0.6",
+    kiln_version = ">=0.7",
     strict_globs = true,
     cpp_std = "c++20",
     default_config = "release",
@@ -40,8 +40,8 @@ dependency "tmath" {
 
 // Lantern 0.1.0: the Markdown parser the document view paints.
 dependency "lantern" {
-    git = "/home/workstation/lantern",
-    commit = "8bf25386be34709b1c639927260b3106cc686e7f",
+    git = "https://github.com/odd-fish-society/lantern.git",
+    commit = "99bded0cb4735ae8a5c2d2a8acb982b4ca33191f",
 }
 
 // RapidJSON: the dock layout's files.

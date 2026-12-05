@@ -24,6 +24,8 @@ parser and document tree under a new name; `DocView` takes a
   Lantern build to call, so it builds `lantern::core` from the pinned
   sources (`-DWISP_LANTERN_DIR` uses a checkout), and `lantern::code`
   with it, unless the host has the targets.
+- Builds with Kiln 0.7 or later (Lantern's workspace includes cluau's,
+  which needs it).
 
 ## 0.7.0
 

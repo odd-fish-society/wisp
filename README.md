@@ -184,7 +184,7 @@ if (const wisp::BatchedDrawData* batches = app.GetFrameBatches(&window, frameInd
 C++20, Hearth, tmath (and glm through it), Lantern, RapidJSON and stb_truetype, and
 for the suite hamr's C++ test library. Linux is what is checked today.
 
-With [Kiln](https://github.com/odd-fish-society/kiln) 0.6 or later, which
+With [Kiln](https://github.com/odd-fish-society/kiln) 0.7 or later, which
 fetches Hearth, tmath and Lantern, includes their workspaces (so their libraries
 come too) and fetches the rest, each at the commit `kiln.workspace.cluau`
 pins, into the checkout's `.kiln/` folder:
@@ -208,7 +208,7 @@ are `wisp/wisp` (the UI with its renderer on Hearth's GPU layer),
 `hearth_app`) and `wisp/im` (with `wisp_applet` or `wisp_im`), and the
 gallery is the `wisp_gallery` plugin's. The code tokenizers a code editor
 and a document view colour with are Lantern's (`lantern/code`).
-A Kiln workspace (Kiln 0.6 or later) includes Wisp's with
+A Kiln workspace (Kiln 0.7 or later) includes Wisp's with
 `workspaces = { { path = "libs/wisp" } }`: where it includes Hearth, tmath or
 Lantern itself, or has a plugin for one of their libraries, its own is used.
 
