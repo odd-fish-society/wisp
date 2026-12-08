@@ -137,6 +137,10 @@ public:
 				lineW = 0.0f;
 				penY += metrics.LineHeight;
 				prevCp = 0;
+				// A space that overflows ends the line, as MeasureText counts
+				// it: drawn, it began the next line with a gap.
+				if (cp == ' ' && m_WrapMode == WrapMode::Word)
+					continue;
 			}
 
 			AddGlyph(drawList, layerId, { penX, std::round(penY + metrics.Ascent) }, *gi, tint, args.InheritedClipIndex);
