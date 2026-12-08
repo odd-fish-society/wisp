@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::SampleScreenPixelAtCursor - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-samplescreenpixelatcursor">wisp::SampleScreenPixelAtCursor</h1>
+<p><em>Function</em></p>
+<pre><code>glm::vec4 SampleScreenPixelAtCursor()</code></pre>
+<p>Samples the pixel under the OS cursor (whole screen - other windows AND the app's own canvas).</p>
+<p>Wayland/Hyprland route: <code>hyprctl cursorpos</code> (logical coords) + <code>grim -t ppm -g &quot;&lt;x&gt;,&lt;y&gt; 1x1&quot; -</code> (grim's geometry is logical and it scales the output itself; a binary PPM on stdout, read here). Returns {-1,-1,-1,-1} when sampling is unavailable (no hyprctl/grim, or capture failure, and always in a browser, where a page can neither run a program nor read the screen).</p>
+</article>
+    <footer class="foot">Wisp documentation · 2635 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

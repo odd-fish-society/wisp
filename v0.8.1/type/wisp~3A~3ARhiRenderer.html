@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::RhiRenderer - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-rhirenderer">wisp::RhiRenderer</h1>
+<p><em>Type</em></p>
+<p><em>No description yet.</em></p>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3ARhiRenderer.RhiRenderer.html">RhiRenderer</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ARhiRenderer.~7ERhiRenderer.html">~RhiRenderer</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ARhiRenderer.Init.html">Init</a></td><td>After the device exists: the pipelines (their shaders are the SPIR-V and WGSL built into Wisp, named by their source files - &quot;ui_rect.vert&quot; - so a device's reload by name reaches them) and the atlas, shared by every window.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ARhiRenderer.Shutdown.html">Shutdown</a></td><td>Before the device is destroyed.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ARhiRenderer.CreateTexture.html">CreateTexture</a></td><td>IUIRenderer</td></tr>
+<tr><td><a href="../method/wisp~3A~3ARhiRenderer.UpdateTexture.html">UpdateTexture</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ARhiRenderer.DestroyTexture.html">DestroyTexture</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ARhiRenderer.CreateWindowState.html">CreateWindowState</a></td><td>One per window: its own staging buffers and the viewport it is recorded into, so two windows recording in the same frame never share transient state.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ARhiRenderer.PrepareFrame.html">PrepareFrame</a></td><td>The loop thread's preparation: rebuilds the font atlas when dirty and grows the window's staging to cover the batches, so RenderBatches never creates device objects.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ARhiRenderer.WrapTexture.html">WrapTexture</a></td><td>A program's texture (a render target's colour or a loaded texture, in the shader-read state whenever the UI samples it) as a texture Wisp can draw: its first level, sampled linearly and clamped.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ARhiRenderer.SetWindowViewport.html">SetWindowViewport</a></td><td>The window's viewport for its next record.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ARhiRenderer.RenderBatches.html">RenderBatches</a></td><td>Records a window's batches into the pass's command list.</td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2635 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

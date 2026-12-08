@@ -175,6 +175,7 @@
 {"i":"method:wisp::UIApplication.CreateTexture","n":"wisp::UIApplication.CreateTexture","d":"CreateTexture","c":"method","k":"Method","b":"Textured quads (Wisp images): app-managed textures on the shared renderer.","p":"method/wisp~3A~3AUIApplication.CreateTexture.html"},
 {"i":"method:wisp::UIApplication.UpdateTexture","n":"wisp::UIApplication.UpdateTexture","d":"UpdateTexture","c":"method","k":"Method","b":"","p":"method/wisp~3A~3AUIApplication.UpdateTexture.html"},
 {"i":"method:wisp::UIApplication.DestroyTexture","n":"wisp::UIApplication.DestroyTexture","d":"DestroyTexture","c":"method","k":"Method","b":"","p":"method/wisp~3A~3AUIApplication.DestroyTexture.html"},
+{"i":"function:wisp::TintByte","n":"wisp::TintByte","d":"wisp::TintByte","c":"function","k":"Function","b":"A tint channel as a vertex byte: clamped first, so a value past 1 (an HDR colour a widget shows, say) saturates instead of wrapping to a dark byte.","p":"function/wisp~3A~3ATintByte.html"},
 {"i":"function:wisp::MakeVertex","n":"wisp::MakeVertex","d":"wisp::MakeVertex","c":"function","k":"Function","b":"","p":"function/wisp~3A~3AMakeVertex.html"},
 {"i":"function:wisp::BatchDrawList","n":"wisp::BatchDrawList","d":"wisp::BatchDrawList","c":"function","k":"Function","b":"","p":"function/wisp~3A~3ABatchDrawList.html"},
 {"i":"type:wisp::Clipboard","n":"wisp::Clipboard","d":"wisp::Clipboard","c":"type","k":"Type","b":"","p":"type/wisp~3A~3AClipboard.html"},

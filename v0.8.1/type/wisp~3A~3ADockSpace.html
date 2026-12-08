@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::DockSpace - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-dockspace">wisp::DockSpace</h1>
+<p><em>Type</em></p>
+<p>DockSpace is the per-window PROJECTION of the shared DockState: each OS window hosts one DockSpace rendering the WindowNode whose id matches this widget's window id.</p>
+<p>Panels, the content cache, and the multi-window layout live in DockState - so panels move between windows, a window close routes through CloseWindow on the model, and every projection rebuilds from the same data.</p>
+<p>Construction stays compatible with the single-window shape: a DockSpace that is never handed a shared state (or a window id) creates and owns its own state and projects the main window - existing call sites (Sandbox demo) are unchanged.</p>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.DockSpace.html">DockSpace</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.~7EDockSpace.html">~DockSpace</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.GetDefaultStyle.html">GetDefaultStyle</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.SetState.html">SetState</a></td><td>---- Shared state / window binding ---- Adopt a shared state (multi-window) or keep the self-owned one.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.GetState.html">GetState</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.SetWindowId.html">SetWindowId</a></td><td>Which WindowNode this widget projects (0 = the main window).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.GetWindowId.html">GetWindowId</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.GetWindowNode.html">GetWindowNode</a></td><td>The window node this widget projects (resolves 0 → bMain).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.RegisterPanel.html">RegisterPanel</a></td><td>---- Panel registry (delegates to the shared state) ----</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.SetLayout.html">SetLayout</a></td><td>---- Layout / model (delegates; each mutation invalidates this widget's chrome, and the shared state version bump invalidates every other window's projection too) ----</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.GetModel.html">GetModel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.RestoreSnapshot.html">RestoreSnapshot</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.OpenPanel.html">OpenPanel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.ClosePanel.html">ClosePanel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.ActivateTab.html">ActivateTab</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.ActivatePanel.html">ActivatePanel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.CloseWindow.html">CloseWindow</a></td><td>Window close routes to the model — delegates to the shared state; the OS window itself is destroyed by the projection sync (DockWindowManager) once the node is gone.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.ShowTabContextMenu.html">ShowTabContextMenu</a></td><td>Tab context menu (command-driven window ops): right-click a tab for Move to New Window / Move to Window ▸ / (non-main windows) Merge Window into Main.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.SaveLayout.html">SaveLayout</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.LoadLayout.html">LoadLayout</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.ResetLayout.html">ResetLayout</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.DumpModel.html">DumpModel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.SetTraceEnabled.html">SetTraceEnabled</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.GetChromeGeneration.html">GetChromeGeneration</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.Trace.html">Trace</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.MoveFloatingPanel.html">MoveFloatingPanel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.ResizeFloatingPanel.html">ResizeFloatingPanel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.FloatingActivePanel.html">FloatingActivePanel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.GetLiveNodeRects.html">GetLiveNodeRects</a></td><td>Live arranged geometry vs the pure solver.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.CollectLiveRects.html">CollectLiveRects</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.GetSolverRects.html">GetSolverRects</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.ComputeDesiredSize.html">ComputeDesiredSize</a></td><td>---- Widget ----</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.ArrangeChildren.html">ArrangeChildren</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.OnPaint.html">OnPaint</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.ForEachChild.html">ForEachChild</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.RebuildChrome.html">RebuildChrome</a></td><td>---- Chrome generation (projects THIS widget's window node) ----</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.BuildNodeWidget.html">BuildNodeWidget</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.SubtreeMin.html">SubtreeMin</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.FloatingTitleOf.html">FloatingTitleOf</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.CloseFloating.html">CloseFloating</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.BringFloatingToFrontPublic.html">BringFloatingToFrontPublic</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.CreateFloatingDragPayload.html">CreateFloatingDragPayload</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.DefaultWell.html">DefaultWell</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.CreateTabDragPayload.html">CreateTabDragPayload</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.OnDragOver.html">OnDragOver</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.OnDragLeave.html">OnDragLeave</a></td><td>The drag left this window (a window switch is a target switch): the per-window drop preview must not outlive the hover.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.ClearDragState.html">ClearDragState</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.OnDrop.html">OnDrop</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.FindTabWellWidget.html">FindTabWellWidget</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.QueryDropTarget.html">QueryDropTarget</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.PreviewRectFor.html">PreviewRectFor</a></td><td>Dry-run ApplyDrop + solver: the exact rect the drop will produce.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.PaintDropPreview.html">PaintDropPreview</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.CommitDrop.html">CommitDrop</a></td><td>Keep API stable.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.DragReorderPanel.html">DragReorderPanel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.GetFontCacheForDrag.html">GetFontCacheForDrag</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.GetFontForDrag.html">GetFontForDrag</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockSpace.GetFontSizeForDrag.html">GetFontSizeForDrag</a></td><td></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2635 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

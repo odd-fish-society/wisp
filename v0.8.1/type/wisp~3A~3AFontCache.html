@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::FontCache - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-fontcache">wisp::FontCache</h1>
+<p><em>Type</em></p>
+<p><em>No description yet.</em></p>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.FontCache.html">FontCache</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.~7EFontCache.html">~FontCache</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.SetUiScale.html">SetUiScale</a></td><td>The UI scale the glyphs rasterize at (1 = the logical size).</td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.GetUiScale.html">GetUiScale</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.AddFont.html">AddFont</a></td><td>Load a font from memory.</td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.ReloadFontByPath.html">ReloadFontByPath</a></td><td>Font hot reload - re-parses the face, drops every cached glyph (the atlas resets + re-rasterises lazily), and bumps the layout generation so the text widgets re-measure.</td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.SetFallbacks.html">SetFallbacks</a></td><td>A codepoint the face lacks resolves through its fallbacks in order (measure and raster agree), so a text face that falls back to the icon font draws icons inline.</td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.GetLayoutGeneration.html">GetLayoutGeneration</a></td><td>Bumped on every font reload; the text widgets compare it against their last-measure generation and re-measure when it moved.</td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.GetGlyph.html">GetGlyph</a></td><td>Retrieves or rasterizes the glyph for a codepoint at the given pixel size.</td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.MeasureText.html">MeasureText</a></td><td>Measure text without rasterizing missing glyphs.</td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.GetAtlasData.html">GetAtlasData</a></td><td>Atlas image data (RGBA, width * height * 4 bytes).</td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.GetAtlasWidth.html">GetAtlasWidth</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.GetAtlasHeight.html">GetAtlasHeight</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.IsAtlasDirty.html">IsAtlasDirty</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.ClearAtlasDirty.html">ClearAtlasDirty</a></td><td>The renderer must clear the dirty flag after rebuilding the GPU atlas, or every glyph rasterisation leaves it set forever and the atlas rebuilds (with a full device stall) every single frame.</td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.GetMetrics.html">GetMetrics</a></td><td>Font metrics for the given size.</td></tr>
+<tr><td><a href="../method/wisp~3A~3AFontCache.GetKerning.html">GetKerning</a></td><td></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2635 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>
