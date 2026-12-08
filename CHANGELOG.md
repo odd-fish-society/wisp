@@ -4,6 +4,12 @@ Each release is an annotated tag (`v0.x.0`, or `v0.x.y` for a release of
 fixes only) whose message is the entry below. Versions before 1.0 may change
 the API; every entry says what callers need to change.
 
+## Unreleased
+
+- Fixed: a tint channel past 1 or below 0 wrapped when the batcher made it
+  a vertex byte (a colour swatch showing an HDR colour of 1.25 drew dark);
+  it now saturates.
+
 ## 0.8.0
 
 The Markdown parser is Lantern's. Needs Lantern 0.1.0. `wisp::doc`

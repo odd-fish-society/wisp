@@ -7,6 +7,13 @@
 
 namespace wisp {
 
+// A tint channel as a vertex byte: clamped first, so a value past 1 (an HDR
+// colour a widget shows, say) saturates instead of wrapping to a dark byte.
+inline uint8_t TintByte(float channel)
+{
+	return (uint8_t)(std::clamp(channel, 0.0f, 1.0f) * 255.0f);
+}
+
 inline void MakeVertex(BatchedVertex& v, float x, float y, float u, float vv,
 	uint8_t r, uint8_t g, uint8_t b, uint8_t a)
 {
@@ -154,10 +161,10 @@ inline BatchedDrawData BatchDrawList(const DrawList& drawList, FrameArena* arena
 			float sr = el.NineSliceMargin.Right * w;
 			float sb = el.NineSliceMargin.Bottom * h;
 
-			uint8_t R = (uint8_t)(el.Tint.r * 255.0f);
-			uint8_t G = (uint8_t)(el.Tint.g * 255.0f);
-			uint8_t B = (uint8_t)(el.Tint.b * 255.0f);
-			uint8_t A = (uint8_t)(el.Tint.a * 255.0f);
+			uint8_t R = TintByte(el.Tint.r);
+			uint8_t G = TintByte(el.Tint.g);
+			uint8_t B = TintByte(el.Tint.b);
+			uint8_t A = TintByte(el.Tint.a);
 
 			// 9 regions: [row][col] — each region gets tint multiplied with brush tint
 			float xs[4] = { x0, x0 + sl, x0 + w - sr, x0 + w };
@@ -179,10 +186,10 @@ inline BatchedDrawData BatchDrawList(const DrawList& drawList, FrameArena* arena
 		}
 		case DrawElementKind::Line:
 		{
-			uint8_t R = (uint8_t)(el.Tint.r * 255.0f);
-			uint8_t G = (uint8_t)(el.Tint.g * 255.0f);
-			uint8_t B = (uint8_t)(el.Tint.b * 255.0f);
-			uint8_t A = (uint8_t)(el.Tint.a * 255.0f);
+			uint8_t R = TintByte(el.Tint.r);
+			uint8_t G = TintByte(el.Tint.g);
+			uint8_t B = TintByte(el.Tint.b);
+			uint8_t A = TintByte(el.Tint.a);
 
 			glm::vec2 d = el.LineP1 - el.LineP0;
 			float len = glm::length(d);
@@ -205,10 +212,10 @@ inline BatchedDrawData BatchDrawList(const DrawList& drawList, FrameArena* arena
 		}
 		case DrawElementKind::Polyline:
 		{
-			uint8_t R = (uint8_t)(el.Tint.r * 255.0f);
-			uint8_t G = (uint8_t)(el.Tint.g * 255.0f);
-			uint8_t B = (uint8_t)(el.Tint.b * 255.0f);
-			uint8_t A = (uint8_t)(el.Tint.a * 255.0f);
+			uint8_t R = TintByte(el.Tint.r);
+			uint8_t G = TintByte(el.Tint.g);
+			uint8_t B = TintByte(el.Tint.b);
+			uint8_t A = TintByte(el.Tint.a);
 
 			const auto& pts = el.PolyPoints;
 			if (pts.size() < 2) break;
@@ -283,10 +290,10 @@ inline BatchedDrawData BatchDrawList(const DrawList& drawList, FrameArena* arena
 			float x0 = el.Position.x, y0 = el.Position.y;
 			float x1 = x0 + el.Size.x, y1 = y0 + el.Size.y;
 			emitQuad(x0, y0, x1, y1, 0.0f, 0.0f, 1.0f, 1.0f,
-				(uint8_t)(el.GradientColorTL.r*255), (uint8_t)(el.GradientColorTL.g*255), (uint8_t)(el.GradientColorTL.b*255), (uint8_t)(el.GradientColorTL.a*255),
-				(uint8_t)(el.GradientColorTR.r*255), (uint8_t)(el.GradientColorTR.g*255), (uint8_t)(el.GradientColorTR.b*255), (uint8_t)(el.GradientColorTR.a*255),
-				(uint8_t)(el.GradientColorBR.r*255), (uint8_t)(el.GradientColorBR.g*255), (uint8_t)(el.GradientColorBR.b*255), (uint8_t)(el.GradientColorBR.a*255),
-				(uint8_t)(el.GradientColorBL.r*255), (uint8_t)(el.GradientColorBL.g*255), (uint8_t)(el.GradientColorBL.b*255), (uint8_t)(el.GradientColorBL.a*255));
+				TintByte(el.GradientColorTL.r), TintByte(el.GradientColorTL.g), TintByte(el.GradientColorTL.b), TintByte(el.GradientColorTL.a),
+				TintByte(el.GradientColorTR.r), TintByte(el.GradientColorTR.g), TintByte(el.GradientColorTR.b), TintByte(el.GradientColorTR.a),
+				TintByte(el.GradientColorBR.r), TintByte(el.GradientColorBR.g), TintByte(el.GradientColorBR.b), TintByte(el.GradientColorBR.a),
+				TintByte(el.GradientColorBL.r), TintByte(el.GradientColorBL.g), TintByte(el.GradientColorBL.b), TintByte(el.GradientColorBL.a));
 			break;
 		}
 		case DrawElementKind::Triangle:
@@ -297,7 +304,7 @@ inline BatchedDrawData BatchDrawList(const DrawList& drawList, FrameArena* arena
 			// exactly the classic hue/white/black picker triangle.
 			uint32_t baseVertex = (uint32_t)output.Vertices.size();
 			BatchedVertex v[4];
-			auto c = [](const glm::vec4& col, int ch) -> uint8_t { return (uint8_t)(col[ch] * 255.0f); };
+			auto c = [](const glm::vec4& col, int ch) -> uint8_t { return TintByte(col[ch]); };
 			MakeVertex(v[0], el.TriP[0].x, el.TriP[0].y, 0.0f, 0.0f, c(el.TriC[0],0), c(el.TriC[0],1), c(el.TriC[0],2), c(el.TriC[0],3));
 			MakeVertex(v[1], el.TriP[1].x, el.TriP[1].y, 1.0f, 0.0f, c(el.TriC[1],0), c(el.TriC[1],1), c(el.TriC[1],2), c(el.TriC[1],3));
 			MakeVertex(v[2], el.TriP[2].x, el.TriP[2].y, 1.0f, 1.0f, c(el.TriC[2],0), c(el.TriC[2],1), c(el.TriC[2],2), c(el.TriC[2],3));
@@ -319,10 +326,10 @@ inline BatchedDrawData BatchDrawList(const DrawList& drawList, FrameArena* arena
 		{
 			uint32_t baseVertex = (uint32_t)output.Vertices.size();
 
-			uint8_t r = (uint8_t)(el.Tint.r * 255.0f);
-			uint8_t g = (uint8_t)(el.Tint.g * 255.0f);
-			uint8_t b = (uint8_t)(el.Tint.b * 255.0f);
-			uint8_t a = (uint8_t)(el.Tint.a * 255.0f);
+			uint8_t r = TintByte(el.Tint.r);
+			uint8_t g = TintByte(el.Tint.g);
+			uint8_t b = TintByte(el.Tint.b);
+			uint8_t a = TintByte(el.Tint.a);
 
 			float x0 = el.Position.x, y0 = el.Position.y;
 			float x1, y1;
