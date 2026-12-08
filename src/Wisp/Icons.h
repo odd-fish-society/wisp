@@ -10,243 +10,477 @@
 
 namespace wisp::icons {
 
+/// The Chevron Right icon (TinyIcons U+E000), as UTF-8.
 inline constexpr const char* ChevronRight = "\xEE\x80\x80";
+/// The Chevron Down icon (TinyIcons U+E001), as UTF-8.
 inline constexpr const char* ChevronDown = "\xEE\x80\x81";
+/// The Chevron Left icon (TinyIcons U+E002), as UTF-8.
 inline constexpr const char* ChevronLeft = "\xEE\x80\x82";
+/// The Chevron Up icon (TinyIcons U+E003), as UTF-8.
 inline constexpr const char* ChevronUp = "\xEE\x80\x83";
+/// The Caret Right icon (TinyIcons U+E004), as UTF-8.
 inline constexpr const char* CaretRight = "\xEE\x80\x84";
+/// The Caret Down icon (TinyIcons U+E005), as UTF-8.
 inline constexpr const char* CaretDown = "\xEE\x80\x85";
+/// The Close icon (TinyIcons U+E006), as UTF-8.
 inline constexpr const char* Close = "\xEE\x80\x86";
+/// The Plus icon (TinyIcons U+E007), as UTF-8.
 inline constexpr const char* Plus = "\xEE\x80\x87";
+/// The Minus icon (TinyIcons U+E008), as UTF-8.
 inline constexpr const char* Minus = "\xEE\x80\x88";
+/// The Check icon (TinyIcons U+E009), as UTF-8.
 inline constexpr const char* Check = "\xEE\x80\x89";
+/// The Search icon (TinyIcons U+E00A), as UTF-8.
 inline constexpr const char* Search = "\xEE\x80\x8A";
+/// The Filter icon (TinyIcons U+E00B), as UTF-8.
 inline constexpr const char* Filter = "\xEE\x80\x8B";
+/// The Settings icon (TinyIcons U+E00C), as UTF-8.
 inline constexpr const char* Settings = "\xEE\x80\x8C";
+/// The More Horizontal icon (TinyIcons U+E00D), as UTF-8.
 inline constexpr const char* MoreHorizontal = "\xEE\x80\x8D";
+/// The More Vertical icon (TinyIcons U+E00E), as UTF-8.
 inline constexpr const char* MoreVertical = "\xEE\x80\x8E";
+/// The Menu icon (TinyIcons U+E00F), as UTF-8.
 inline constexpr const char* Menu = "\xEE\x80\x8F";
+/// The Eye icon (TinyIcons U+E010), as UTF-8.
 inline constexpr const char* Eye = "\xEE\x80\x90";
+/// The Eye Off icon (TinyIcons U+E011), as UTF-8.
 inline constexpr const char* EyeOff = "\xEE\x80\x91";
+/// The Lock icon (TinyIcons U+E012), as UTF-8.
 inline constexpr const char* Lock = "\xEE\x80\x92";
+/// The Unlock icon (TinyIcons U+E013), as UTF-8.
 inline constexpr const char* Unlock = "\xEE\x80\x93";
+/// The Refresh icon (TinyIcons U+E014), as UTF-8.
 inline constexpr const char* Refresh = "\xEE\x80\x94";
+/// The Arrow Up icon (TinyIcons U+E015), as UTF-8.
 inline constexpr const char* ArrowUp = "\xEE\x80\x95";
+/// The Arrow Down icon (TinyIcons U+E016), as UTF-8.
 inline constexpr const char* ArrowDown = "\xEE\x80\x96";
+/// The Arrow Left icon (TinyIcons U+E017), as UTF-8.
 inline constexpr const char* ArrowLeft = "\xEE\x80\x97";
+/// The Arrow Right icon (TinyIcons U+E018), as UTF-8.
 inline constexpr const char* ArrowRight = "\xEE\x80\x98";
+/// The Home icon (TinyIcons U+E019), as UTF-8.
 inline constexpr const char* Home = "\xEE\x80\x99";
+/// The Info icon (TinyIcons U+E01A), as UTF-8.
 inline constexpr const char* Info = "\xEE\x80\x9A";
+/// The Warning icon (TinyIcons U+E01B), as UTF-8.
 inline constexpr const char* Warning = "\xEE\x80\x9B";
+/// The Error icon (TinyIcons U+E01C), as UTF-8.
 inline constexpr const char* Error = "\xEE\x80\x9C";
+/// The Success icon (TinyIcons U+E01D), as UTF-8.
 inline constexpr const char* Success = "\xEE\x80\x9D";
+/// The Question icon (TinyIcons U+E01E), as UTF-8.
 inline constexpr const char* Question = "\xEE\x80\x9E";
+/// The Folder icon (TinyIcons U+E01F), as UTF-8.
 inline constexpr const char* Folder = "\xEE\x80\x9F";
+/// The Folder Fill icon (TinyIcons U+E020), as UTF-8.
 inline constexpr const char* FolderFill = "\xEE\x80\xA0";
+/// The Folder Open icon (TinyIcons U+E021), as UTF-8.
 inline constexpr const char* FolderOpen = "\xEE\x80\xA1";
+/// The Folder Plus icon (TinyIcons U+E022), as UTF-8.
 inline constexpr const char* FolderPlus = "\xEE\x80\xA2";
+/// The File icon (TinyIcons U+E023), as UTF-8.
 inline constexpr const char* File = "\xEE\x80\xA3";
+/// The File Plus icon (TinyIcons U+E024), as UTF-8.
 inline constexpr const char* FilePlus = "\xEE\x80\xA4";
+/// The Save icon (TinyIcons U+E025), as UTF-8.
 inline constexpr const char* Save = "\xEE\x80\xA5";
+/// The Undo icon (TinyIcons U+E026), as UTF-8.
 inline constexpr const char* Undo = "\xEE\x80\xA6";
+/// The Redo icon (TinyIcons U+E027), as UTF-8.
 inline constexpr const char* Redo = "\xEE\x80\xA7";
+/// The Copy icon (TinyIcons U+E028), as UTF-8.
 inline constexpr const char* Copy = "\xEE\x80\xA8";
+/// The Trash icon (TinyIcons U+E029), as UTF-8.
 inline constexpr const char* Trash = "\xEE\x80\xA9";
+/// The Edit icon (TinyIcons U+E02A), as UTF-8.
 inline constexpr const char* Edit = "\xEE\x80\xAA";
+/// The Grid View icon (TinyIcons U+E02B), as UTF-8.
 inline constexpr const char* GridView = "\xEE\x80\xAB";
+/// The List View icon (TinyIcons U+E02C), as UTF-8.
 inline constexpr const char* ListView = "\xEE\x80\xAC";
+/// The Import icon (TinyIcons U+E02D), as UTF-8.
 inline constexpr const char* Import = "\xEE\x80\xAD";
+/// The Export icon (TinyIcons U+E02E), as UTF-8.
 inline constexpr const char* Export = "\xEE\x80\xAE";
+/// The Terminal icon (TinyIcons U+E02F), as UTF-8.
 inline constexpr const char* Terminal = "\xEE\x80\xAF";
+/// The Log icon (TinyIcons U+E030), as UTF-8.
 inline constexpr const char* Log = "\xEE\x80\xB0";
+/// The Play icon (TinyIcons U+E031), as UTF-8.
 inline constexpr const char* Play = "\xEE\x80\xB1";
+/// The Pause icon (TinyIcons U+E032), as UTF-8.
 inline constexpr const char* Pause = "\xEE\x80\xB2";
+/// The Stop icon (TinyIcons U+E033), as UTF-8.
 inline constexpr const char* Stop = "\xEE\x80\xB3";
+/// The Step Forward icon (TinyIcons U+E034), as UTF-8.
 inline constexpr const char* StepForward = "\xEE\x80\xB4";
+/// The Select icon (TinyIcons U+E035), as UTF-8.
 inline constexpr const char* Select = "\xEE\x80\xB5";
+/// The Translate icon (TinyIcons U+E036), as UTF-8.
 inline constexpr const char* Translate = "\xEE\x80\xB6";
+/// The Rotate icon (TinyIcons U+E037), as UTF-8.
 inline constexpr const char* Rotate = "\xEE\x80\xB7";
+/// The Scale icon (TinyIcons U+E038), as UTF-8.
 inline constexpr const char* Scale = "\xEE\x80\xB8";
+/// The Magnet icon (TinyIcons U+E039), as UTF-8.
 inline constexpr const char* Magnet = "\xEE\x80\xB9";
+/// The Globe icon (TinyIcons U+E03A), as UTF-8.
 inline constexpr const char* Globe = "\xEE\x80\xBA";
+/// The Cube icon (TinyIcons U+E03B), as UTF-8.
 inline constexpr const char* Cube = "\xEE\x80\xBB";
+/// The Grid icon (TinyIcons U+E03C), as UTF-8.
 inline constexpr const char* Grid = "\xEE\x80\xBC";
+/// The Entity icon (TinyIcons U+E03D), as UTF-8.
 inline constexpr const char* Entity = "\xEE\x80\xBD";
+/// The Sphere icon (TinyIcons U+E03E), as UTF-8.
 inline constexpr const char* Sphere = "\xEE\x80\xBE";
+/// The Material icon (TinyIcons U+E03F), as UTF-8.
 inline constexpr const char* Material = "\xEE\x80\xBF";
+/// The Image icon (TinyIcons U+E040), as UTF-8.
 inline constexpr const char* Image = "\xEE\x81\x80";
+/// The Scene icon (TinyIcons U+E041), as UTF-8.
 inline constexpr const char* Scene = "\xEE\x81\x81";
+/// The Script icon (TinyIcons U+E042), as UTF-8.
 inline constexpr const char* Script = "\xEE\x81\x82";
+/// The Code icon (TinyIcons U+E043), as UTF-8.
 inline constexpr const char* Code = "\xEE\x81\x83";
+/// The Font icon (TinyIcons U+E044), as UTF-8.
 inline constexpr const char* Font = "\xEE\x81\x84";
+/// The Audio icon (TinyIcons U+E045), as UTF-8.
 inline constexpr const char* Audio = "\xEE\x81\x85";
+/// The Light icon (TinyIcons U+E046), as UTF-8.
 inline constexpr const char* Light = "\xEE\x81\x86";
+/// The Sun icon (TinyIcons U+E047), as UTF-8.
 inline constexpr const char* Sun = "\xEE\x81\x87";
+/// The Spot Light icon (TinyIcons U+E048), as UTF-8.
 inline constexpr const char* SpotLight = "\xEE\x81\x88";
+/// The Camera icon (TinyIcons U+E049), as UTF-8.
 inline constexpr const char* Camera = "\xEE\x81\x89";
+/// The Cloud icon (TinyIcons U+E04A), as UTF-8.
 inline constexpr const char* Cloud = "\xEE\x81\x8A";
+/// The Probe icon (TinyIcons U+E04B), as UTF-8.
 inline constexpr const char* Probe = "\xEE\x81\x8B";
+/// The Mountain icon (TinyIcons U+E04C), as UTF-8.
 inline constexpr const char* Mountain = "\xEE\x81\x8C";
+/// The Server icon (TinyIcons U+E04D), as UTF-8.
 inline constexpr const char* Server = "\xEE\x81\x8D";
+/// The Monitor icon (TinyIcons U+E04E), as UTF-8.
 inline constexpr const char* Monitor = "\xEE\x81\x8E";
+/// The Users icon (TinyIcons U+E04F), as UTF-8.
 inline constexpr const char* Users = "\xEE\x81\x8F";
+/// The Bolt icon (TinyIcons U+E050), as UTF-8.
 inline constexpr const char* Bolt = "\xEE\x81\x90";
+/// The Nodes icon (TinyIcons U+E051), as UTF-8.
 inline constexpr const char* Nodes = "\xEE\x81\x91";
+/// The Bar Chart icon (TinyIcons U+E052), as UTF-8.
 inline constexpr const char* BarChart = "\xEE\x81\x92";
+/// The Activity icon (TinyIcons U+E053), as UTF-8.
 inline constexpr const char* Activity = "\xEE\x81\x93";
+/// The Cpu icon (TinyIcons U+E054), as UTF-8.
 inline constexpr const char* Cpu = "\xEE\x81\x94";
+/// The Memory icon (TinyIcons U+E055), as UTF-8.
 inline constexpr const char* Memory = "\xEE\x81\x95";
+/// The Sliders icon (TinyIcons U+E056), as UTF-8.
 inline constexpr const char* Sliders = "\xEE\x81\x96";
+/// The Keyboard icon (TinyIcons U+E057), as UTF-8.
 inline constexpr const char* Keyboard = "\xEE\x81\x97";
+/// The Octagon icon (TinyIcons U+E058), as UTF-8.
 inline constexpr const char* Octagon = "\xEE\x81\x98";
+/// The Dot icon (TinyIcons U+E059), as UTF-8.
 inline constexpr const char* Dot = "\xEE\x81\x99";
+/// The Circle icon (TinyIcons U+E05A), as UTF-8.
 inline constexpr const char* Circle = "\xEE\x81\x9A";
+/// The Maximize icon (TinyIcons U+E05B), as UTF-8.
 inline constexpr const char* Maximize = "\xEE\x81\x9B";
+/// The Layout icon (TinyIcons U+E05C), as UTF-8.
 inline constexpr const char* Layout = "\xEE\x81\x9C";
+/// The Clock icon (TinyIcons U+E05D), as UTF-8.
 inline constexpr const char* Clock = "\xEE\x81\x9D";
+/// The Lit icon (TinyIcons U+E05E), as UTF-8.
 inline constexpr const char* Lit = "\xEE\x81\x9E";
+/// The Plus Circle icon (TinyIcons U+E05F), as UTF-8.
 inline constexpr const char* PlusCircle = "\xEE\x81\x9F";
+/// The Pin icon (TinyIcons U+E060), as UTF-8.
 inline constexpr const char* Pin = "\xEE\x81\xA0";
+/// The Link icon (TinyIcons U+E061), as UTF-8.
 inline constexpr const char* Link = "\xEE\x81\xA1";
+/// The Layers icon (TinyIcons U+E062), as UTF-8.
 inline constexpr const char* Layers = "\xEE\x81\xA2";
+/// The Box icon (TinyIcons U+E063), as UTF-8.
 inline constexpr const char* Box = "\xEE\x81\xA3";
+/// The Gamepad icon (TinyIcons U+E064), as UTF-8.
 inline constexpr const char* Gamepad = "\xEE\x81\xA4";
+/// The Bug icon (TinyIcons U+E065), as UTF-8.
 inline constexpr const char* Bug = "\xEE\x81\xA5";
+/// The History icon (TinyIcons U+E066), as UTF-8.
 inline constexpr const char* History = "\xEE\x81\xA6";
+/// The Wireframe icon (TinyIcons U+E067), as UTF-8.
 inline constexpr const char* Wireframe = "\xEE\x81\xA7";
+/// The Fullscreen icon (TinyIcons U+E068), as UTF-8.
 inline constexpr const char* Fullscreen = "\xEE\x81\xA8";
+/// The Tag icon (TinyIcons U+E069), as UTF-8.
 inline constexpr const char* Tag = "\xEE\x81\xA9";
+/// The Star icon (TinyIcons U+E06A), as UTF-8.
 inline constexpr const char* Star = "\xEE\x81\xAA";
+/// The Bookmark icon (TinyIcons U+E06B), as UTF-8.
 inline constexpr const char* Bookmark = "\xEE\x81\xAB";
+/// The Download icon (TinyIcons U+E06C), as UTF-8.
 inline constexpr const char* Download = "\xEE\x81\xAC";
+/// The Hand icon (TinyIcons U+E06D), as UTF-8.
 inline constexpr const char* Hand = "\xEE\x81\xAD";
+/// The Bone icon (TinyIcons U+E06E), as UTF-8.
 inline constexpr const char* Bone = "\xEE\x81\xAE";
+/// The Footprints icon (TinyIcons U+E06F), as UTF-8.
 inline constexpr const char* Footprints = "\xEE\x81\xAF";
+/// The Crosshair icon (TinyIcons U+E070), as UTF-8.
 inline constexpr const char* Crosshair = "\xEE\x81\xB0";
+/// The State Machine icon (TinyIcons U+E071), as UTF-8.
 inline constexpr const char* StateMachine = "\xEE\x81\xB1";
+/// The Terrain Sculpt icon (TinyIcons U+E072), as UTF-8.
 inline constexpr const char* TerrainSculpt = "\xEE\x81\xB2";
+/// The Terrain Smooth icon (TinyIcons U+E073), as UTF-8.
 inline constexpr const char* TerrainSmooth = "\xEE\x81\xB3";
+/// The Terrain Flatten icon (TinyIcons U+E074), as UTF-8.
 inline constexpr const char* TerrainFlatten = "\xEE\x81\xB4";
 
 // The codepoints, for code that rasterizes one glyph directly.
 namespace cp {
 
+/// The Chevron Right icon's codepoint (TinyIcons U+E000).
 inline constexpr uint32_t ChevronRight = 0xE000;
+/// The Chevron Down icon's codepoint (TinyIcons U+E001).
 inline constexpr uint32_t ChevronDown = 0xE001;
+/// The Chevron Left icon's codepoint (TinyIcons U+E002).
 inline constexpr uint32_t ChevronLeft = 0xE002;
+/// The Chevron Up icon's codepoint (TinyIcons U+E003).
 inline constexpr uint32_t ChevronUp = 0xE003;
+/// The Caret Right icon's codepoint (TinyIcons U+E004).
 inline constexpr uint32_t CaretRight = 0xE004;
+/// The Caret Down icon's codepoint (TinyIcons U+E005).
 inline constexpr uint32_t CaretDown = 0xE005;
+/// The Close icon's codepoint (TinyIcons U+E006).
 inline constexpr uint32_t Close = 0xE006;
+/// The Plus icon's codepoint (TinyIcons U+E007).
 inline constexpr uint32_t Plus = 0xE007;
+/// The Minus icon's codepoint (TinyIcons U+E008).
 inline constexpr uint32_t Minus = 0xE008;
+/// The Check icon's codepoint (TinyIcons U+E009).
 inline constexpr uint32_t Check = 0xE009;
+/// The Search icon's codepoint (TinyIcons U+E00A).
 inline constexpr uint32_t Search = 0xE00A;
+/// The Filter icon's codepoint (TinyIcons U+E00B).
 inline constexpr uint32_t Filter = 0xE00B;
+/// The Settings icon's codepoint (TinyIcons U+E00C).
 inline constexpr uint32_t Settings = 0xE00C;
+/// The More Horizontal icon's codepoint (TinyIcons U+E00D).
 inline constexpr uint32_t MoreHorizontal = 0xE00D;
+/// The More Vertical icon's codepoint (TinyIcons U+E00E).
 inline constexpr uint32_t MoreVertical = 0xE00E;
+/// The Menu icon's codepoint (TinyIcons U+E00F).
 inline constexpr uint32_t Menu = 0xE00F;
+/// The Eye icon's codepoint (TinyIcons U+E010).
 inline constexpr uint32_t Eye = 0xE010;
+/// The Eye Off icon's codepoint (TinyIcons U+E011).
 inline constexpr uint32_t EyeOff = 0xE011;
+/// The Lock icon's codepoint (TinyIcons U+E012).
 inline constexpr uint32_t Lock = 0xE012;
+/// The Unlock icon's codepoint (TinyIcons U+E013).
 inline constexpr uint32_t Unlock = 0xE013;
+/// The Refresh icon's codepoint (TinyIcons U+E014).
 inline constexpr uint32_t Refresh = 0xE014;
+/// The Arrow Up icon's codepoint (TinyIcons U+E015).
 inline constexpr uint32_t ArrowUp = 0xE015;
+/// The Arrow Down icon's codepoint (TinyIcons U+E016).
 inline constexpr uint32_t ArrowDown = 0xE016;
+/// The Arrow Left icon's codepoint (TinyIcons U+E017).
 inline constexpr uint32_t ArrowLeft = 0xE017;
+/// The Arrow Right icon's codepoint (TinyIcons U+E018).
 inline constexpr uint32_t ArrowRight = 0xE018;
+/// The Home icon's codepoint (TinyIcons U+E019).
 inline constexpr uint32_t Home = 0xE019;
+/// The Info icon's codepoint (TinyIcons U+E01A).
 inline constexpr uint32_t Info = 0xE01A;
+/// The Warning icon's codepoint (TinyIcons U+E01B).
 inline constexpr uint32_t Warning = 0xE01B;
+/// The Error icon's codepoint (TinyIcons U+E01C).
 inline constexpr uint32_t Error = 0xE01C;
+/// The Success icon's codepoint (TinyIcons U+E01D).
 inline constexpr uint32_t Success = 0xE01D;
+/// The Question icon's codepoint (TinyIcons U+E01E).
 inline constexpr uint32_t Question = 0xE01E;
+/// The Folder icon's codepoint (TinyIcons U+E01F).
 inline constexpr uint32_t Folder = 0xE01F;
+/// The Folder Fill icon's codepoint (TinyIcons U+E020).
 inline constexpr uint32_t FolderFill = 0xE020;
+/// The Folder Open icon's codepoint (TinyIcons U+E021).
 inline constexpr uint32_t FolderOpen = 0xE021;
+/// The Folder Plus icon's codepoint (TinyIcons U+E022).
 inline constexpr uint32_t FolderPlus = 0xE022;
+/// The File icon's codepoint (TinyIcons U+E023).
 inline constexpr uint32_t File = 0xE023;
+/// The File Plus icon's codepoint (TinyIcons U+E024).
 inline constexpr uint32_t FilePlus = 0xE024;
+/// The Save icon's codepoint (TinyIcons U+E025).
 inline constexpr uint32_t Save = 0xE025;
+/// The Undo icon's codepoint (TinyIcons U+E026).
 inline constexpr uint32_t Undo = 0xE026;
+/// The Redo icon's codepoint (TinyIcons U+E027).
 inline constexpr uint32_t Redo = 0xE027;
+/// The Copy icon's codepoint (TinyIcons U+E028).
 inline constexpr uint32_t Copy = 0xE028;
+/// The Trash icon's codepoint (TinyIcons U+E029).
 inline constexpr uint32_t Trash = 0xE029;
+/// The Edit icon's codepoint (TinyIcons U+E02A).
 inline constexpr uint32_t Edit = 0xE02A;
+/// The Grid View icon's codepoint (TinyIcons U+E02B).
 inline constexpr uint32_t GridView = 0xE02B;
+/// The List View icon's codepoint (TinyIcons U+E02C).
 inline constexpr uint32_t ListView = 0xE02C;
+/// The Import icon's codepoint (TinyIcons U+E02D).
 inline constexpr uint32_t Import = 0xE02D;
+/// The Export icon's codepoint (TinyIcons U+E02E).
 inline constexpr uint32_t Export = 0xE02E;
+/// The Terminal icon's codepoint (TinyIcons U+E02F).
 inline constexpr uint32_t Terminal = 0xE02F;
+/// The Log icon's codepoint (TinyIcons U+E030).
 inline constexpr uint32_t Log = 0xE030;
+/// The Play icon's codepoint (TinyIcons U+E031).
 inline constexpr uint32_t Play = 0xE031;
+/// The Pause icon's codepoint (TinyIcons U+E032).
 inline constexpr uint32_t Pause = 0xE032;
+/// The Stop icon's codepoint (TinyIcons U+E033).
 inline constexpr uint32_t Stop = 0xE033;
+/// The Step Forward icon's codepoint (TinyIcons U+E034).
 inline constexpr uint32_t StepForward = 0xE034;
+/// The Select icon's codepoint (TinyIcons U+E035).
 inline constexpr uint32_t Select = 0xE035;
+/// The Translate icon's codepoint (TinyIcons U+E036).
 inline constexpr uint32_t Translate = 0xE036;
+/// The Rotate icon's codepoint (TinyIcons U+E037).
 inline constexpr uint32_t Rotate = 0xE037;
+/// The Scale icon's codepoint (TinyIcons U+E038).
 inline constexpr uint32_t Scale = 0xE038;
+/// The Magnet icon's codepoint (TinyIcons U+E039).
 inline constexpr uint32_t Magnet = 0xE039;
+/// The Globe icon's codepoint (TinyIcons U+E03A).
 inline constexpr uint32_t Globe = 0xE03A;
+/// The Cube icon's codepoint (TinyIcons U+E03B).
 inline constexpr uint32_t Cube = 0xE03B;
+/// The Grid icon's codepoint (TinyIcons U+E03C).
 inline constexpr uint32_t Grid = 0xE03C;
+/// The Entity icon's codepoint (TinyIcons U+E03D).
 inline constexpr uint32_t Entity = 0xE03D;
+/// The Sphere icon's codepoint (TinyIcons U+E03E).
 inline constexpr uint32_t Sphere = 0xE03E;
+/// The Material icon's codepoint (TinyIcons U+E03F).
 inline constexpr uint32_t Material = 0xE03F;
+/// The Image icon's codepoint (TinyIcons U+E040).
 inline constexpr uint32_t Image = 0xE040;
+/// The Scene icon's codepoint (TinyIcons U+E041).
 inline constexpr uint32_t Scene = 0xE041;
+/// The Script icon's codepoint (TinyIcons U+E042).
 inline constexpr uint32_t Script = 0xE042;
+/// The Code icon's codepoint (TinyIcons U+E043).
 inline constexpr uint32_t Code = 0xE043;
+/// The Font icon's codepoint (TinyIcons U+E044).
 inline constexpr uint32_t Font = 0xE044;
+/// The Audio icon's codepoint (TinyIcons U+E045).
 inline constexpr uint32_t Audio = 0xE045;
+/// The Light icon's codepoint (TinyIcons U+E046).
 inline constexpr uint32_t Light = 0xE046;
+/// The Sun icon's codepoint (TinyIcons U+E047).
 inline constexpr uint32_t Sun = 0xE047;
+/// The Spot Light icon's codepoint (TinyIcons U+E048).
 inline constexpr uint32_t SpotLight = 0xE048;
+/// The Camera icon's codepoint (TinyIcons U+E049).
 inline constexpr uint32_t Camera = 0xE049;
+/// The Cloud icon's codepoint (TinyIcons U+E04A).
 inline constexpr uint32_t Cloud = 0xE04A;
+/// The Probe icon's codepoint (TinyIcons U+E04B).
 inline constexpr uint32_t Probe = 0xE04B;
+/// The Mountain icon's codepoint (TinyIcons U+E04C).
 inline constexpr uint32_t Mountain = 0xE04C;
+/// The Server icon's codepoint (TinyIcons U+E04D).
 inline constexpr uint32_t Server = 0xE04D;
+/// The Monitor icon's codepoint (TinyIcons U+E04E).
 inline constexpr uint32_t Monitor = 0xE04E;
+/// The Users icon's codepoint (TinyIcons U+E04F).
 inline constexpr uint32_t Users = 0xE04F;
+/// The Bolt icon's codepoint (TinyIcons U+E050).
 inline constexpr uint32_t Bolt = 0xE050;
+/// The Nodes icon's codepoint (TinyIcons U+E051).
 inline constexpr uint32_t Nodes = 0xE051;
+/// The Bar Chart icon's codepoint (TinyIcons U+E052).
 inline constexpr uint32_t BarChart = 0xE052;
+/// The Activity icon's codepoint (TinyIcons U+E053).
 inline constexpr uint32_t Activity = 0xE053;
+/// The Cpu icon's codepoint (TinyIcons U+E054).
 inline constexpr uint32_t Cpu = 0xE054;
+/// The Memory icon's codepoint (TinyIcons U+E055).
 inline constexpr uint32_t Memory = 0xE055;
+/// The Sliders icon's codepoint (TinyIcons U+E056).
 inline constexpr uint32_t Sliders = 0xE056;
+/// The Keyboard icon's codepoint (TinyIcons U+E057).
 inline constexpr uint32_t Keyboard = 0xE057;
+/// The Octagon icon's codepoint (TinyIcons U+E058).
 inline constexpr uint32_t Octagon = 0xE058;
+/// The Dot icon's codepoint (TinyIcons U+E059).
 inline constexpr uint32_t Dot = 0xE059;
+/// The Circle icon's codepoint (TinyIcons U+E05A).
 inline constexpr uint32_t Circle = 0xE05A;
+/// The Maximize icon's codepoint (TinyIcons U+E05B).
 inline constexpr uint32_t Maximize = 0xE05B;
+/// The Layout icon's codepoint (TinyIcons U+E05C).
 inline constexpr uint32_t Layout = 0xE05C;
+/// The Clock icon's codepoint (TinyIcons U+E05D).
 inline constexpr uint32_t Clock = 0xE05D;
+/// The Lit icon's codepoint (TinyIcons U+E05E).
 inline constexpr uint32_t Lit = 0xE05E;
+/// The Plus Circle icon's codepoint (TinyIcons U+E05F).
 inline constexpr uint32_t PlusCircle = 0xE05F;
+/// The Pin icon's codepoint (TinyIcons U+E060).
 inline constexpr uint32_t Pin = 0xE060;
+/// The Link icon's codepoint (TinyIcons U+E061).
 inline constexpr uint32_t Link = 0xE061;
+/// The Layers icon's codepoint (TinyIcons U+E062).
 inline constexpr uint32_t Layers = 0xE062;
+/// The Box icon's codepoint (TinyIcons U+E063).
 inline constexpr uint32_t Box = 0xE063;
+/// The Gamepad icon's codepoint (TinyIcons U+E064).
 inline constexpr uint32_t Gamepad = 0xE064;
+/// The Bug icon's codepoint (TinyIcons U+E065).
 inline constexpr uint32_t Bug = 0xE065;
+/// The History icon's codepoint (TinyIcons U+E066).
 inline constexpr uint32_t History = 0xE066;
+/// The Wireframe icon's codepoint (TinyIcons U+E067).
 inline constexpr uint32_t Wireframe = 0xE067;
+/// The Fullscreen icon's codepoint (TinyIcons U+E068).
 inline constexpr uint32_t Fullscreen = 0xE068;
+/// The Tag icon's codepoint (TinyIcons U+E069).
 inline constexpr uint32_t Tag = 0xE069;
+/// The Star icon's codepoint (TinyIcons U+E06A).
 inline constexpr uint32_t Star = 0xE06A;
+/// The Bookmark icon's codepoint (TinyIcons U+E06B).
 inline constexpr uint32_t Bookmark = 0xE06B;
+/// The Download icon's codepoint (TinyIcons U+E06C).
 inline constexpr uint32_t Download = 0xE06C;
+/// The Hand icon's codepoint (TinyIcons U+E06D).
 inline constexpr uint32_t Hand = 0xE06D;
+/// The Bone icon's codepoint (TinyIcons U+E06E).
 inline constexpr uint32_t Bone = 0xE06E;
+/// The Footprints icon's codepoint (TinyIcons U+E06F).
 inline constexpr uint32_t Footprints = 0xE06F;
+/// The Crosshair icon's codepoint (TinyIcons U+E070).
 inline constexpr uint32_t Crosshair = 0xE070;
+/// The State Machine icon's codepoint (TinyIcons U+E071).
 inline constexpr uint32_t StateMachine = 0xE071;
+/// The Terrain Sculpt icon's codepoint (TinyIcons U+E072).
 inline constexpr uint32_t TerrainSculpt = 0xE072;
+/// The Terrain Smooth icon's codepoint (TinyIcons U+E073).
 inline constexpr uint32_t TerrainSmooth = 0xE073;
+/// The Terrain Flatten icon's codepoint (TinyIcons U+E074).
 inline constexpr uint32_t TerrainFlatten = 0xE074;
 
 } // namespace cp

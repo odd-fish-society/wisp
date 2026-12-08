@@ -42,13 +42,12 @@ public:
 	void SetText(const std::string& t) { m_Text = t; m_CaretPos = (int)t.size(); m_Anchor = m_CaretPos; InvalidateLayout(); }
 	void SetPlaceholder(const std::string& placeholder) { m_Placeholder = placeholder; InvalidateLayout(); }
 	void SetOnTextChanged(std::function<void(const std::string&)> cb) { m_OnTextChanged = std::move(cb); }
-	// Enter (without Shift) hands the text to `cb` instead of toggling the
-	// edit state; Escape calls `onCancelled` (when set) instead of only
-	// clearing the selection. For a field that is a form's answer (a name
-	// prompt).
+	/// Makes Enter (without Shift) hand the text to `cb`, for a field that is a form's answer (a name prompt).
+	/// Without it, Enter toggles the field's edit state.
 	void SetOnCommitted(std::function<void(const std::string&)> cb) { m_OnCommitted = std::move(cb); }
+	/// Makes Escape call `cb` (closing a prompt), instead of only clearing the selection.
 	void SetOnCancelled(std::function<void()> cb) { m_OnCancelled = std::move(cb); }
-	// Selects the whole text (typing replaces it).
+	/// Selects the whole text, so typing replaces it.
 	void SelectAll() { m_Anchor = 0; m_CaretPos = (int)m_Text.size(); ResetBlink(); }
 	void SetReadOnly(bool ro) { m_ReadOnly = ro; }
 	void SetWrapMode(WrapMode m) { m_WrapMode = m; InvalidateLayout(); }
