@@ -124,6 +124,9 @@ inline constexpr const char* Bone = "\xEE\x81\xAE";
 inline constexpr const char* Footprints = "\xEE\x81\xAF";
 inline constexpr const char* Crosshair = "\xEE\x81\xB0";
 inline constexpr const char* StateMachine = "\xEE\x81\xB1";
+inline constexpr const char* TerrainSculpt = "\xEE\x81\xB2";
+inline constexpr const char* TerrainSmooth = "\xEE\x81\xB3";
+inline constexpr const char* TerrainFlatten = "\xEE\x81\xB4";
 
 // The codepoints, for code that rasterizes one glyph directly.
 namespace cp {
@@ -242,6 +245,9 @@ inline constexpr uint32_t Bone = 0xE06E;
 inline constexpr uint32_t Footprints = 0xE06F;
 inline constexpr uint32_t Crosshair = 0xE070;
 inline constexpr uint32_t StateMachine = 0xE071;
+inline constexpr uint32_t TerrainSculpt = 0xE072;
+inline constexpr uint32_t TerrainSmooth = 0xE073;
+inline constexpr uint32_t TerrainFlatten = 0xE074;
 
 } // namespace cp
 
