@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::FrameArena - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-framearena">wisp::FrameArena</h1>
+<p><em>Type</em></p>
+<p>Where a frame's batch output is built: memory handed out per frame index and taken back all at once when that frame's slot is reused.</p>
+<p>The host owns it; with no arena, the batches use the global allocator.</p>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3AFrameArena.~7EFrameArena.html">~FrameArena</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AFrameArena.ResetFrame.html">ResetFrame</a></td><td>Takes back everything the frame's slot holds, before Wisp builds a new frame into it (only when it does).</td></tr>
+<tr><td><a href="../method/wisp~3A~3AFrameArena.Allocate.html">Allocate</a></td><td></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2645 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

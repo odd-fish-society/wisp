@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::dock::DockLayout - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-dock-docklayout">wisp::dock::DockLayout</h1>
+<p><em>Type</em></p>
+<p><em>No description yet.</em></p>
+<h2 id="members">Members</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Type</th><th>Description</th></tr>
+<tr><td><a href="../member/wisp~3A~3Adock~3A~3ADockLayout.Windows.html">Windows</a></td><td><code>std::vector&lt;WindowNode&gt;</code></td><td>Windows[0] is the main window by convention; <code>bMain</code> is the truth (invariant 10: exactly one, demoted duplicates on normalize).</td></tr>
+<tr><td><a href="../member/wisp~3A~3Adock~3A~3ADockLayout.NextNodeId.html">NextNodeId</a></td><td><code>uint32_t</code></td><td>global - NodeIds unique across ALL windows</td></tr>
+<tr><td><a href="../member/wisp~3A~3Adock~3A~3ADockLayout.Version.html">Version</a></td><td><code>uint64_t</code></td><td></td></tr>
+</table></div>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3Adock~3A~3ADockLayout.DockLayout.html">DockLayout</a></td><td>A default-constructed layout is a <em>valid</em> layout: it owns its single main window whose tree is the root placeholder well (invariant 8).</td></tr>
+<tr><td><a href="../method/wisp~3A~3Adock~3A~3ADockLayout.MainWindow.html">MainWindow</a></td><td>The single main window.</td></tr>
+<tr><td><a href="../method/wisp~3A~3Adock~3A~3ADockLayout.operator~3D~3D.html">operator==</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Adock~3A~3ADockLayout.operator~21~3D.html">operator!=</a></td><td></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2645 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

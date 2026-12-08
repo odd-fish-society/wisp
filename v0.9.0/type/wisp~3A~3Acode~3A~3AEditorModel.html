@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::code::EditorModel - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-code-editormodel">wisp::code::EditorModel</h1>
+<p><em>Type</em></p>
+<p><em>No description yet.</em></p>
+<h2 id="members">Members</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Type</th><th>Description</th></tr>
+<tr><td><a href="../member/wisp~3A~3Acode~3A~3AEditorModel.kTabWidth.html">kTabWidth</a></td><td><code>int</code></td><td></td></tr>
+</table></div>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.EditorModel.html">EditorModel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.SetLanguage.html">SetLanguage</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.Language.html">Language</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.SetText.html">SetText</a></td><td>Replaces everything; clears undo, folds and carets (one at 0,0); clean.</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.Doc.html">Doc</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.GetText.html">GetText</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.IsDirty.html">IsDirty</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.MarkClean.html">MarkClean</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.Carets.html">Carets</a></td><td>---- carets ----------------------------------------------------</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.PrimaryCaret.html">PrimaryCaret</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.MoveCarets.html">MoveCarets</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.SetCaret.html">SetCaret</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.AddCaret.html">AddCaret</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.CollapseCarets.html">CollapseCarets</a></td><td>one caret (the primary), no selection</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.SelectAll.html">SelectAll</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.SelectWordAt.html">SelectWordAt</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.SelectLine.html">SelectLine</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.AddNextOccurrence.html">AddNextOccurrence</a></td><td>Ctrl+D: select the word at the primary caret, else add a caret on the next occurrence of the primary selection.</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.InsertText.html">InsertText</a></td><td>---- editing (each one undoable step) ---------------------------</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.TypeCodePoint.html">TypeCodePoint</a></td><td>bracket/quote pairing, wrapping a selection</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.InsertNewline.html">InsertNewline</a></td><td>auto-indent</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.Backspace.html">Backspace</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.Delete.html">Delete</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.Indent.html">Indent</a></td><td>Tab: lines when a selection spans lines, else a tab</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.Outdent.html">Outdent</a></td><td>Shift+Tab: the carets' lines</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.ToggleComment.html">ToggleComment</a></td><td>empty: the language's line comment</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.DuplicateLines.html">DuplicateLines</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.MoveLines.html">MoveLines</a></td><td>-1 up, +1 down</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.CopySelection.html">CopySelection</a></td><td>no selection: the carets' whole lines</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.Cut.html">Cut</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.Undo.html">Undo</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.Redo.html">Redo</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.BreakUndoGroup.html">BreakUndoGroup</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.ReplaceRange.html">ReplaceRange</a></td><td>An accepted completion - <code>range</code> becomes <code>text</code> in one step, leaving one caret <code>caretOffset</code> bytes into the inserted text (-1 = its end).</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.ApplyEdits.html">ApplyEdits</a></td><td>A rename's or a quick fix's edits - every range (non-overlapping, in the current text) replaced as one undo step; the carets stay where they are (clamped).</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.FindNext.html">FindNext</a></td><td>---- find / replace / go to ------------------------------------ wholeWord: no word character may touch the match.</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.ReplaceNext.html">ReplaceNext</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.ReplaceAll.html">ReplaceAll</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.CountMatches.html">CountMatches</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.MatchIndex.html">MatchIndex</a></td><td>The 1-based position of the primary selection among the matches (the find bar's &quot;3 of 22&quot;); 0 when it is not on one.</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.GoToLine.html">GoToLine</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.FoldRanges.html">FoldRanges</a></td><td>---- folding (by indentation) ------------------------------------</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.FoldStartingAt.html">FoldStartingAt</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.IsFolded.html">IsFolded</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.ToggleFold.html">ToggleFold</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.UnfoldAll.html">UnfoldAll</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.IsHidden.html">IsHidden</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.VisibleLineCount.html">VisibleLineCount</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.LineForVisible.html">LineForVisible</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.VisibleForLine.html">VisibleForLine</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.VisualColumn.html">VisualColumn</a></td><td>---- columns ------------------------------------------------------</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.ByteForVisualColumn.html">ByteForVisualColumn</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.IndentWidth.html">IndentWidth</a></td><td>-1 for a blank line</td></tr>
+<tr><td><a href="../method/wisp~3A~3Acode~3A~3AEditorModel.MatchingBracket.html">MatchingBracket</a></td><td>The bracket pairing the primary caret touches ({ -1 } lines when none).</td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2645 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

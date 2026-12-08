@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::dock::DockNode - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-dock-docknode">wisp::dock::DockNode</h1>
+<p><em>Type</em></p>
+<p><em>No description yet.</em></p>
+<h2 id="members">Members</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Type</th><th>Description</th></tr>
+<tr><td><a href="../member/wisp~3A~3Adock~3A~3ADockNode.Id.html">Id</a></td><td><code>NodeId</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3Adock~3A~3ADockNode.SplitAxis.html">SplitAxis</a></td><td><code>Axis</code></td><td>Split</td></tr>
+<tr><td><a href="../member/wisp~3A~3Adock~3A~3ADockNode.Children.html">Children</a></td><td><code>std::vector&lt;DockNode&gt;</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3Adock~3A~3ADockNode.Ratios.html">Ratios</a></td><td><code>std::vector&lt;float&gt;</code></td><td>parallel to Children; sums to ~1</td></tr>
+<tr><td><a href="../member/wisp~3A~3Adock~3A~3ADockNode.Tabs.html">Tabs</a></td><td><code>std::vector&lt;TabEntry&gt;</code></td><td>TabWell</td></tr>
+<tr><td><a href="../member/wisp~3A~3Adock~3A~3ADockNode.ActiveIndex.html">ActiveIndex</a></td><td><code>int</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3Adock~3A~3ADockNode.FloatPos.html">FloatPos</a></td><td><code>glm::vec2</code></td><td>Floating</td></tr>
+<tr><td><a href="../member/wisp~3A~3Adock~3A~3ADockNode.FloatSize.html">FloatSize</a></td><td><code>glm::vec2</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3Adock~3A~3ADockNode.FloatChild.html">FloatChild</a></td><td><code>std::unique_ptr&lt;DockNode&gt;</code></td><td>only meaningful when Kind == Floating</td></tr>
+</table></div>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3Adock~3A~3ADockNode.operator~3D~3D.html">operator==</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3Adock~3A~3ADockNode.operator~21~3D.html">operator!=</a></td><td></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2645 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

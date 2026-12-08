@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::DockState - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-dockstate">wisp::DockState</h1>
+<p><em>Type</em></p>
+<p>The shared dock model for the whole app: panel registry, panel content cache, the multi-window DockLayout, and every pure model/panel transform.</p>
+<p>One DockState exists per application; each OS window hosts a DockSpace widget that PROJECTS the WindowNode matching its window id. This is what lets panels move between windows, lets a window close route through CloseWindow, and keeps the content cache single-owner (a panel's widget exists once, hosted by whichever window's well holds its tab).</p>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.AddTraceSink.html">AddTraceSink</a></td><td>Trace sinks - DockSpace projections install their own (trace is a widget concern; the state itself only owns data + transforms).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.RemoveTraceSink.html">RemoveTraceSink</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.Trace.html">Trace</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.RegisterPanel.html">RegisterPanel</a></td><td>---- Panel registry ----</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.SetLayout.html">SetLayout</a></td><td>---- Layout / model ----</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.GetModel.html">GetModel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.GetModelMutable.html">GetModelMutable</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.RestoreSnapshot.html">RestoreSnapshot</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.OpenPanel.html">OpenPanel</a></td><td>---- Panel open/close/activate ---- Default well rule: searches the MAIN window.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.OpenPanelBeside.html">OpenPanelBeside</a></td><td>Opens a panel as a tab in the well that holds <code>anchor</code> (a wide document editor beside the Viewport rather than in the first side well).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.ClosePanel.html">ClosePanel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.ApplyPanelClosePolicy.html">ApplyPanelClosePolicy</a></td><td>Close semantics, shared by ClosePanel and by DockSpace::CloseWindow(PerPanel): destroyed by default, cached when KeepAlive (the panel's widget + focus layer survive to reopen).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.ActivateTab.html">ActivateTab</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.ActivatePanel.html">ActivatePanel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.SaveLayout.html">SaveLayout</a></td><td>---- Persistence ----</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.LoadLayout.html">LoadLayout</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.ResetLayout.html">ResetLayout</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.DumpModel.html">DumpModel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.FindPanelWell.html">FindPanelWell</a></td><td>---- Model / cache access for the projection widgets ----</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.SetPanelIcon.html">SetPanelIcon</a></td><td>An optional icon string per panel (an icons:: glyph) - the tab paints it ahead of the title.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.IconOf.html">IconOf</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.IsRegistered.html">IsRegistered</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.DisplayNameOf.html">DisplayNameOf</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.GetContent.html">GetContent</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.PeekContent.html">PeekContent</a></td><td>Peek without instantiating: the cached content if present (may be an empty shared_ptr after a non-KeepAlive close), or a null shared_ptr if never created.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.DefaultWell.html">DefaultWell</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.FirstWellOf.html">FirstWellOf</a></td><td>First well of a given window (DFS), 0 if the window has none.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.WindowTitleOf.html">WindowTitleOf</a></td><td>The window's title: its first well's active tab's display name (what tiling-WM bars/switchers show).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.CloseWindow.html">CloseWindow</a></td><td>Close semantics: PerPanel applies the panel close policy to every panel hosted by the window (destroy by default, cache KeepAlive), then drops the WindowNode - the OS window closes on the next projection sync.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.BuildDefaultModel.html">BuildDefaultModel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.RefreshFocusLayers.html">RefreshFocusLayers</a></td><td>Ensure a focus layer exists for every active panel across ALL windows and (re)register per-subtree layer roots; then make the current panel's layer current.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.GetRegistry.html">GetRegistry</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.GetCurrentPanelId.html">GetCurrentPanelId</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADockState.GetCurrentPanelIdMutable.html">GetCurrentPanelIdMutable</a></td><td></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2645 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

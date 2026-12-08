@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::CodeEditor - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-codeeditor">wisp::CodeEditor</h1>
+<p><em>Type</em></p>
+<p><em>No description yet.</em></p>
+<h2 id="members">Members</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Type</th><th>Description</th></tr>
+<tr><td><a href="../member/wisp~3A~3ACodeEditor.kMinFontSize.html">kMinFontSize</a></td><td><code>float</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3ACodeEditor.kMaxFontSize.html">kMaxFontSize</a></td><td><code>float</code></td><td></td></tr>
+</table></div>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.CodeEditor.html">CodeEditor</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.Model.html">Model</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetText.html">SetText</a></td><td>Replaces the text (undo cleared, clean) and scrolls to the top.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetModel.html">SetModel</a></td><td>Shows another document (a host's tab): its undo, carets and folds travel with the model; the scroll is the host's to keep.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.GetScroll.html">GetScroll</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetTokenizer.html">SetTokenizer</a></td><td>The syntax colouring (a host's per-document language).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetMarkers.html">SetMarkers</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.ShowCompletions.html">ShowCompletions</a></td><td>The word being completed starts at (line, startCol).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.CloseCompletions.html">CloseCompletions</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.IsCompletionOpen.html">IsCompletionOpen</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.ShowHover.html">ShowHover</a></td><td>The hover card's host part, for the word at <code>at</code> (shown only while the pointer still rests on that word).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.ShowSignature.html">ShowSignature</a></td><td>The signature card, anchored on the call's '(' at <code>open</code> (shown while the caret stays on that line).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.HideSignature.html">HideSignature</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOnCompletionRequest.html">SetOnCompletionRequest</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOnHoverRequest.html">SetOnHoverRequest</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOnSignatureRequest.html">SetOnSignatureRequest</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.Update.html">Update</a></td><td>The hover timer; the host calls it once a frame.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetHighlight.html">SetHighlight</a></td><td>The find bar's needle, every match painted (empty = none).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetShowMinimap.html">SetShowMinimap</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.RevealCaret.html">RevealCaret</a></td><td>Scrolls so the primary caret is in view at the next paint.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOnSave.html">SetOnSave</a></td><td>The host's commands (a script editor panel's, say).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOnFind.html">SetOnFind</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOnGoToLine.html">SetOnGoToLine</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOnContextMenu.html">SetOnContextMenu</a></td><td>A right-click (the caret moves to it unless it lands in the selection); the host shows its menu at the pointer.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOnKey.html">SetOnKey</a></td><td>Consulted before the editor's own key map; true = handled.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetFontSize.html">SetFontSize</a></td><td>The text size (zoom); SetOnZoom hears the user's changes.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.GetFontSize.html">GetFontSize</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOnZoom.html">SetOnZoom</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.GoToMarker.html">GoToMarker</a></td><td>F8 / Shift+F8: the caret to the next / previous marker (wrapping); false when there is none.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOnCommand.html">SetOnCommand</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOverlays.html">SetOverlays</a></td><td>Both against the current text (the host checks its version).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetShowInlayHints.html">SetShowInlayHints</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.GetShowInlayHints.html">GetShowInlayHints</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.ShowPeek.html">ShowPeek</a></td><td><code>lines</code> start at file line <code>firstLine</code> (0-based); <code>focusLine</code> is highlighted.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.ClosePeek.html">ClosePeek</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.IsPeekOpen.html">IsPeekOpen</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOnPeekOpen.html">SetOnPeekOpen</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetDropTarget.html">SetDropTarget</a></td><td>Drops.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnDragEnter.html">OnDragEnter</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnDragOver.html">OnDragOver</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnDragLeave.html">OnDragLeave</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnDrop.html">OnDrop</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnDragCancelled.html">OnDragCancelled</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetBreakpoints.html">SetBreakpoints</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOnBreakpointClick.html">SetOnBreakpointClick</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetChangeMarkers.html">SetChangeMarkers</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetOnChangeMarkerClick.html">SetOnChangeMarkerClick</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.ChangeMarkerAt.html">ChangeMarkerAt</a></td><td>The marker covering <code>line</code> (a Deleted one: the line below it), or -1.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.SetExecutionLine.html">SetExecutionLine</a></td><td>The paused statement's line (-1 = none): a band and an arrow.</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.GetExecutionLine.html">GetExecutionLine</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.DisplayColumn.html">DisplayColumn</a></td><td>The display column (visual column plus the hints before it).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.ScreenPosOf.html">ScreenPosOf</a></td><td>A text position's top-left on screen (the last paint's layout).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.ComputeDesiredSize.html">ComputeDesiredSize</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.ArrangeChildren.html">ArrangeChildren</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnPaint.html">OnPaint</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnMouseButtonDown.html">OnMouseButtonDown</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnMouseButtonUp.html">OnMouseButtonUp</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnMouseMove.html">OnMouseMove</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnMouseWheel.html">OnMouseWheel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnKeyDown.html">OnKeyDown</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnTextInput.html">OnTextInput</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnFocusReceived.html">OnFocusReceived</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnFocusLost.html">OnFocusLost</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnMouseEnter.html">OnMouseEnter</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnMouseLeave.html">OnMouseLeave</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ACodeEditor.OnNavigation.html">OnNavigation</a></td><td></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2645 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>
