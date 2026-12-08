@@ -42,6 +42,14 @@ public:
 	void SetText(const std::string& t) { m_Text = t; m_CaretPos = (int)t.size(); m_Anchor = m_CaretPos; InvalidateLayout(); }
 	void SetPlaceholder(const std::string& placeholder) { m_Placeholder = placeholder; InvalidateLayout(); }
 	void SetOnTextChanged(std::function<void(const std::string&)> cb) { m_OnTextChanged = std::move(cb); }
+	// Enter (without Shift) hands the text to `cb` instead of toggling the
+	// edit state; Escape calls `onCancelled` (when set) instead of only
+	// clearing the selection. For a field that is a form's answer (a name
+	// prompt).
+	void SetOnCommitted(std::function<void(const std::string&)> cb) { m_OnCommitted = std::move(cb); }
+	void SetOnCancelled(std::function<void()> cb) { m_OnCancelled = std::move(cb); }
+	// Selects the whole text (typing replaces it).
+	void SelectAll() { m_Anchor = 0; m_CaretPos = (int)m_Text.size(); ResetBlink(); }
 	void SetReadOnly(bool ro) { m_ReadOnly = ro; }
 	void SetWrapMode(WrapMode m) { m_WrapMode = m; InvalidateLayout(); }
 	void SetAutoWrap(bool b) { m_AutoWrap = b; InvalidateLayout(); }
@@ -298,6 +306,11 @@ public:
 		switch (key)
 		{
 		case 256: // Escape — clear selection, keep cursor
+			if (m_OnCancelled)
+			{
+				m_OnCancelled();
+				return Reply::Handled_();
+			}
 			m_Anchor = m_CaretPos;
 			ResetBlink(); return Reply::Handled_();
 
@@ -314,6 +327,11 @@ public:
 				m_Text.insert(m_CaretPos, "\n");
 				m_CaretPos++; m_Anchor = m_CaretPos;
 				NotifyChanged(); ResetBlink();
+				return Reply::Handled_();
+			}
+			if (m_OnCommitted)
+			{
+				m_OnCommitted(m_Text);
 				return Reply::Handled_();
 			}
 			if (m_IsEditing)
@@ -455,6 +473,8 @@ public:
 	}
 
 private:
+	std::function<void(const std::string&)> m_OnCommitted;
+	std::function<void()> m_OnCancelled;
 	void NotifyChanged() { if (m_OnTextChanged) m_OnTextChanged(m_Text); InvalidateLayout(); }
 	void ResetBlink() { m_BlinkVisible = true; }
 	float m_MinimumWidth = 100.0f;

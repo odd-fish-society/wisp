@@ -1,5 +1,6 @@
 #include "Wisp/Composites/MessageBox.h"
 #include "Wisp/Declarative.h"
+#include "Wisp/Components/EditableText.h"
 #include "Wisp/Components/Spacer.h"
 #include "Wisp/StyleTokens.h"
 #include "Wisp/Composites/PopupMenu.h"
@@ -146,6 +147,67 @@ void MessageBox::ShowChoices(FontCache* fc, FontHandle fh, float fs,
 			if (onClick) onClick();
 		}, choice.Primary)));
 	UIApplication::Get().ShowPopup(BuildContent(fc, fh, fs, title, message, ButtonRowOf(std::move(buttons))));
+}
+
+void MessageBox::ShowTextPrompt(FontCache* fc, FontHandle fh, float fs,
+	const std::string& title, const std::string& message, const std::string& initial,
+	const std::string& acceptLabel, std::function<std::string(const std::string&)> onAccept)
+{
+	auto field = std::make_unique<EditableText>(fc, fh, fs, initial);
+	EditableText* fieldRaw = field.get();
+	field->SelectAll();
+	auto error = WispNew(STextBlock, fc, fh, fs, "", tokens::Error);
+	STextBlock* errorRaw = &*error;
+
+	// (The widgets live as long as the popup, which every path below closes.)
+	auto accept = [fieldRaw, errorRaw, onAccept = std::move(onAccept)]() {
+		const std::string reason = onAccept ? onAccept(fieldRaw->GetText()) : std::string();
+		if (reason.empty())
+			UIApplication::Get().RequestDismissPopups();
+		else
+			errorRaw->SetText(reason);
+	};
+	field->SetOnCommitted([accept](const std::string&) { accept(); });
+	field->SetOnCancelled([]() { UIApplication::Get().RequestDismissPopups(); });
+	field->SetOnTextChanged([errorRaw](const std::string&) { errorRaw->SetText(""); });
+
+	auto acceptBtn = MakeModalButton(fc, fh, fs, acceptLabel.empty() ? std::string("OK") : acceptLabel, accept, true);
+	auto cancelBtn = MakeModalButton(fc, fh, fs, "Cancel", []() { UIApplication::Get().RequestDismissPopups(); });
+
+	// The message card's shape, the field and its error line between the
+	// message and the buttons.
+	auto body = WispNew(SVerticalBox);
+	if (!message.empty())
+	{
+		auto slot = body->AddSlot();
+		slot.Data.PaddingBottom = 8.0f;
+		*body + std::move(slot)[ WispNew(STextBlock, fc, fh, fs, message, tokens::TextSecondary) ];
+	}
+	*body + body->AddSlot()[ std::move(field) ];
+	{
+		auto slot = body->AddSlot();
+		slot.Data.PaddingTop = 4.0f;
+		*body + std::move(slot)[ std::move(error) ];
+	}
+	auto titleRow = WispNew(SHorizontalBox);
+	*titleRow
+		+ titleRow->AddSlot().VAlign(VAlign::Center)[ WispNew(STextBlock, fc, UIApplication::FontOr(FontRole::Icons, fh), 18.0f, icons::Edit, tokens::AccentHover) ]
+		+ titleRow->AddSlot()[ WispNew(SSpacer, glm::vec2(10.0f, 1.0f)) ]
+		+ titleRow->AddSlot().VAlign(VAlign::Center).Fill(1.0f)[ WispNew(STextBlock, fc, UIApplication::FontOr(FontRole::SemiBold, fh), tokens::FontTitle, title, tokens::TextPrimary) ];
+	auto content = WispNew(SVerticalBox);
+	auto bodySlot = content->AddSlot();
+	bodySlot.Data.PaddingTop = 12.0f;
+	bodySlot.Data.PaddingBottom = 12.0f;
+	bodySlot.Data.PaddingLeft = 28.0f;
+	*content
+		+ content->AddSlot()[ std::move(titleRow) ]
+		+ std::move(bodySlot)[ std::move(body) ]
+		+ content->AddSlot()[ ButtonRow(std::move(cancelBtn), std::move(acceptBtn)) ];
+	auto size = WispNew(SSizeBox);
+	size->SetMinWidth(400.0f).SetMaxWidth(560.0f);
+	size->SetChild(std::move(content));
+	UIApplication::Get().ShowPopup(std::make_unique<PopupFrame>(std::unique_ptr<Widget>(std::move(size)), 0.0f, 20.0f));
+	UIApplication::Get().SetFocus(fieldRaw);
 }
 
 } // namespace wisp

@@ -16,7 +16,7 @@ module "tests" {
     sources = {
         "../../tests/main.cpp", "../../tests/CodeModelTests.cpp", "../../tests/ContrastTests.cpp",
         "../../tests/DockModelTests.cpp", "../../tests/FontCacheTests.cpp", "../../tests/GraphTests.cpp",
-        "../../tests/ImmediateTests.cpp",
+        "../../tests/ImmediateTests.cpp", "../../tests/EditableTextTests.cpp",
     },
     private_defines = defines,
     deps = {

@@ -61,6 +61,15 @@ public:
 	static void ShowChoices(FontCache* fc, FontHandle fh, float fontSize,
 		const std::string& title, const std::string& message, std::vector<Choice> choices);
 
+	// A one-line answer (a name): the field starts with `initial`, selected
+	// so typing replaces it. Enter or the accept button hands the text to
+	// `onAccept`, which returns why it cannot be used (shown under the
+	// field; the prompt stays) or an empty string (the prompt closes).
+	// Escape, Cancel or a click outside close it with no action.
+	static void ShowTextPrompt(FontCache* fc, FontHandle fh, float fontSize,
+		const std::string& title, const std::string& message, const std::string& initial,
+		const std::string& acceptLabel, std::function<std::string(const std::string&)> onAccept);
+
 	static constexpr Brush BackgroundBrush{ wisp::tokens::Popup };
 	// Button brushes (shared defaults)
 	static constexpr Brush ButtonNormal{ wisp::tokens::Control };
