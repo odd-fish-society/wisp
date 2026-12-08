@@ -998,13 +998,20 @@ bool UIApplication::OnKeyDown(void* window, int key, int mods)
 			m_FocusWidget->OnFocusLost();
 			m_FocusWidget = nullptr;
 		}
-		if (reply.Handled) return true;
+		// A key may answer a popup (Enter in a prompt's field): its
+		// dismissal flushes once the widget has returned, as a click's does.
+		if (reply.Handled)
+		{
+			FlushPendingPopupDismiss();
+			return true;
+		}
 	}
 
 	// Enter / Space → click focused widget
 	if ((key == 257 || key == 32) && m_FocusWidget)
 	{
 		ClickFocusedWidget();
+		FlushPendingPopupDismiss();
 		return true;
 	}
 
@@ -1057,7 +1064,11 @@ bool UIApplication::OnKeyDown(void* window, int key, int mods)
 	for (auto it = hoverPathCopy.rbegin(); it != hoverPathCopy.rend(); ++it)
 	{
 		Reply reply = (*it)->OnKeyDown(key, mods);
-		if (reply.Handled) return true;
+		if (reply.Handled)
+		{
+			FlushPendingPopupDismiss();
+			return true;
+		}
 	}
 	return false;
 }
