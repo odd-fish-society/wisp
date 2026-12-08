@@ -4,6 +4,29 @@ Each release is an annotated tag (`v0.x.0`, or `v0.x.y` for a release of
 fixes only) whose message is the entry below. Versions before 1.0 may change
 the API; every entry says what callers need to change.
 
+## 0.9.0
+
+Text prompts. Callers need no change.
+
+- `MessageBox::ShowTextPrompt(fc, fh, fontSize, title, message, initial,
+  acceptLabel, onAccept)` asks for one line (a name). The field starts
+  with `initial` selected, so typing replaces it. Enter or the accept
+  button hands the text to `onAccept`, which returns why it cannot be used
+  (shown under the field; the prompt stays open) or an empty string (the
+  prompt closes). Escape, Cancel or a click outside close it with no
+  action.
+- `EditableText::SetOnCommitted` makes Enter (without Shift) hand the text
+  to a callback instead of toggling the edit state, `SetOnCancelled` makes
+  Escape call one, and `SelectAll` selects the whole text.
+- Fixed: a popup closed from a key stayed open. `RequestDismissPopups`
+  flushed only after mouse events; Enter in a prompt's field, and Enter or
+  Space on a focused dialog button, now close it too.
+- Fixed: a wrapped `TextBlock` line could begin with a space. Painting drew
+  the space that overflowed a line at the start of the next one;
+  `MeasureText` already ended the line there.
+- New icons: `TerrainSculpt`, `TerrainSmooth` and `TerrainFlatten` (and
+  their codepoints), and every icon in `Icons.h` now has a user doc.
+
 ## 0.8.1
 
 A fix only; callers need no change.
