@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::DrawList - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-drawlist">wisp::DrawList</h1>
+<p><em>Type</em></p>
+<p><em>No description yet.</em></p>
+<h2 id="members">Members</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Type</th><th>Description</th></tr>
+<tr><td><a href="../member/wisp~3A~3ADrawList.Elements.html">Elements</a></td><td><code>std::vector&lt;DrawElement&gt;</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3ADrawList.ClipRects.html">ClipRects</a></td><td><code>std::vector&lt;glm::vec4&gt;</code></td><td>x, y, w, h per clip index</td></tr>
+</table></div>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.AddBox.html">AddBox</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.AddImage.html">AddImage</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.AddText.html">AddText</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.AddRoundedBox.html">AddRoundedBox</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.AddNineSlice.html">AddNineSlice</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.AddLine.html">AddLine</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.AddPolyline.html">AddPolyline</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.AddGradient.html">AddGradient</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.AddTriangle.html">AddTriangle</a></td><td>A triangle with per-vertex colours (linear interpolation - the colour-picker wheel's hue/white/black triangle renders exactly).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.AddTextOutlined.html">AddTextOutlined</a></td><td>Glyph with an 8-direction outline behind it (classic text outline).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.AddDropShadow.html">AddDropShadow</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.PushClip.html">PushClip</a></td><td>Push a clip rect intersected with the inherited clip (pass -1 for none).</td></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.Clear.html">Clear</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3ADrawList.IsEmpty.html">IsEmpty</a></td><td></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2647 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

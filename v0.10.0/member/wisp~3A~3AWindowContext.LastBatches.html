@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LastBatches - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="lastbatches">LastBatches</h1>
+<p><em>Member</em> of <a href="../type/wisp~3A~3AWindowContext.html">wisp::WindowContext</a></p>
+<p>T-F-B.3: the update (extract, main thread) builds + stores the frame's batches; the draw callback (record, Loom worker) replays this stored copy - it never touches the widget tree.</p>
+<p>T-F-C-B: double-buffered by the frame slot - the pipelined update (frame N) writes slot N%2 while the record (frame N-1) reads slot (N-1)%2.</p>
+<div class="table-wrap"><table>
+<tr><th></th><th></th></tr>
+<tr><td>Type</td><td><code>BatchedDrawData[2]</code></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2647 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

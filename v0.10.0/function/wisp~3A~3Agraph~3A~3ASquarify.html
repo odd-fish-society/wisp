@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::graph::Squarify - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-graph-squarify">wisp::graph::Squarify</h1>
+<p><em>Function</em></p>
+<pre><code>void Squarify(const SizeQuery&amp; query, const std::unordered_map&lt;NodeId, SizeEntry&gt;&amp; sizes, NodeId root, const glm::vec2&amp; size, bool useInclusive, std::vector&lt;TreemapCell&gt;&amp; out)</code></pre>
+<p>The squarified layout: each node's rectangle = its own exclusive cell + one sub-rectangle per dependency subtree (the inclusive bytes; the exclusive when useInclusive is false), recursing through the full closure - a shared dependency draws once, under its first parent in the deterministic visit order (the dependencies in the order the query returns them).</p>
+</article>
+    <footer class="foot">Wisp documentation · 2647 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

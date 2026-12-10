@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Types - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html" class="current">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="types">Types</h1>
+<h2 id="types-1">Types</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../type/wisp~3A~3AAlignment.html">wisp::Alignment</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AArrangedChild.html">wisp::ArrangedChild</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AArrangedChildren.html">wisp::ArrangedChildren</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ABarChart.html">wisp::BarChart</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ABarEntry.html">wisp::BarEntry</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ABatchedBatch.html">wisp::BatchedBatch</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ABatchedDrawData.html">wisp::BatchedDrawData</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ABatchedVertex.html">wisp::BatchedVertex</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ABorder.html">wisp::Border</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ABoxPanel.html">wisp::BoxPanel</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ABoxPanel~3A~3ASlotBuilder.html">wisp::BoxPanel::SlotBuilder</a></td><td>Slot builder — child is stored, added by operator+ on the container</td></tr>
+<tr><td><a href="../type/wisp~3A~3ABrush.html">wisp::Brush</a></td><td>alias for compatibility</td></tr>
+<tr><td><a href="../type/wisp~3A~3ABudgetLine.html">wisp::BudgetLine</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AButton.html">wisp::Button</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AButtonStyle.html">wisp::ButtonStyle</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ACanvas.html">wisp::Canvas</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ACanvasSlot.html">wisp::CanvasSlot</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ACheckBox.html">wisp::CheckBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ACheckBoxStyle.html">wisp::CheckBoxStyle</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AClipboard.html">wisp::Clipboard</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ACodeEditor.html">wisp::CodeEditor</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ACodeEditor~3A~3ABreakpoint.html">wisp::CodeEditor::Breakpoint</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ACodeEditor~3A~3AChangeMarker.html">wisp::CodeEditor::ChangeMarker</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ACodeEditor~3A~3ACompletion.html">wisp::CodeEditor::Completion</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ACodeEditor~3A~3AInlayHint.html">wisp::CodeEditor::InlayHint</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ACodeEditor~3A~3AMarker.html">wisp::CodeEditor::Marker</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ACodeEditor~3A~3ASemanticSpan.html">wisp::CodeEditor::SemanticSpan</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AColourPaletteData.html">wisp::ColourPaletteData</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AColourPicker.html">wisp::ColourPicker</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AColourPickerBar.html">wisp::ColourPickerBar</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AColourPickerBar~3A~3ARampPainter.html">wisp::ColourPickerBar::RampPainter</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AColourPickerEyedropper.html">wisp::ColourPickerEyedropper</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AColourPickerPalette.html">wisp::ColourPickerPalette</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AColourPickerPopup.html">wisp::ColourPickerPopup</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AColourPickerPreview.html">wisp::ColourPickerPreview</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AColourPickerState.html">wisp::ColourPickerState</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AColourPickerStyle.html">wisp::ColourPickerStyle</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AColourPickerWheel.html">wisp::ColourPickerWheel</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ACurveSequence.html">wisp::CurveSequence</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ADocView.html">wisp::DocView</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ADocView~3A~3AHost.html">wisp::DocView::Host</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ADockSpace.html">wisp::DockSpace</a></td><td>DockSpace is the per-window PROJECTION of the shared DockState: each OS window hosts one DockSpace rendering the WindowNode whose id matches this widget's window id.</td></tr>
+<tr><td><a href="../type/wisp~3A~3ADockSpace~3A~3ADockTabDragData.html">wisp::DockSpace::DockTabDragData</a></td><td>Drag &amp; drop (router-driven; see Application.cpp).</td></tr>
+<tr><td><a href="../type/wisp~3A~3ADockSpace~3A~3APanelDef.html">wisp::DockSpace::PanelDef</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ADockState.html">wisp::DockState</a></td><td>The shared dock model for the whole app: panel registry, panel content cache, the multi-window DockLayout, and every pure model/panel transform.</td></tr>
+<tr><td><a href="../type/wisp~3A~3ADockState~3A~3APanelDef.html">wisp::DockState::PanelDef</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ADockStyle.html">wisp::DockStyle</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ADockWindowManager.html">wisp::DockWindowManager</a></td><td>Window manager: the OS windows are a PROJECTION of the DockLayout's WindowNodes (the data-first rule extended to windows themselves).</td></tr>
+<tr><td><a href="../type/wisp~3A~3ADragOperation.html">wisp::DragOperation</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ADragPayload.html">wisp::DragPayload</a></td><td>Owned by value; payload data lives in <code>Data</code> (std::any).</td></tr>
+<tr><td><a href="../type/wisp~3A~3ADrawElement.html">wisp::DrawElement</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ADrawList.html">wisp::DrawList</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ADropdown.html">wisp::Dropdown</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ADropdownNode.html">wisp::DropdownNode</a></td><td>The tree model (the nested view-mode sections - the | -categorized paths): the branches open the hover submenus, the leaves select.</td></tr>
+<tr><td><a href="../type/wisp~3A~3AEditableText.html">wisp::EditableText</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AEditableTextStyle.html">wisp::EditableTextStyle</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AFilterablePopupList.html">wisp::FilterablePopupList</a></td><td>The rows of every popup menu and flat dropdown list, typeable.</td></tr>
+<tr><td><a href="../type/wisp~3A~3AFloatingPanel.html">wisp::FloatingPanel</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AFocusEvent.html">wisp::FocusEvent</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AFontCache.html">wisp::FontCache</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AFontHandle.html">wisp::FontHandle</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AFontMetrics.html">wisp::FontMetrics</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AFrameArena.html">wisp::FrameArena</a></td><td>Where a frame's batch output is built: memory handed out per frame index and taken back all at once when that frame's slot is reused.</td></tr>
+<tr><td><a href="../type/wisp~3A~3AFrameArenaAllocator.html">wisp::FrameArenaAllocator</a></td><td>A std allocator over a FrameArena's frame (nothing is freed one by one: the memory returns with the slot's reset).</td></tr>
+<tr><td><a href="../type/wisp~3A~3AFrameArenaAllocator~3A~3Ais_always_equal.html">wisp::FrameArenaAllocator::is_always_equal</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AFrameArenaAllocator~3A~3Apropagate_on_container_move_assignment.html">wisp::FrameArenaAllocator::propagate_on_container_move_assignment</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AFrameArenaAllocator~3A~3Avalue_type.html">wisp::FrameArenaAllocator::value_type</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AFrameTimeGraph.html">wisp::FrameTimeGraph</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AGeometry.html">wisp::Geometry</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AGlyphInfo.html">wisp::GlyphInfo</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AGraphData.html">wisp::GraphData</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AGraphSeries.html">wisp::GraphSeries</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AGraphSeries~3A~3AStats.html">wisp::GraphSeries::Stats</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AGraphStyle.html">wisp::GraphStyle</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AHorizontalBox.html">wisp::HorizontalBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AHostWindow.html">wisp::HostWindow</a></td><td>One window the program opened for Wisp.</td></tr>
+<tr><td><a href="../type/wisp~3A~3AIStyleHolder.html">wisp::IStyleHolder</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AIUIRenderer.html">wisp::IUIRenderer</a></td><td>What Wisp needs from the program's renderer.</td></tr>
+<tr><td><a href="../type/wisp~3A~3AImage.html">wisp::Image</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ALineGraph.html">wisp::LineGraph</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AMargin.html">wisp::Margin</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AMenu.html">wisp::Menu</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AMenuBar.html">wisp::MenuBar</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AMenuBarEntry.html">wisp::MenuBarEntry</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AMenuItem.html">wisp::MenuItem</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AMessageBox.html">wisp::MessageBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AMessageBox~3A~3AChoice.html">wisp::MessageBox::Choice</a></td><td>Any set of buttons, left to right; the one marked Primary takes the accent (make it the safe choice for a destructive prompt).</td></tr>
+<tr><td><a href="../type/wisp~3A~3ANineSliceMargins.html">wisp::NineSliceMargins</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AOverlay.html">wisp::Overlay</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AOverlay~3A~3AOSlot.html">wisp::Overlay::OSlot</a></td><td>Slot for + syntax</td></tr>
+<tr><td><a href="../type/wisp~3A~3APaintArgs.html">wisp::PaintArgs</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3APanelStyle.html">wisp::PanelStyle</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3APopupFrame.html">wisp::PopupFrame</a></td><td>The popup chrome: a soft shadow, a rounded Popup-coloured card with a strong 1 px border, uniform padding around one child.</td></tr>
+<tr><td><a href="../type/wisp~3A~3APopupMenuEntry.html">wisp::PopupMenuEntry</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3APopupMenuRow.html">wisp::PopupMenuRow</a></td><td>One row of a popup menu (also used standalone for list-style popups).</td></tr>
+<tr><td><a href="../type/wisp~3A~3AProgressBar.html">wisp::ProgressBar</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AProgressBarStyle.html">wisp::ProgressBarStyle</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ARadioButtons.html">wisp::RadioButtons</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AReply.html">wisp::Reply</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ARhiFrameClient.html">wisp::RhiFrameClient</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ARhiRenderer.html">wisp::RhiRenderer</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASBarChart.html">wisp::SBarChart</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASBorder.html">wisp::SBorder</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASButton.html">wisp::SButton</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASCanvas.html">wisp::SCanvas</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASCheckBox.html">wisp::SCheckBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASColourPicker.html">wisp::SColourPicker</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASDropdown.html">wisp::SDropdown</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASEditableText.html">wisp::SEditableText</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASFloatBox.html">wisp::SFloatBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASFrameTimeGraph.html">wisp::SFrameTimeGraph</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASHorizontalBox.html">wisp::SHorizontalBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASImage.html">wisp::SImage</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASIntBox.html">wisp::SIntBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASLineGraph.html">wisp::SLineGraph</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASMenu.html">wisp::SMenu</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASMenuBar.html">wisp::SMenuBar</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASOverlay.html">wisp::SOverlay</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASProgressBar.html">wisp::SProgressBar</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASRadioButtons.html">wisp::SRadioButtons</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASScaleBox.html">wisp::SScaleBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASScrollBox.html">wisp::SScrollBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASSeparator.html">wisp::SSeparator</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASSizeBox.html">wisp::SSizeBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASSlider.html">wisp::SSlider</a></td><td>S-prefix alias</td></tr>
+<tr><td><a href="../type/wisp~3A~3ASSpacer.html">wisp::SSpacer</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASSparkline.html">wisp::SSparkline</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASSplitter.html">wisp::SSplitter</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASStringBox.html">wisp::SStringBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASTextBlock.html">wisp::STextBlock</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASThrobber.html">wisp::SThrobber</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASUniformGridPanel.html">wisp::SUniformGridPanel</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASVerticalBox.html">wisp::SVerticalBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASWidgetReflector.html">wisp::SWidgetReflector</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASWrapBox.html">wisp::SWrapBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AScaleBox.html">wisp::ScaleBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AScrollBox.html">wisp::ScrollBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASdfParams.html">wisp::SdfParams</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASeparator.html">wisp::Separator</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASeparatorStyle.html">wisp::SeparatorStyle</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASizeBox.html">wisp::SizeBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASlider.html">wisp::Slider</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASliderStyle.html">wisp::SliderStyle</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASlot.html">wisp::Slot</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASpacer.html">wisp::Spacer</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASparkline.html">wisp::Sparkline</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASpikeTag.html">wisp::SpikeTag</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASplitter.html">wisp::Splitter</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASplitter~3A~3ASplitSlot.html">wisp::Splitter::SplitSlot</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AStyleHolder.html">wisp::StyleHolder</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ASubmenuRow.html">wisp::SubmenuRow</a></td><td>A hover-opened submenu row (the tree dropdown's branches).</td></tr>
+<tr><td><a href="../type/wisp~3A~3ATValueBox.html">wisp::TValueBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ATabStyle.html">wisp::TabStyle</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ATabWell.html">wisp::TabWell</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ATextBlock.html">wisp::TextBlock</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3ATheme.html">wisp::Theme</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AThrobber.html">wisp::Throbber</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AToolbarButtonDesc.html">wisp::ToolbarButtonDesc</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AToolbarSeparator.html">wisp::ToolbarSeparator</a></td><td>A 1 px vertical rule between toolbar groups.</td></tr>
+<tr><td><a href="../type/wisp~3A~3AUIApplication.html">wisp::UIApplication</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AUIApplication~3A~3AFocusEntry.html">wisp::UIApplication::FocusEntry</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AUIApplication~3A~3AFrameCallbackId.html">wisp::UIApplication::FrameCallbackId</a></td><td>Code that describes its widgets every frame (the immediate layer) runs here: <code>fn</code> is called once at the start of each frame of the window whose tree holds <code>anchor</code> (its parent chain reaches the window's root or popup root) - after the frame's events, before its animation tick and layout, when nothing iterates the tree, so <code>fn</code> may add and destroy widgets.</td></tr>
+<tr><td><a href="../type/wisp~3A~3AUIApplicationDesc.html">wisp::UIApplicationDesc</a></td><td>What the program gives Wisp when it starts.</td></tr>
+<tr><td><a href="../type/wisp~3A~3AUniformGridPanel.html">wisp::UniformGridPanel</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AUniformGridPanel~3A~3ACell.html">wisp::UniformGridPanel::Cell</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AVBoxSlot.html">wisp::VBoxSlot</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AVerticalBox.html">wisp::VerticalBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AWaterline.html">wisp::Waterline</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AWidget.html">wisp::Widget</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AWidget~3A~3AToolTipFactory.html">wisp::Widget::ToolTipFactory</a></td><td>Tooltip — factory function that creates the tooltip widget on demand</td></tr>
+<tr><td><a href="../type/wisp~3A~3AWidgetRef.html">wisp::WidgetRef</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AWidgetReflector.html">wisp::WidgetReflector</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AWidgetStyleContext.html">wisp::WidgetStyleContext</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AWindowContext.html">wisp::WindowContext</a></td><td>One OS window's worth of Wisp state.</td></tr>
+<tr><td><a href="../type/wisp~3A~3AWindowHost.html">wisp::WindowHost</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AWindowRenderState.html">wisp::WindowRenderState</a></td><td>A renderer's own state for one window (its staging buffers, its viewport): Wisp holds it in the window's context and hands it back.</td></tr>
+<tr><td><a href="../type/wisp~3A~3AWispBrush.html">wisp::WispBrush</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AWrapBox.html">wisp::WrapBox</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3AWrapBox~3A~3AWrapSlot.html">wisp::WrapBox::WrapSlot</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Acode~3A~3ACaret.html">wisp::code::Caret</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Acode~3A~3AEditorModel.html">wisp::code::EditorModel</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Acode~3A~3AEditorModel~3A~3ALanguageRules.html">wisp::code::EditorModel::LanguageRules</a></td><td>The language's rules - Ctrl+/'s line comment, and whether Enter closes a Luau block header with <code>end</code> (cluau's braces pair instead).</td></tr>
+<tr><td><a href="../type/wisp~3A~3Acode~3A~3AFoldRange.html">wisp::code::FoldRange</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Acode~3A~3ALineChange.html">wisp::code::LineChange</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Acode~3A~3ATextDocument.html">wisp::code::TextDocument</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Acode~3A~3ATextPos.html">wisp::code::TextPos</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Acode~3A~3ATextRange.html">wisp::code::TextRange</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Adock~3A~3ADockLayout.html">wisp::dock::DockLayout</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Adock~3A~3ADockNode.html">wisp::dock::DockNode</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Adock~3A~3ADropPayload.html">wisp::dock::DropPayload</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Adock~3A~3ADropTarget.html">wisp::dock::DropTarget</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Adock~3A~3AInvariantViolation.html">wisp::dock::InvariantViolation</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Adock~3A~3AMinSizeFn.html">wisp::dock::MinSizeFn</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Adock~3A~3ANodeId.html">wisp::dock::NodeId</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Adock~3A~3ANodeRect.html">wisp::dock::NodeRect</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Adock~3A~3APanelId.html">wisp::dock::PanelId</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Adock~3A~3ATabEntry.html">wisp::dock::TabEntry</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Adock~3A~3AWindowNode.html">wisp::dock::WindowNode</a></td><td>One OS window's share of the dock layout: the window's dock tree, its fake floating panels, its restored size, and - only where window placement exists at all - its restored position.</td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3AGraphCanvas.html">wisp::graph::GraphCanvas</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3AGraphSchema.html">wisp::graph::GraphSchema</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3AGraphView.html">wisp::graph::GraphView</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3AHitResult.html">wisp::graph::HitResult</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3AIGraphLayout.html">wisp::graph::IGraphLayout</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3ALayoutParams.html">wisp::graph::LayoutParams</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3AMinimapLayout.html">wisp::graph::MinimapLayout</a></td><td>The minimap's mapping: the nodes' bounds, widened toward the visible rect (x, y, w, h) by at most a margin, fitted into <code>maxSize</code> with the aspect kept.</td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3ANodeId.html">wisp::graph::NodeId</a></td><td>opaque to the canvas; the schema maps it to its domain</td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3ANodeMap.html">wisp::graph::NodeMap</a></td><td>The view node id -&gt; the domain asset id the layout fills for every node it creates (the tree-mode occurrence ids and the overflow ids are opaque hashes; the schema maps the clicks and the tooltips back through this map - the hashes are not invertible).</td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3ARefGraphQuery.html">wisp::graph::RefGraphQuery</a></td><td>The domain's reference-graph projection.</td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3ARefNodeInfo.html">wisp::graph::RefNodeInfo</a></td><td>The node's display metadata for the sort keys (the deterministic (category, title, id) ordering).</td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3ASizeEntry.html">wisp::graph::SizeEntry</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3ASizeQuery.html">wisp::graph::SizeQuery</a></td><td>The domain's size projection (the dependencies, the cooked sizes, the cell label/colour).</td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3ATreemap.html">wisp::graph::Treemap</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3ATreemapCell.html">wisp::graph::TreemapCell</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3ATwoSidedLayout.html">wisp::graph::TwoSidedLayout</a></td><td>The two-sided tree.</td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3AViewEdge.html">wisp::graph::ViewEdge</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3AViewNode.html">wisp::graph::ViewNode</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Agraph~3A~3AViewTransform.html">wisp::graph::ViewTransform</a></td><td></td></tr>
+<tr><td><a href="../type/wisp~3A~3Akit~3A~3ADisclosure.html">wisp::kit::Disclosure</a></td><td>A header row with a chevron that opens and closes a body: the open state shows (the chevron points down), unlike a plain toggle button.</td></tr>
+<tr><td><a href="../type/wisp~3A~3Akit~3A~3APill.html">wisp::kit::Pill</a></td><td>A rounded, tinted status chip (&quot;Baked&quot;, &quot;Over budget&quot;); Set() recolours it in place.</td></tr>
+<tr><td><a href="../type/wisp~3A~3Akit~3A~3ASlottedWidget.html">wisp::kit::SlottedWidget</a></td><td>A muted section heading and the slot it sits in (a little air above, less below); AddSectionHeading adds both to a column.</td></tr>
+<tr><td><a href="../type/wisp~3A~3Akit~3A~3AToast.html">wisp::kit::Toast</a></td><td>A transient confirmation (&quot;Copied&quot;, &quot;Couldn't open the folder: ...&quot;): a rounded chip that shows for <code>seconds</code>, then fades out.</td></tr>
+</table></div>
+<h2 id="enumerations">Enumerations</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../enum/wisp~3A~3ABoxOrientation.html">wisp::BoxOrientation</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3AClipping.html">wisp::Clipping</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3ACodeEditor~3A~3ABreakpointStyle.html">wisp::CodeEditor::BreakpointStyle</a></td><td>The breakpoint margin (the gutter's left column), present once a host sets the click hook; button 0 / 1 = left / right.</td></tr>
+<tr><td><a href="../enum/wisp~3A~3ACodeEditor~3A~3AChangeKind.html">wisp::CodeEditor::ChangeKind</a></td><td>The version control change markers (the host's diff against its base), painted at the gutter's right edge; a click on one calls the hook with its index.</td></tr>
+<tr><td><a href="../enum/wisp~3A~3ACodeEditor~3A~3ACommand.html">wisp::CodeEditor::Command</a></td><td>Navigation.</td></tr>
+<tr><td><a href="../enum/wisp~3A~3ACodeEditor~3A~3ACompletionKind.html">wisp::CodeEditor::CompletionKind</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3AColourMode.html">wisp::ColourMode</a></td><td>RGB: alpha locked to 1.0 and the alpha bar hidden (opaque colours only).</td></tr>
+<tr><td><a href="../enum/wisp~3A~3ACursorType.html">wisp::CursorType</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3ADrawElementKind.html">wisp::DrawElementKind</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3AEasing.html">wisp::Easing</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3AFocusEvent~3A~3ACause.html">wisp::FocusEvent::Cause</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3AFontRole.html">wisp::FontRole</a></td><td>The named faces (the theme fonts in their smallest form).</td></tr>
+<tr><td><a href="../enum/wisp~3A~3AHAlign.html">wisp::HAlign</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3ALineStyle.html">wisp::LineStyle</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3ANavigationReply.html">wisp::NavigationReply</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3ASizeMode.html">wisp::SizeMode</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3ASplitterOrientation.html">wisp::SplitterOrientation</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3AToolbarButtonVariant.html">wisp::ToolbarButtonVariant</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3AUIApplication~3A~3AFocusEntryPolicy.html">wisp::UIApplication::FocusEntryPolicy</a></td><td>Focus layers</td></tr>
+<tr><td><a href="../enum/wisp~3A~3AUIApplication~3A~3APickMode.html">wisp::UIApplication::PickMode</a></td><td>Widget picking — persistent pick mode with live hover tracking.</td></tr>
+<tr><td><a href="../enum/wisp~3A~3AVAlign.html">wisp::VAlign</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3AVisibility.html">wisp::Visibility</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3AWrapMode.html">wisp::WrapMode</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3Acode~3A~3ACaretMove.html">wisp::code::CaretMove</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3Acode~3A~3ALineChangeKind.html">wisp::code::LineChangeKind</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3Adock~3A~3AAxis.html">wisp::dock::Axis</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3Adock~3A~3AClosePolicy.html">wisp::dock::ClosePolicy</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3Adock~3A~3ADockNode~3A~3AKind.html">wisp::dock::DockNode::Kind</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3Adock~3A~3ADropTarget~3A~3AKind.html">wisp::dock::DropTarget::Kind</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3Adock~3A~3AEdge.html">wisp::dock::Edge</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3Adock~3A~3AZone.html">wisp::dock::Zone</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3Agraph~3A~3AEdgeFlags.html">wisp::graph::EdgeFlags</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3Agraph~3A~3AEdgeKind.html">wisp::graph::EdgeKind</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3Agraph~3A~3AEdgeShape.html">wisp::graph::EdgeShape</a></td><td>Curved: the column layout's right-edge-to-left-edge beziers (the reference graphs).</td></tr>
+<tr><td><a href="../enum/wisp~3A~3Agraph~3A~3AHitResult~3A~3AKind.html">wisp::graph::HitResult::Kind</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3Agraph~3A~3ALodTier.html">wisp::graph::LodTier</a></td><td>The level-of-detail tier: &gt;= 0.5 full node, 0.25..0.5 title only, below that the coloured boxes and the edges only.</td></tr>
+<tr><td><a href="../enum/wisp~3A~3Agraph~3A~3ANodeFlags.html">wisp::graph::NodeFlags</a></td><td></td></tr>
+<tr><td><a href="../enum/wisp~3A~3Akit~3A~3AToast~3A~3ATone.html">wisp::kit::Toast::Tone</a></td><td></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2647 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

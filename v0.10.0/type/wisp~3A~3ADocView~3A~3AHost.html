@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::DocView::Host - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-docview-host">wisp::DocView::Host</h1>
+<p><em>Type</em></p>
+<p><em>No description yet.</em></p>
+<h2 id="members">Members</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Type</th><th>Description</th></tr>
+<tr><td><a href="../member/wisp~3A~3ADocView~3A~3AHost.LinkLabel.html">LinkLabel</a></td><td><code>std::function&lt;std::string(const std::string&amp; id)&gt;</code></td><td>A doc link's text when the Markdown gives no label (<code>[[id]]</code>).</td></tr>
+<tr><td><a href="../member/wisp~3A~3ADocView~3A~3AHost.LinkResolves.html">LinkResolves</a></td><td><code>std::function&lt;bool(const std::string&amp; id)&gt;</code></td><td>False paints the link as dead.</td></tr>
+<tr><td><a href="../member/wisp~3A~3ADocView~3A~3AHost.OnLink.html">OnLink</a></td><td><code>std::function&lt;void(const std::string&amp; target, bool docLink)&gt;</code></td><td>A click: a doc id (<code>docLink</code>) or a url.</td></tr>
+<tr><td><a href="../member/wisp~3A~3ADocView~3A~3AHost.Tokenizer.html">Tokenizer</a></td><td><code>std::function&lt;std::shared_ptr&lt;const lantern::code::ITokenizer&gt;(const std::string&amp; language)&gt;</code></td><td>The colouring for a fenced block's language (null = plain).</td></tr>
+<tr><td><a href="../member/wisp~3A~3ADocView~3A~3AHost.Image.html">Image</a></td><td><code>std::function&lt;bool(const std::string&amp; path, Brush&amp; brush, glm::vec2&amp; size)&gt;</code></td><td>An image's brush and pixel size (false = the alt text in a box).</td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2647 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

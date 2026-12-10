@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ui_image_vert_wgsl - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="ui-image-vert-wgsl">ui_image_vert_wgsl</h1>
+<p><em>Constant</em></p>
+<p><em>No description yet.</em></p>
+<div class="table-wrap"><table>
+<tr><th></th><th></th></tr>
+<tr><td>Type</td><td><code>char[]</code></td></tr>
+<tr><td>Value</td><td><code>R&quot;wgsl(struct gl_PerVertex { gl_Position : vec4&lt;f32&gt;, gl_PointSize : f32, gl_ClipDistance : array&lt;f32, 1u&gt;, gl_CullDistance : array&lt;f32, 1u&gt;, } var&lt;private&gt; v : gl_PerVertex; struct PC_1 { projection : mat4x4&lt;f32&gt;, } @group(1) @binding(0) var&lt;storage, read&gt; pc : PC_1; var&lt;private&gt; vCol : vec4&lt;f32&gt;; var&lt;private&gt; vUV : vec2&lt;f32&gt;; fn main_inner(aPos : vec3&lt;f32&gt;, aCol : vec4&lt;f32&gt;, aUV : vec2&lt;f32&gt;) { v.gl_Position = (pc.projection * vec4&lt;f32&gt;(aPos.x, aPos.y, aPos.z, 1.0)); vCol = aCol; vUV = aUV; v.gl_Position.y = -(v.gl_Position.y); } struct tint_symbol { @builtin(position) gl_Position : vec4&lt;f32&gt;, @location(0u) vCol : vec4&lt;f32&gt;, @location(1u) vUV : vec2&lt;f32&gt;, } @vertex fn main(@location(0u) aPos : vec3&lt;f32&gt;, @location(2u) aCol : vec4&lt;f32&gt;, @location(1u) aUV : vec2&lt;f32&gt;) -&gt; tint_symbol { main_inner(aPos, aCol, aUV); return tint_symbol(v.gl_Position, vCol, vUV); })wgsl&quot;</code></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2647 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

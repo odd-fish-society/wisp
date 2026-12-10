@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::Widget - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-widget">wisp::Widget</h1>
+<p><em>Type</em></p>
+<p><em>No description yet.</em></p>
+<h2 id="members">Members</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Type</th><th>Description</th></tr>
+<tr><td><a href="../member/wisp~3A~3AWidget.DebugName.html">DebugName</a></td><td><code>const char*</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWidget.CreatedFile.html">CreatedFile</a></td><td><code>const char*</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWidget.CreatedLine.html">CreatedLine</a></td><td><code>int</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWidget.LastArrangedGeometry.html">LastArrangedGeometry</a></td><td><code>Geometry</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AWidget.LastArrangedFrame.html">LastArrangedFrame</a></td><td><code>uint64_t</code></td><td></td></tr>
+</table></div>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.Widget.html">Widget</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.~7EWidget.html">~Widget</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.ComputeDesiredSize.html">ComputeDesiredSize</a></td><td>--- Layout ---</td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.ArrangeChildren.html">ArrangeChildren</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnPaint.html">OnPaint</a></td><td>--- Painting ---</td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnMouseButtonDown.html">OnMouseButtonDown</a></td><td>--- Events ---</td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnMouseButtonUp.html">OnMouseButtonUp</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnMouseMove.html">OnMouseMove</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnMouseEnter.html">OnMouseEnter</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnMouseLeave.html">OnMouseLeave</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnMouseWheel.html">OnMouseWheel</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnKeyDown.html">OnKeyDown</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnKeyUp.html">OnKeyUp</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnTextInput.html">OnTextInput</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnFocusReceived.html">OnFocusReceived</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnFocusLost.html">OnFocusLost</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnNavigation.html">OnNavigation</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnDragEnter.html">OnDragEnter</a></td><td>--- Drag &amp; drop (router-driven; see Application.cpp) ---</td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnDragLeave.html">OnDragLeave</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnDragOver.html">OnDragOver</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnDrop.html">OnDrop</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnDragCancelled.html">OnDragCancelled</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.OnDragDetected.html">OnDragDetected</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.TickAnimation.html">TickAnimation</a></td><td>Animation — widgets that are animating register for per-frame ticks</td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.RequestAnimationTick.html">RequestAnimationTick</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.CancelAnimationTick.html">CancelAnimationTick</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.ForgetSelf.html">ForgetSelf</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SupportsFocus.html">SupportsFocus</a></td><td>--- State ---</td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetSupportsFocus.html">SetSupportsFocus</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.GetTypeName.html">GetTypeName</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.ForEachChild.html">ForEachChild</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.GetParent.html">GetParent</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.GetVisibility.html">GetVisibility</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetVisibility.html">SetVisibility</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.IsHitTestExcluded.html">IsHitTestExcluded</a></td><td>A widget whose geometry covers an area but captures input only over part of it (the console band over the dock): returning true for a point removes the widget from the hit/hover test at that point, so the widgets beneath it receive the input.</td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.IsEnabled.html">IsEnabled</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetEnabled.html">SetEnabled</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.GetRenderTint.html">GetRenderTint</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetRenderTint.html">SetRenderTint</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.GetRenderOpacity.html">GetRenderOpacity</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetRenderOpacity.html">SetRenderOpacity</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.GetClipping.html">GetClipping</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetClipping.html">SetClipping</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.GetSizeMode.html">GetSizeMode</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetSizeMode.html">SetSizeMode</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetToolTip.html">SetToolTip</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.HasToolTip.html">HasToolTip</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.CreateToolTip.html">CreateToolTip</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetHelpId.html">SetHelpId</a></td><td>The doc id F1 opens while the pointer is over this widget (the deepest tagged widget of the hover path wins).</td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.GetHelpId.html">GetHelpId</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetCursor.html">SetCursor</a></td><td>Cursor</td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.GetCursor.html">GetCursor</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetTheme.html">SetTheme</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.GetTheme.html">GetTheme</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetNavigationLeft.html">SetNavigationLeft</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetNavigationRight.html">SetNavigationRight</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetNavigationUp.html">SetNavigationUp</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetNavigationDown.html">SetNavigationDown</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.GetNavigationLink.html">GetNavigationLink</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.GetCachedDesiredSize.html">GetCachedDesiredSize</a></td><td>Cache / invalidation</td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetCachedDesiredSize.html">SetCachedDesiredSize</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.IsLayoutDirty.html">IsLayoutDirty</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.InvalidateLayout.html">InvalidateLayout</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.InvalidateStyle.html">InvalidateStyle</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AWidget.SetDebugName.html">SetDebugName</a></td><td></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2647 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

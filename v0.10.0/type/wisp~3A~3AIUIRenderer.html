@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::IUIRenderer - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-iuirenderer">wisp::IUIRenderer</h1>
+<p><em>Type</em></p>
+<p>What Wisp needs from the program's renderer.</p>
+<p>The renderer also records each window's batches into its frame (UIApplication::GetFrameBatches); how is the renderer's own business, so that part is not here.</p>
+<h2 id="functions">Functions</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Description</th></tr>
+<tr><td><a href="../method/wisp~3A~3AIUIRenderer.~7EIUIRenderer.html">~IUIRenderer</a></td><td></td></tr>
+<tr><td><a href="../method/wisp~3A~3AIUIRenderer.CreateTexture.html">CreateTexture</a></td><td>An immutable 2D texture from RGBA pixel data; 0 on failure.</td></tr>
+<tr><td><a href="../method/wisp~3A~3AIUIRenderer.UpdateTexture.html">UpdateTexture</a></td><td>Update a sub-region of an existing texture.</td></tr>
+<tr><td><a href="../method/wisp~3A~3AIUIRenderer.DestroyTexture.html">DestroyTexture</a></td><td>Destroy a texture (a no-op for 0).</td></tr>
+<tr><td><a href="../method/wisp~3A~3AIUIRenderer.CreateWindowState.html">CreateWindowState</a></td><td>One per window context.</td></tr>
+<tr><td><a href="../method/wisp~3A~3AIUIRenderer.PrepareFrame.html">PrepareFrame</a></td><td>After a frame's batches are built (the thread that called UIApplication::UpdateWindow): whatever the recording of that frame will need (the font atlas rebuilt, staging grown), so the record creates no device objects.</td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2647 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>

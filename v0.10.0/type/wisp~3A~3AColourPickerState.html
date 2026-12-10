@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisp::ColourPickerState - Wisp</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../index.html">Wisp docs</a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search the docs" autocomplete="off" aria-label="Search the docs">
+    <ol id="results" hidden></ol>
+  </div>
+</header>
+<div class="layout">
+  <nav class="side" aria-label="Contents">
+    <h2>Guide</h2>
+    <a href="../manual/overview.html">Overview</a>
+    <h2>Reference</h2>
+    <a href="../index/types.html">Types</a>
+    <a href="../index/functions.html">Functions</a>
+    <a href="../index/modules.html">Modules</a>
+
+  </nav>
+  <main class="page">
+<article>
+<h1 id="wisp-colourpickerstate">wisp::ColourPickerState</h1>
+<p><em>Type</em></p>
+<p><em>No description yet.</em></p>
+<h2 id="members">Members</h2>
+<div class="table-wrap"><table>
+<tr><th>Name</th><th>Type</th><th>Description</th></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.Colour.html">Colour</a></td><td><code>glm::vec4</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.EyedropArmed.html">EyedropArmed</a></td><td><code>bool</code></td><td>the crosshair + screen-pick are live</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.OnChanged.html">OnChanged</a></td><td><code>std::function&lt;void(const glm::vec4&amp;)&gt;</code></td><td>continuous (drag/type)</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.OnCommitted.html">OnCommitted</a></td><td><code>std::function&lt;void(const glm::vec4&amp;)&gt;</code></td><td>once, popup closed</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.Open.html">Open</a></td><td><code>bool</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.LockAlpha.html">LockAlpha</a></td><td><code>bool</code></td><td>ColourMode::RGB - every mutation clamps a=1</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.Palette.html">Palette</a></td><td><code>std::shared_ptr&lt;struct ColourPaletteData&gt;</code></td><td>The palette (recent + saved swatches), shared across pickers so every picker in the app sees the same saved colours.</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.BoxR.html">BoxR</a></td><td><code>TValueBox&lt;float&gt;*</code></td><td>Popup control handles, for in-place refresh when the colour changes from another control.</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.BoxG.html">BoxG</a></td><td><code>TValueBox&lt;float&gt;*</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.BoxB.html">BoxB</a></td><td><code>TValueBox&lt;float&gt;*</code></td><td></td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.BoxA.html">BoxA</a></td><td><code>TValueBox&lt;float&gt;*</code></td><td>RGBA mode only</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.OpacityBox.html">OpacityBox</a></td><td><code>TValueBox&lt;float&gt;*</code></td><td>0-100, the opacity slider's box</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.HueBox.html">HueBox</a></td><td><code>TValueBox&lt;float&gt;*</code></td><td>0-360</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.SatBox.html">SatBox</a></td><td><code>TValueBox&lt;float&gt;*</code></td><td>0-100</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.BriBox.html">BriBox</a></td><td><code>TValueBox&lt;float&gt;*</code></td><td>0-100</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.CyanBox.html">CyanBox</a></td><td><code>TValueBox&lt;float&gt;*</code></td><td>0-100</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.MagentaBox.html">MagentaBox</a></td><td><code>TValueBox&lt;float&gt;*</code></td><td>0-100</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.YellowBox.html">YellowBox</a></td><td><code>TValueBox&lt;float&gt;*</code></td><td>0-100</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.KeyBox.html">KeyBox</a></td><td><code>TValueBox&lt;float&gt;*</code></td><td>0-100</td></tr>
+<tr><td><a href="../member/wisp~3A~3AColourPickerState.HexField.html">HexField</a></td><td><code>EditableText*</code></td><td></td></tr>
+</table></div>
+</article>
+    <footer class="foot">Wisp documentation · 2647 entries</footer>
+  </main>
+</div>
+<script>window.DOC_ROOT = "../";</script>
+<script src="../search.js"></script>
+</body>
+</html>
