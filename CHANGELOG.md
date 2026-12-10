@@ -4,6 +4,23 @@ Each release is an annotated tag (`v0.x.0`, or `v0.x.y` for a release of
 fixes only) whose message is the entry below. Versions before 1.0 may change
 the API; every entry says what callers need to change.
 
+## 0.10.0
+
+The UI on high-dynamic-range targets. Callers need no change: a target of
+the format Init was given draws exactly as before.
+
+- On a target of half or single floats (a swapchain presenting extended
+  linear sRGB, scRGB) every UI shader decodes its sRGB colours and scales
+  them so white reads `RhiRenderer::SetLinearWhite`'s value (1 by default;
+  2.5375 puts it at 203 nits), so the interface reads the same as in
+  standard dynamic range. Blending then happens in linear light.
+- `RhiRenderer::PrepareTarget(format)` makes the pipelines for another
+  target format (at most four); `RhiFrameClient` prepares each window's
+  `TargetFormat` in its update, so a window whose swapchain changes format
+  keeps drawing. `RenderBatches` and `RhiFrameClient::Draw` take the
+  target's format (B8G8R8A8 by default); a format never prepared draws
+  nothing.
+
 ## 0.9.0
 
 Text prompts. Callers need no change.
