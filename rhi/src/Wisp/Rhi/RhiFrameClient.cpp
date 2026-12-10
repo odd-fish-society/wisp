@@ -17,6 +17,9 @@ namespace wisp {
 		UIApplication& app = UIApplication::Get();
 		if (m_BeforeUpdate)
 			m_BeforeUpdate(app);
+		// The window's format may have changed (its display output): the
+		// record needs that format's pipelines.
+		static_cast<RhiRenderer&>(app.GetRenderer()).PrepareTarget(update.Presenter.TargetFormat());
 		app.UpdateWindow(update.Window, update.Width, update.Height, update.FrameSlot, m_Arena);
 	}
 
@@ -28,12 +31,12 @@ namespace wisp {
 		pass.Write(swapchain.Depth(), rhi::TextureState::DepthWrite);
 		pass.SetExecute([this, graph](rhi::CommandList& list, const rg::PassResources&) {
 			graph->BeginRendering(list, false);
-			Draw(list, graph->Window(), graph->Width(), graph->Height());
+			Draw(list, graph->Window(), graph->Width(), graph->Height(), graph->ColourFormat());
 			list.EndRendering();
 		});
 	}
 
-	void RhiFrameClient::Draw(rhi::CommandList& list, hearth::platform::Window* window, uint32_t width, uint32_t height)
+	void RhiFrameClient::Draw(rhi::CommandList& list, hearth::platform::Window* window, uint32_t width, uint32_t height, rhi::Format format)
 	{
 		WindowRenderState* state = nullptr;
 		const BatchedDrawData* batched = UIApplication::Get().GetFrameBatches(window, list.FrameSlot(), &state);
@@ -45,7 +48,7 @@ namespace wisp {
 		const glm::mat4 ortho = tmath::Orthographic(0.0f, logicalW, 0.0f, logicalH, -1.0f, 1.0f);
 		RhiRenderer& renderer = static_cast<RhiRenderer&>(UIApplication::Get().GetRenderer());
 		renderer.SetWindowViewport(*state, width, height);
-		renderer.RenderBatches(*batched, ortho, *state, list);
+		renderer.RenderBatches(*batched, ortho, *state, list, format);
 	}
 
 } // namespace wisp

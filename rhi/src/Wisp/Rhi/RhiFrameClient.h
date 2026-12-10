@@ -36,8 +36,10 @@ namespace wisp {
 		// rendering scope; the list's FrameSlot() picks the frame. `window`
 		// is null for the offscreen window. The logical layout space shrinks
 		// by the UI scale and the projection maps it back onto the whole
-		// target, so the surface scales uniformly here. Record threads.
-		void Draw(hearth::rhi::CommandList& list, hearth::platform::Window* window, uint32_t width, uint32_t height);
+		// target, so the surface scales uniformly here. `format` is the
+		// target's colour format (one the renderer prepared). Record threads.
+		void Draw(hearth::rhi::CommandList& list, hearth::platform::Window* window, uint32_t width, uint32_t height,
+			hearth::rhi::Format format = hearth::rhi::Format::B8G8R8A8_UNORM);
 
 	private:
 		std::function<void(UIApplication&)> m_BeforeUpdate;

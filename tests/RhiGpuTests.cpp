@@ -86,4 +86,20 @@ namespace wisp::rhi_gpu_tests {
 		renderer.Shutdown();
 	}
 
+	TEST_CASE("wisp rhi gpu: the pipelines for another target format, at most four")
+	{
+		Gpu gpu;
+		RhiRenderer renderer;
+		REQUIRE(renderer.Init(gpu.Rhi, nullptr));
+		// A half-float (extended linear) target: the encode's push ranges
+		// are checked against the shaders here.
+		CHECK(renderer.PrepareTarget(Format::R16G16B16A16_SFLOAT));
+		CHECK(renderer.PrepareTarget(Format::R16G16B16A16_SFLOAT)); // already made
+		renderer.SetLinearWhite(2.5f);
+		CHECK(renderer.PrepareTarget(Format::R8G8B8A8_UNORM));
+		CHECK(renderer.PrepareTarget(Format::R32G32B32A32_SFLOAT));
+		CHECK_FALSE(renderer.PrepareTarget(Format::R16G16_UNORM)); // a fifth
+		renderer.Shutdown();
+	}
+
 } // namespace wisp::rhi_gpu_tests

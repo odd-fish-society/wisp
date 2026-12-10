@@ -28,15 +28,18 @@ namespace wisp {
 		RhiRenderer();
 		~RhiRenderer() override;
 
-		// After the device exists: the pipelines (their shaders are the
-		// SPIR-V and WGSL built into Wisp, named by their source files -
-		// "ui_rect.vert" - so a device's reload by name reaches them) and the
-		// atlas, shared by every window. The UI draws into colour of
-		// `colourFormat` (every target it draws into: the presenter's
-		// TargetFormat) with a D32 depth attachment it neither tests nor
-		// writes.
+		// After the device exists: the shaders (the SPIR-V and WGSL built
+		// into Wisp, named by their source files - "ui_rect.vert" - so a
+		// device's reload by name reaches them), the pipelines for
+		// `colourFormat` (PrepareTarget) and the atlas, shared by every
+		// window. The UI draws with a D32 depth attachment it neither tests
+		// nor writes.
 		bool Init(hearth::rhi::Device& device, const FontCache* fontCache,
 			hearth::rhi::Format colourFormat = hearth::rhi::Format::B8G8R8A8_UNORM);
+		/// Makes the pipelines for a target colour format the UI has not drawn into yet (a window whose swapchain changed format); loop thread. At most four formats; false when refused.
+		bool PrepareTarget(hearth::rhi::Format format);
+		/// The brightness of the UI's white on an extended linear target (half or single floats: the UI's sRGB colours are decoded and scaled by it), in the target's units - 2.5 puts it at 200 nits on a target whose 1.0 is 80 nits. 1 by default.
+		void SetLinearWhite(float white);
 		// Before the device is destroyed.
 		void Shutdown();
 
@@ -62,11 +65,13 @@ namespace wisp {
 
 		// The window's viewport for its next record.
 		void SetWindowViewport(WindowRenderState& state, uint32_t width, uint32_t height);
-		// Records a window's batches into the pass's command list. The
-		// list's FrameSlot() picks the staging the update prepared (the
-		// update and the record agree on it through the list, never through
-		// shared state).
-		void RenderBatches(const BatchedDrawData& data, const glm::mat4& orthoProjection, WindowRenderState& state, hearth::rhi::CommandList& commandList);
+		// Records a window's batches into the pass's command list, whose
+		// target has `targetFormat` (a format PrepareTarget never saw draws
+		// nothing). The list's FrameSlot() picks the staging the update
+		// prepared (the update and the record agree on it through the list,
+		// never through shared state).
+		void RenderBatches(const BatchedDrawData& data, const glm::mat4& orthoProjection, WindowRenderState& state, hearth::rhi::CommandList& commandList,
+			hearth::rhi::Format targetFormat = hearth::rhi::Format::B8G8R8A8_UNORM);
 
 	private:
 		std::unique_ptr<RhiRendererImpl> m_Impl;

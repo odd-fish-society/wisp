@@ -1,11 +1,14 @@
 #include "Wisp/Rhi/RhiRenderer.h"
 
 #include "Wisp/FontCache.h"
+#include "Wisp/Log.h"
 #include "Wisp/Rhi/Shaders/UiShaders.h"
 
 #include "hearth/Assert.h"
 #include "hearth/rhi/RHI.h"
 
+#include <array>
+#include <atomic>
 #include <cstddef>
 #include <cstring>
 #include <span>
@@ -25,15 +28,31 @@ struct RoundedBoxPushConstants {
 	float _pad[3];           // offset 84, pad to 96
 	float outlineColour[4];   // offset 96
 	float halfSize[2];       // offset 112
-	float _pad2[2];          // pad to 128
+	float encode[2];         // offset 120: the output encode (the fragment's), keeping the block at 128 bytes
 };
+
+// Every pipeline's fragment stage reads the output encode (x: 1 on an
+// extended linear target, y: the white it scales to) past its other push
+// data: the rect's at 64, the textured ones' at 80 (after the texture
+// index), the rounded box's x and y at 120 (its block stays at the 128
+// bytes every Vulkan device offers).
+constexpr uint32_t kRectEncodeOffset = sizeof(glm::mat4);
+constexpr uint32_t kRectPushSize = kRectEncodeOffset + sizeof(glm::vec4);
 
 // The text and image pipelines' one resource slot, their texture: on
 // Vulkan its index is pushed past the matrix, where the fragment shaders
 // read it; on WebGPU it is group 0's texture and sampler.
 const rhi::ResourceSlot kTextureSlots[] = { { rhi::ResourceKind::Texture, rhi::TextureDimension::Texture2D, 0, "Texture" } };
 constexpr uint32_t kTexturePushOffset = sizeof(glm::mat4);
-constexpr uint32_t kTexturedPushSize = kTexturePushOffset + 4;
+constexpr uint32_t kTexturedEncodeOffset = kTexturePushOffset + 16;
+constexpr uint32_t kTexturedPushSize = kTexturedEncodeOffset + sizeof(glm::vec4);
+static_assert(offsetof(RoundedBoxPushConstants, encode) == 120 && sizeof(RoundedBoxPushConstants) == 128);
+
+// The formats the UI writes linear values to (decoded from its sRGB colours).
+static bool IsExtendedLinear(rhi::Format format)
+{
+	return format == rhi::Format::R16G16B16A16_SFLOAT || format == rhi::Format::R32G32B32A32_SFLOAT;
+}
 
 struct StagingBuffers
 {
@@ -49,23 +68,40 @@ struct RhiRendererImpl
 
 	rhi::ShaderHandle RectVertexShader;
 	rhi::ShaderHandle RectFragmentShader;
-	rhi::PipelineHandle RectPipeline;
-	bool RectPipelineInit = false;
-
 	rhi::ShaderHandle TextVertexShader;
 	rhi::ShaderHandle TextFragmentShader;
-	rhi::PipelineHandle TextPipeline;
-	bool TextPipelineInit = false;
-
 	rhi::ShaderHandle RoundedBoxVertexShader;
 	rhi::ShaderHandle RoundedBoxFragmentShader;
-	rhi::PipelineHandle RoundedBoxPipeline;
-	bool RoundedBoxPipelineInit = false;
-
 	rhi::ShaderHandle ImageVertexShader;
 	rhi::ShaderHandle ImageFragmentShader;
-	rhi::PipelineHandle ImagePipeline;
-	bool ImagePipelineInit = false;
+
+	// The four pipelines for one target format. A set is appended on the
+	// loop thread (PrepareTarget) and published by the count; the record
+	// threads read the published sets only, and none is removed before
+	// Shutdown.
+	struct PipelineSet
+	{
+		rhi::Format Format = rhi::Format::Undefined;
+		rhi::PipelineHandle Rect;
+		rhi::PipelineHandle Text;
+		rhi::PipelineHandle RoundedBox;
+		rhi::PipelineHandle Image;
+	};
+	static constexpr uint32_t kMaxFormats = 4;
+	std::array<PipelineSet, kMaxFormats> Sets{};
+	std::atomic<uint32_t> SetCount{ 0 };
+	// The white of the UI on an extended linear target, in the target's
+	// units (read by the record threads).
+	std::atomic<float> LinearWhite{ 1.0f };
+
+	const PipelineSet* FindSet(rhi::Format format) const
+	{
+		const uint32_t count = SetCount.load(std::memory_order_acquire);
+		for (uint32_t i = 0; i < count; ++i)
+			if (Sets[i].Format == format)
+				return &Sets[i];
+		return nullptr;
+	}
 
 	// Atlas texture (nearest-sampled font atlas, single level - rebuilt when
 	// the font cache dirties it).
@@ -245,111 +281,75 @@ bool RhiRenderer::Init(rhi::Device& device_, const FontCache* fontCache, rhi::Fo
 	impl.FontCachePtr = fontCache;
 
 	rhi::Device& device = *impl.Device;
-	// Every target the UI draws into has the program's one colour format
-	// (a window's swapchain or canvas, an offscreen target of the same
-	// format); the UI samples other targets through WrapTexture.
-	const rhi::Format kUiColourFormat = colourFormat;
-
 	rhi::SamplerDesc wrapSampler;
 	wrapSampler.Linear = true;
 	wrapSampler.Repeat = false;
 	impl.WrapSampler = device.CreateSampler(wrapSampler, "Wisp Wrapped Texture Sampler");
 
-	// --- Rect pipeline ---
-	{
-		const std::span<const uint32_t> vertSpv = shaders::ui_rect_vert;
-		const std::span<const uint32_t> fragSpv = shaders::ui_rect_frag;
-		impl.RectVertexShader = CreateUiShader(device, vertSpv, shaders::ui_rect_vert_wgsl, rhi::ShaderStage::Vertex, "ui_rect.vert");
-		impl.RectFragmentShader = CreateUiShader(device, fragSpv, shaders::ui_rect_frag_wgsl, rhi::ShaderStage::Fragment, "ui_rect.frag");
+	impl.RectVertexShader = CreateUiShader(device, shaders::ui_rect_vert, shaders::ui_rect_vert_wgsl, rhi::ShaderStage::Vertex, "ui_rect.vert");
+	impl.RectFragmentShader = CreateUiShader(device, shaders::ui_rect_frag, shaders::ui_rect_frag_wgsl, rhi::ShaderStage::Fragment, "ui_rect.frag");
+	impl.TextVertexShader = CreateUiShader(device, shaders::ui_text_vert, shaders::ui_text_vert_wgsl, rhi::ShaderStage::Vertex, "ui_text.vert");
+	impl.TextFragmentShader = CreateUiShader(device, shaders::ui_text_frag, shaders::ui_text_frag_wgsl, rhi::ShaderStage::Fragment, "ui_text.frag");
+	impl.RoundedBoxVertexShader = CreateUiShader(device, shaders::ui_roundedbox_vert, shaders::ui_roundedbox_vert_wgsl, rhi::ShaderStage::Vertex, "ui_roundedbox.vert");
+	impl.RoundedBoxFragmentShader = CreateUiShader(device, shaders::ui_roundedbox_frag, shaders::ui_roundedbox_frag_wgsl, rhi::ShaderStage::Fragment, "ui_roundedbox.frag");
+	impl.ImageVertexShader = CreateUiShader(device, shaders::ui_image_vert, shaders::ui_image_vert_wgsl, rhi::ShaderStage::Vertex, "ui_image.vert");
+	impl.ImageFragmentShader = CreateUiShader(device, shaders::ui_image_frag, shaders::ui_image_frag_wgsl, rhi::ShaderStage::Fragment, "ui_image.frag");
 
-		rhi::PipelineStateDesc spec;
-		spec.VertexShader = impl.RectVertexShader;
-		spec.FragmentShader = impl.RectFragmentShader;
-		spec.VertexStride = sizeof(BatchedVertex);
-		spec.VertexAttributes = std::span(WispVertexAttributes(), 3);
-		spec.PushConstantSize = sizeof(glm::mat4);
-		spec.ColorAttachmentFormats[0] = kUiColourFormat;
-		spec.EnableBlend = true;
-		spec.DepthTestEnable = false;
-		spec.DepthWriteEnable = false;
-		spec.DepthAttachmentFormat = rhi::Format::D32_SFLOAT;
-		impl.RectPipeline = device.CreatePipeline(spec, "Wisp Rect Pipeline");
-		impl.RectPipelineInit = true;
-	}
-
-	// --- Text pipeline (atlas-textured quads) ---
-	{
-		const std::span<const uint32_t> vertSpv = shaders::ui_text_vert;
-		const std::span<const uint32_t> fragSpv = shaders::ui_text_frag;
-		impl.TextVertexShader = CreateUiShader(device, vertSpv, shaders::ui_text_vert_wgsl, rhi::ShaderStage::Vertex, "ui_text.vert");
-		impl.TextFragmentShader = CreateUiShader(device, fragSpv, shaders::ui_text_frag_wgsl, rhi::ShaderStage::Fragment, "ui_text.frag");
-
-		rhi::PipelineStateDesc spec;
-		spec.VertexShader = impl.TextVertexShader;
-		spec.FragmentShader = impl.TextFragmentShader;
-		spec.VertexStride = sizeof(BatchedVertex);
-		spec.VertexAttributes = std::span(WispVertexAttributes(), 3);
-		spec.PushConstantSize = kTexturedPushSize;
-		spec.PushConstantStages = 1 | 16; // VERTEX|FRAGMENT - the frag reads the index
-		spec.Resources = { kTextureSlots, kTexturePushOffset };
-		spec.ColorAttachmentFormats[0] = kUiColourFormat;
-		spec.EnableBlend = true;
-		spec.DepthTestEnable = false;
-		spec.DepthWriteEnable = false;
-		spec.DepthAttachmentFormat = rhi::Format::D32_SFLOAT;
-		impl.TextPipeline = device.CreatePipeline(spec, "Wisp Text Pipeline");
-		impl.TextPipelineInit = true;
-	}
-
-	// --- RoundedBox pipeline ---
-	{
-		const std::span<const uint32_t> vertSpv = shaders::ui_roundedbox_vert;
-		const std::span<const uint32_t> fragSpv = shaders::ui_roundedbox_frag;
-		impl.RoundedBoxVertexShader = CreateUiShader(device, vertSpv, shaders::ui_roundedbox_vert_wgsl, rhi::ShaderStage::Vertex, "ui_roundedbox.vert");
-		impl.RoundedBoxFragmentShader = CreateUiShader(device, fragSpv, shaders::ui_roundedbox_frag_wgsl, rhi::ShaderStage::Fragment, "ui_roundedbox.frag");
-
-		rhi::PipelineStateDesc spec;
-		spec.VertexShader = impl.RoundedBoxVertexShader;
-		spec.FragmentShader = impl.RoundedBoxFragmentShader;
-		spec.VertexStride = sizeof(BatchedVertex);
-		spec.VertexAttributes = std::span(WispVertexAttributes(), 3);
-		spec.PushConstantSize = sizeof(RoundedBoxPushConstants);
-		spec.ColorAttachmentFormats[0] = kUiColourFormat;
-		spec.EnableBlend = true;
-		spec.DepthTestEnable = false;
-		spec.DepthWriteEnable = false;
-		spec.DepthAttachmentFormat = rhi::Format::D32_SFLOAT;
-		impl.RoundedBoxPipeline = device.CreatePipeline(spec, "Wisp RoundedBox Pipeline");
-		impl.RoundedBoxPipelineInit = true;
-	}
-
-	// --- Image pipeline (per-texture sampled quads) ---
-	{
-		const std::span<const uint32_t> vertSpv = shaders::ui_image_vert;
-		const std::span<const uint32_t> fragSpv = shaders::ui_image_frag;
-		impl.ImageVertexShader = CreateUiShader(device, vertSpv, shaders::ui_image_vert_wgsl, rhi::ShaderStage::Vertex, "ui_image.vert");
-		impl.ImageFragmentShader = CreateUiShader(device, fragSpv, shaders::ui_image_frag_wgsl, rhi::ShaderStage::Fragment, "ui_image.frag");
-
-		rhi::PipelineStateDesc spec;
-		spec.VertexShader = impl.ImageVertexShader;
-		spec.FragmentShader = impl.ImageFragmentShader;
-		spec.VertexStride = sizeof(BatchedVertex);
-		spec.VertexAttributes = std::span(WispVertexAttributes(), 3);
-		spec.PushConstantSize = kTexturedPushSize;
-		spec.PushConstantStages = 1 | 16; // VERTEX|FRAGMENT
-		spec.Resources = { kTextureSlots, kTexturePushOffset };
-		spec.ColorAttachmentFormats[0] = kUiColourFormat;
-		spec.EnableBlend = true;
-		spec.DepthTestEnable = false;
-		spec.DepthWriteEnable = false;
-		spec.DepthAttachmentFormat = rhi::Format::D32_SFLOAT;
-		impl.ImagePipeline = device.CreatePipeline(spec, "Wisp Image Pipeline");
-		impl.ImagePipelineInit = true;
-	}
+	if (!PrepareTarget(colourFormat))
+		return false;
 
 	CreateAtlasTexture(impl);
 
 	return true;
+}
+
+bool RhiRenderer::PrepareTarget(rhi::Format format)
+{
+	RhiRendererImpl& impl = *m_Impl;
+	if (!impl.Device)
+		return false;
+	if (impl.FindSet(format))
+		return true;
+	const uint32_t index = impl.SetCount.load(std::memory_order_relaxed);
+	if (index >= RhiRendererImpl::kMaxFormats)
+	{
+		HEARTH_LOG_ERROR(LogWisp, "the UI draws into {} target formats already: a new one is refused", RhiRendererImpl::kMaxFormats);
+		return false;
+	}
+	rhi::Device& device = *impl.Device;
+	RhiRendererImpl::PipelineSet& set = impl.Sets[index];
+	set.Format = format;
+
+	// Every pipeline blends over the target and keeps its depth attachment
+	// (D32) untested and unwritten.
+	const auto make = [&](rhi::ShaderHandle vertex, rhi::ShaderHandle fragment, uint32_t pushSize, bool textured, const char* name) {
+		rhi::PipelineStateDesc spec;
+		spec.VertexShader = vertex;
+		spec.FragmentShader = fragment;
+		spec.VertexStride = sizeof(BatchedVertex);
+		spec.VertexAttributes = std::span(WispVertexAttributes(), 3);
+		spec.PushConstantSize = pushSize;
+		spec.PushConstantStages = 1 | 16; // VERTEX|FRAGMENT: the fragment reads the encode
+		if (textured)
+			spec.Resources = { kTextureSlots, kTexturePushOffset };
+		spec.ColorAttachmentFormats[0] = format;
+		spec.EnableBlend = true;
+		spec.DepthTestEnable = false;
+		spec.DepthWriteEnable = false;
+		spec.DepthAttachmentFormat = rhi::Format::D32_SFLOAT;
+		return device.CreatePipeline(spec, name);
+	};
+	set.Rect = make(impl.RectVertexShader, impl.RectFragmentShader, kRectPushSize, false, "Wisp Rect Pipeline");
+	set.Text = make(impl.TextVertexShader, impl.TextFragmentShader, kTexturedPushSize, true, "Wisp Text Pipeline");
+	set.RoundedBox = make(impl.RoundedBoxVertexShader, impl.RoundedBoxFragmentShader, sizeof(RoundedBoxPushConstants), false, "Wisp RoundedBox Pipeline");
+	set.Image = make(impl.ImageVertexShader, impl.ImageFragmentShader, kTexturedPushSize, true, "Wisp Image Pipeline");
+	impl.SetCount.store(index + 1, std::memory_order_release);
+	return true;
+}
+
+void RhiRenderer::SetLinearWhite(float white)
+{
+	m_Impl->LinearWhite.store(white > 0.0f ? white : 1.0f, std::memory_order_relaxed);
 }
 
 void RhiRenderer::Shutdown()
@@ -368,10 +368,15 @@ void RhiRenderer::Shutdown()
 		device.DestroyTexture(tex.Handle);
 	impl.Textures.clear();
 
-	if (impl.TextPipelineInit) { device.DestroyPipeline(impl.TextPipeline); impl.TextPipelineInit = false; }
-	if (impl.RectPipelineInit) { device.DestroyPipeline(impl.RectPipeline); impl.RectPipelineInit = false; }
-	if (impl.RoundedBoxPipelineInit) { device.DestroyPipeline(impl.RoundedBoxPipeline); impl.RoundedBoxPipelineInit = false; }
-	if (impl.ImagePipelineInit) { device.DestroyPipeline(impl.ImagePipeline); impl.ImagePipelineInit = false; }
+	const uint32_t setCount = impl.SetCount.exchange(0, std::memory_order_acq_rel);
+	for (uint32_t i = 0; i < setCount; ++i)
+	{
+		RhiRendererImpl::PipelineSet& set = impl.Sets[i];
+		for (rhi::PipelineHandle* pipeline : { &set.Rect, &set.Text, &set.RoundedBox, &set.Image })
+			if (rhi::IsValid(*pipeline))
+				device.DestroyPipeline(*pipeline);
+		set = {};
+	}
 	if (rhi::IsValid(impl.WrapSampler)) device.DestroySampler(impl.WrapSampler);
 	impl.WrapSampler = {};
 	if (rhi::IsValid(impl.TextFragmentShader)) device.DestroyShader(impl.TextFragmentShader);
@@ -499,12 +504,25 @@ void RhiRenderer::PrepareFrame(const BatchedDrawData& data, WindowRenderState& w
 	EnsureStagingBuffers(impl, staging, vbBytes, ibBytes);
 }
 
-void RhiRenderer::RenderBatches(const BatchedDrawData& data, const glm::mat4& orthoProjection, WindowRenderState& windowState, hearth::rhi::CommandList& commandList)
+void RhiRenderer::RenderBatches(const BatchedDrawData& data, const glm::mat4& orthoProjection, WindowRenderState& windowState, hearth::rhi::CommandList& commandList,
+	rhi::Format targetFormat)
 {
 	auto& state = static_cast<RhiWindowRenderState&>(windowState);
 	RhiRendererImpl& impl = *m_Impl;
-	if (!impl.Device || data.Vertices.empty() || !impl.RectPipelineInit)
+	if (!impl.Device || data.Vertices.empty())
 		return;
+	// A format never prepared draws nothing (the record creates no
+	// pipelines): the frame the swapchain changed format under.
+	const RhiRendererImpl::PipelineSet* set = impl.FindSet(targetFormat);
+	if (!set)
+		return;
+	const glm::vec4 encode = IsExtendedLinear(targetFormat)
+		? glm::vec4(1.0f, impl.LinearWhite.load(std::memory_order_relaxed), 0.0f, 0.0f)
+		: glm::vec4(0.0f, 1.0f, 0.0f, 0.0f);
+	// The rect and textured pipelines' push data (the projection, then the
+	// encode at its offset).
+	struct { glm::mat4 Projection; glm::vec4 Encode; } rectPush{ orthoProjection, encode };
+	static_assert(sizeof(rectPush) == kRectPushSize);
 
 	const uint32_t frameIndex = commandList.FrameSlot();
 
@@ -555,9 +573,7 @@ void RhiRenderer::RenderBatches(const BatchedDrawData& data, const glm::mat4& or
 		if (batch.IndexCount == 0) continue;
 		// A pipeline not built yet skips the batch BEFORE its label opens
 		// (a skip after it would leave the label stack unbalanced).
-		if ((batch.TextureId == 0 && !impl.RectPipelineInit)
-			|| (batch.TextureId == 2 && !impl.RoundedBoxPipelineInit)
-			|| (batch.TextureId == 1 && (!impl.TextPipelineInit || !rhi::IsValid(textures.Atlas))))
+		if (batch.TextureId == 1 && !rhi::IsValid(textures.Atlas))
 			continue;
 
 		// Apply scissor from clip rect (scale logical->physical)
@@ -586,12 +602,12 @@ void RhiRenderer::RenderBatches(const BatchedDrawData& data, const glm::mat4& or
 
 		if (batch.TextureId == 0)
 		{
-			commandList.BindPipeline(impl.RectPipeline);
-			commandList.PushConstants(1, 0, &orthoProjection, sizeof(glm::mat4));
+			commandList.BindPipeline(set->Rect);
+			commandList.PushConstants(1 | 16, 0, &rectPush, sizeof(rectPush));
 		}
 		else if (batch.TextureId == 2)
 		{
-			commandList.BindPipeline(impl.RoundedBoxPipeline);
+			commandList.BindPipeline(set->RoundedBox);
 
 			RoundedBoxPushConstants pc;
 			pc.projection = orthoProjection;
@@ -600,13 +616,15 @@ void RhiRenderer::RenderBatches(const BatchedDrawData& data, const glm::mat4& or
 			std::memcpy(pc.outlineColour, batch.Sdf.OutlineColour, sizeof(pc.outlineColour));
 			pc.halfSize[0] = batch.Sdf.Size[0] * 0.5f;
 			pc.halfSize[1] = batch.Sdf.Size[1] * 0.5f;
-			pc._pad2[0] = 0; pc._pad2[1] = 0;
-			commandList.PushConstants(1, 0, &pc, sizeof(pc));
+			pc.encode[0] = encode.x;
+			pc.encode[1] = encode.y;
+			commandList.PushConstants(1 | 16, 0, &pc, sizeof(pc));
 		}
 		else if (batch.TextureId == 1)
 		{
-			commandList.BindPipeline(impl.TextPipeline);
+			commandList.BindPipeline(set->Text);
 			commandList.PushConstants(1 | 16, 0, &orthoProjection, sizeof(glm::mat4));
+			commandList.PushConstants(1 | 16, kTexturedEncodeOffset, &encode, sizeof(encode));
 			const rhi::ResourceBinding atlas = rhi::ResourceBinding::Of(textures.Atlas);
 			commandList.SetResources(std::span(&atlas, 1));
 		}
@@ -614,17 +632,18 @@ void RhiRenderer::RenderBatches(const BatchedDrawData& data, const glm::mat4& or
 		{
 			// Sampled image (IUIRenderer::CreateTexture handles).
 			auto texIt = textures.Images.find(batch.TextureId);
-			if (texIt == textures.Images.end() || !impl.ImagePipelineInit)
+			if (texIt == textures.Images.end())
 			{
 				// Keep the pixel-correct fallback for a dangling texture id:
 				// draw the quad as solid colour through the rect pipeline.
-				commandList.BindPipeline(impl.RectPipeline);
-				commandList.PushConstants(1, 0, &orthoProjection, sizeof(glm::mat4));
+				commandList.BindPipeline(set->Rect);
+				commandList.PushConstants(1 | 16, 0, &rectPush, sizeof(rectPush));
 			}
 			else
 			{
-				commandList.BindPipeline(impl.ImagePipeline);
+				commandList.BindPipeline(set->Image);
 				commandList.PushConstants(1 | 16, 0, &orthoProjection, sizeof(glm::mat4));
+				commandList.PushConstants(1 | 16, kTexturedEncodeOffset, &encode, sizeof(encode));
 				const RhiRendererImpl::WispTexture& texture = texIt->second;
 				const rhi::ResourceBinding image = rhi::ResourceBinding::Of(texture.Handle,
 					texture.Wrapped ? impl.WrapSampler : rhi::SamplerHandle{});

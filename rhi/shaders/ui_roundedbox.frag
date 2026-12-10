@@ -6,6 +6,20 @@ layout(location = 3) flat in float vOutlineWidth;
 layout(location = 4) flat in vec4 vOutlineColour;
 layout(location = 5) flat in vec2 vHalfSize;
 layout(location = 0) out vec4 outCol;
+// The output encode, in the block's last 8 bytes.
+layout(push_constant) uniform PC { layout(offset = 120) vec2 encode; } pc;
+
+// The target's encoding (RhiRenderer::SetLinearWhite): on an extended linear
+// target (x = 1) the sRGB colour is decoded and scaled so white reads y;
+// otherwise the colour is written as it is.
+vec4 WispEncode(vec4 c, vec4 encode) {
+    if (encode.x > 0.5) {
+        vec3 s = max(c.rgb, vec3(0.0));
+        vec3 linear = mix(pow((s + 0.055) / 1.055, vec3(2.4)), s / 12.92, lessThanEqual(s, vec3(0.04045)));
+        c.rgb = linear * encode.y;
+    }
+    return c;
+}
 
 float sdRoundedBox(vec2 p, vec2 b, vec4 r) {
     r.xy = (p.x > 0.0) ? r.yw : r.xz;
@@ -38,4 +52,5 @@ void main() {
         float ring = 1.0 - smoothstep(-outerAA, outerAA, outer);
         outCol = mix(outCol, vOutlineColour, ring);
     }
+    outCol = WispEncode(outCol, vec4(pc.encode, 0.0, 0.0));
 }
