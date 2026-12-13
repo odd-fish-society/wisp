@@ -44,5 +44,7 @@ template<typename T> class WidgetRef;
 #include "Wisp/Components/WrapBox.h"
 #include "Wisp/Components/UniformGridPanel.h"
 #include "Wisp/Components/Splitter.h"
+#include "Wisp/Components/CurveEditor.h"
+#include "Wisp/Components/GradientEditor.h"
 #include "Wisp/Composites/FrameTimeGraph.h"
 #include "Wisp/Docking.h"

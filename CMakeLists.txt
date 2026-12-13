@@ -42,7 +42,7 @@ set(WISP_TINT "" CACHE FILEPATH "A tint binary, for the shader tools' WGSL (empt
 # paints), RapidJSON (the dock layout's files), stb_truetype
 # (the glyph rasterizer) and hamr's C++ test library for the suite.
 set(WISP_HEARTH_COMMIT 25b6b6d08d6a7bcefc3bb7c2afc0979c809ec054) # Hearth 0.16.0 (v0.16.0)
-set(WISP_TMATH_COMMIT 2e2d7a6e9d253ceba66d1bc016060f5f42e532ab) # tmath 0.2.0 (v0.2.0)
+set(WISP_TMATH_COMMIT 82d82e37e89e9b8342f957bb14c7482718e3de61) # tmath after 0.2.1 (the curves and gradients)
 set(WISP_LANTERN_COMMIT 99bded0cb4735ae8a5c2d2a8acb982b4ca33191f) # Lantern 0.1.0
 set(WISP_RAPIDJSON_COMMIT 24b5e7a8b27f42fa16b96fc70aade9106cf7102f)
 set(WISP_STB_COMMIT 6b5799bae8a1fe3792691ef4b72ae26434c3e799)
@@ -252,7 +252,7 @@ if(WISP_BUILD_TESTS)
     wisp_source_of(hamr https://github.com/odd-fish-society/hamr.git ${WISP_HAMR_COMMIT} WISP_HAMR_DIR WISP_HAMR_SOURCE)
 
     add_executable(wisp_tests tests/main.cpp tests/CodeModelTests.cpp tests/ContrastTests.cpp tests/DockModelTests.cpp
-        tests/FontCacheTests.cpp tests/GraphTests.cpp tests/ImmediateTests.cpp)
+        tests/FontCacheTests.cpp tests/GraphTests.cpp tests/ImmediateTests.cpp tests/CurveModelTests.cpp)
     target_include_directories(wisp_tests PRIVATE "${WISP_HAMR_SOURCE}/include")
     target_link_libraries(wisp_tests PRIVATE wisp wisp_im hearth::default_host)
     if(WISP_SANITIZE)

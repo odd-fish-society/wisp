@@ -4,6 +4,22 @@ Each release is an annotated tag (`v0.x.0`, or `v0.x.y` for a release of
 fixes only) whose message is the entry below. Versions before 1.0 may change
 the API; every entry says what callers need to change.
 
+## Unreleased
+
+Curve and gradient editors. Callers need no change.
+
+- `wisp::CurveEditor` edits a curve over 0..1 (tmath's `CurveKey`): drag
+  keys and their slopes, add keys with a double-click or a right-click,
+  remove them with a right-click or Delete; `OnEdited` while a drag runs,
+  `OnCommitted` once it ends.
+- `wisp::GradientEditor` edits a colour gradient (tmath's `GradientStop`):
+  click the bar to add a stop, drag its marker, right-click or Delete to
+  remove it, and edit the selected stop's colour and alpha with its swatch.
+- Their headless models, `wisp::curve::CurveModel` and `GradientModel`
+  (keys and stops in order, the selection kept on its item across a move,
+  the hit tests), tested in `wisp_tests`.
+- tmath is pinned after 0.2.1 (its curves and gradients).
+
 ## 0.10.0
 
 The UI on high-dynamic-range targets. Callers need no change: a target of

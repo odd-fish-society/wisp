@@ -32,10 +32,10 @@ dependency "hearth" {
     commit = "25b6b6d08d6a7bcefc3bb7c2afc0979c809ec054",
 }
 
-// tmath 0.2.0 (and glm through it).
+// tmath after 0.2.1: the curves and gradients (and glm through it).
 dependency "tmath" {
     git = "https://github.com/odd-fish-society/tmath.git",
-    commit = "2e2d7a6e9d253ceba66d1bc016060f5f42e532ab",
+    commit = "82d82e37e89e9b8342f957bb14c7482718e3de61",
 }
 
 // Lantern 0.1.0: the Markdown parser the document view paints.
