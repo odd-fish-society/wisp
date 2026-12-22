@@ -436,12 +436,17 @@ void UIApplication::ShowPopupAt(std::unique_ptr<Widget> popup, const glm::vec2& 
 		catcher->SetVisibility(Visibility::SelfHitTestInvisible);
 		static_cast<Overlay*>(ctx->PopupRoot.get())->AddChild(std::move(catcher));
 	}
+	// One that would run past the window's right or bottom edge moves back
+	// inside it, its top left corner in the window whatever its size.
+	glm::vec2 position = screenPos;
+	if (ctx->ViewportW > 0 && ctx->ViewportH > 0)
+		position = glm::max(glm::min(screenPos, glm::vec2((float)ctx->ViewportW, (float)ctx->ViewportH) - popup->ComputeDesiredSize()), glm::vec2(0.0f));
 	auto canvas = std::make_unique<Canvas>();
 	// Content-only hit-testing (see ShowPopup) - the non-modal tooltip
 	// paints without ever capturing input.
 	canvas->SetVisibility(modal ? Visibility::SelfHitTestInvisible : Visibility::HitTestInvisible);
 	auto& slot = canvas->AddChild(std::move(popup));
-	slot.Position = screenPos;
+	slot.Position = position;
 	static_cast<Overlay*>(ctx->PopupRoot.get())->AddChild(std::move(canvas));
 	ctx->PopupContentCount++;
 	if (modal)

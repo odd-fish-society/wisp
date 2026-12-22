@@ -18,6 +18,8 @@ Curve and gradient editors. Callers need no change.
 - Their headless models, `wisp::curve::CurveModel` and `GradientModel`
   (keys and stops in order, the selection kept on its item across a move,
   the hit tests), tested in `wisp_tests`.
+- A menu, a tooltip or any popup opened near the window's right or bottom
+  edge moves back inside the window (`UIApplication::ShowPopupAt`).
 - tmath is pinned after 0.2.1 (its curves and gradients).
 
 ## 0.10.0
