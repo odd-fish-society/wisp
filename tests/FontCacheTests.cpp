@@ -7,7 +7,10 @@
 
 #include "hamr/test.h"
 #include "Wisp/Components/EditableText.h"
+#include "Wisp/Components/TextBlock.h"
 #include "Wisp/DrawList.h"
+#include "Wisp/Composites/PopupMenu.h"
+#include "Wisp/FindWords.h"
 #include "Wisp/FontCache.h"
 
 #include <filesystem>
@@ -101,4 +104,39 @@ TEST_CASE("wisp editable text: words too long for the field stay inside it")
 		CHECK(clip.x >= 40.0f);
 		CHECK(clip.x + clip.z <= 100.0f);
 	}
+}
+
+TEST_CASE("wisp find words: what is read on the interface is where it was painted")
+{
+	const std::vector<uint8_t> ttf = TestFace();
+	wisp::FontCache cache;
+	const wisp::FontHandle font = cache.AddFont(ttf.data(), ttf.size());
+	wisp::DrawList drawn;
+	const auto paint = [&](const char* words, glm::vec2 at, int layer, int clip) {
+		wisp::TextBlock block(&cache, font, 14.0f, words);
+		wisp::PaintArgs args;
+		args.InheritedClipIndex = clip;
+		block.OnPaint(args, wisp::Geometry().MakeChild(at, { 200.0f, 20.0f }), drawn, layer, {});
+	};
+	const int seen = drawn.PushClip({ 0, 0, 400, 300 });
+	paint("Text", { 10, 10 }, 1, seen);
+	paint("Text field", { 10, 40 }, 1, seen);
+	paint("Text", { 10, 70 }, 1, seen);
+	paint("Text", { 10, 500 }, 1, seen); // scrolled away
+	paint("Text", { 90, 120 }, 10001, -1);
+	const auto y = [&](const char* words, int nth) {
+		const std::optional<wisp::WordsRect> found = wisp::FindWords(drawn, words, nth);
+		return found ? (int)(found->Centre().y / 10.0f) * 10 : -1;
+	};
+	CHECK(y("Text", 0) == 120);
+	CHECK(y("Text", 1) == 10);
+	CHECK(y("Text", 2) == 70);
+	CHECK(y("Text", 3) == -1);
+	CHECK(y("Text field", 0) == 40);
+	CHECK(y("field", 0) == -1);
+	// A name with something said about it in another colour right after it.
+	wisp::popupmenu::PaintRun(drawn, &cache, font, 14.0f, { 10.0f, 160.0f }, "Button", glm::vec4(1.0f), 1, seen);
+	wisp::popupmenu::PaintRun(drawn, &cache, font, 14.0f, { 68.0f, 160.0f }, "Fly it", glm::vec4(0.5f), 1, seen);
+	CHECK(y("Button", 0) == 150);
+	CHECK(y("Fly it", 0) == 150);
 }

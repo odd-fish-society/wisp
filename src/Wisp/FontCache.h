@@ -176,6 +176,7 @@ inline void AddGlyph(DrawList& dl, int layer, const glm::vec2& pen, const GlyphI
 	const float unit = g.PixelsPerUnit;
 	const glm::vec2 pos{ std::round((pen.x + g.BearingX * scale) * unit) / unit, std::round((pen.y + g.BearingY * scale) * unit) / unit };
 	dl.AddText(layer, pos, std::string(), uv, g.Width * scale, g.Height * scale, tint, clip);
+	dl.Elements.back().Codepoint = g.Codepoint;
 }
 
 // A glyph over an 8-direction outline (labels over arbitrary image content).

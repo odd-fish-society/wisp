@@ -75,6 +75,7 @@ struct DrawElement
 	glm::vec2       TextAtlasUV[4] = { { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f }, { 0.0f, 0.0f } }; // glyph quad UVs in atlas
 	float           TextAdvance = 0.0f;
 	float           TextHeight = 0.0f;   // glyph quad height in pixels
+	uint32_t        Codepoint = 0;       // the letter it shows (AddGlyph), for FindWords
 
 	// RoundedBox
 	float           CornerRadii[4] = { 0.0f, 0.0f, 0.0f, 0.0f }; // TL, TR, BR, BL
