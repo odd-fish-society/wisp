@@ -23,6 +23,7 @@ struct GlyphInfo
 	float    Height    = 0.0f;   // bitmap height in pixels
 	float    AtlasU0   = 0.0f, AtlasV0 = 0.0f; // atlas UV top-left
 	float    AtlasU1   = 0.0f, AtlasV1 = 0.0f; // atlas UV bottom-right
+	float    PixelsPerUnit = 1.0f; // what the paint scale makes of a unit
 };
 
 // ---- Font Handle -----------------------------------------------------------
@@ -171,7 +172,9 @@ inline void AddGlyph(DrawList& dl, int layer, const glm::vec2& pen, const GlyphI
 	if (g.Width <= 0.0f || g.Height <= 0.0f)
 		return;
 	const glm::vec2 uv[4] = { { g.AtlasU0, g.AtlasV0 }, { g.AtlasU1, g.AtlasV0 }, { g.AtlasU1, g.AtlasV1 }, { g.AtlasU0, g.AtlasV1 } };
-	const glm::vec2 pos{ std::round(pen.x + g.BearingX * scale), std::round(pen.y + g.BearingY * scale) };
+	// (At whole pixels as they will be: under a ScaleBox a unit is not one.)
+	const float unit = g.PixelsPerUnit;
+	const glm::vec2 pos{ std::round((pen.x + g.BearingX * scale) * unit) / unit, std::round((pen.y + g.BearingY * scale) * unit) / unit };
 	dl.AddText(layer, pos, std::string(), uv, g.Width * scale, g.Height * scale, tint, clip);
 }
 

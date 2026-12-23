@@ -6,6 +6,8 @@
 // recycle at the maximum size.
 
 #include "hamr/test.h"
+#include "Wisp/Components/EditableText.h"
+#include "Wisp/DrawList.h"
 #include "Wisp/FontCache.h"
 
 #include <filesystem>
@@ -48,4 +50,55 @@ TEST_CASE("wisp font cache: every size packs inside the atlas - growth, then the
 	CHECK(missing == 0);
 	CHECK(outside == 0);
 	CHECK(cache.GetAtlasWidth() <= 4096u);
+}
+
+namespace {
+
+	std::vector<uint8_t> TestFace()
+	{
+		std::ifstream in(std::filesystem::path(__FILE__).parent_path() / "fonts" / "AdwaitaMono-Regular.ttf", std::ios::binary);
+		return { std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>() };
+	}
+
+}
+
+TEST_CASE("wisp font cache: a scaled word's letters stand on one line")
+{
+	const std::vector<uint8_t> ttf = TestFace();
+	wisp::FontCache cache;
+	const wisp::FontHandle font = cache.AddFont(ttf.data(), ttf.size());
+	for (const float scale : { 0.26f, 0.5f, 0.73f, 1.37f })
+	{
+		cache.SetPaintScale(scale);
+		wisp::DrawList drawn;
+		// (x and z stand on the line, with nothing below it.)
+		for (const uint32_t letter : { 'x', 'H', 'z', 'T' })
+			wisp::AddGlyph(drawn, 0, { 301.0f, 217.0f }, *cache.GetGlyph(font, letter, 44.0f), glm::vec4(1.0f), -1);
+		drawn.ScaleFrom(0, 0, { 100.0f, 50.0f }, scale);
+		for (const wisp::DrawElement& each : drawn.Elements)
+		{
+			INFO("scale " << scale);
+			CHECK(each.Position == glm::round(each.Position));
+			CHECK(std::abs(each.Position.y + each.Size.y - drawn.Elements[0].Position.y - drawn.Elements[0].Size.y) < 0.01f);
+		}
+	}
+}
+
+TEST_CASE("wisp editable text: words too long for the field stay inside it")
+{
+	const std::vector<uint8_t> ttf = TestFace();
+	wisp::FontCache cache;
+	const wisp::FontHandle font = cache.AddFont(ttf.data(), ttf.size());
+	wisp::EditableText field(&cache, font, 14.0f, "a long line of words");
+	const wisp::Geometry geom = wisp::Geometry().MakeChild({ 40.0f, 30.0f }, { 60.0f, 24.0f });
+	wisp::DrawList drawn;
+	field.OnPaint({}, geom, drawn, 0, {});
+	REQUIRE(drawn.Elements.size() > 3);
+	for (size_t i = 1; i < drawn.Elements.size(); i++)
+	{
+		REQUIRE(drawn.Elements[i].ClipIndex >= 0);
+		const glm::vec4 clip = drawn.ClipRects[(size_t)drawn.Elements[i].ClipIndex];
+		CHECK(clip.x >= 40.0f);
+		CHECK(clip.x + clip.z <= 100.0f);
+	}
 }

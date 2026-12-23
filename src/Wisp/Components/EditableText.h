@@ -97,8 +97,13 @@ public:
 
 		if (!m_FontCache || (m_Text.empty() && m_Placeholder.empty())) return layerId + 4;
 
+		// The words stay in the field.
+		clipIdx = drawList.PushClip({ absPos.x + 2.0f, absPos.y, std::max(0.0f, w - 4.0f), h }, clipIdx);
+
 		FontMetrics metrics = m_FontCache->GetMetrics(m_Font, m_FontSize);
 		float startX = std::floor(absPos.x + 6.0f);
+		if (!m_AutoWrap)
+			startX -= ScrollFor(w - 12.0f);
 		float penX = startX, penY = absPos.y + 4.0f;
 		int   lineBreaks = 0; // count during paint for invalidation
 		float effWrap = m_AutoWrap ? geom.LocalSize.x - 8.0f : -1.0f;
@@ -524,6 +529,22 @@ private:
 	bool         m_ReadOnly = false;
 	mutable bool m_BlinkVisible = true;
 	WrapMode     m_WrapMode = WrapMode::None;
+	// How far one line too long for the field is moved, so the caret is seen;
+	// the start shows while nobody types in it.
+	float ScrollFor(float room) const
+	{
+		if (!HasFocus() || room <= 0.0f || m_Text.find('\n') != std::string::npos)
+			return m_Scroll = 0.0f;
+		const auto widthTo = [&](size_t bytes) { return m_FontCache->MeasureText(m_Font, m_Text.substr(0, bytes), m_FontSize).x; };
+		const float whole = widthTo(m_Text.size());
+		if (whole <= room)
+			return m_Scroll = 0.0f;
+		const float caret = widthTo(std::min((size_t)std::max(m_CaretPos, 0), m_Text.size()));
+		m_Scroll = std::clamp(m_Scroll, std::max(0.0f, caret - room), std::min(caret, whole - room));
+		return m_Scroll = std::round(m_Scroll);
+	}
+	mutable float m_Scroll = 0.0f;
+
 	bool         m_AutoWrap = false;
 	mutable float m_CachedWrapWidth = -1.0f;
 	mutable float m_CachedAbsX = 0.0f;

@@ -180,6 +180,7 @@ bool FontCache::RasterizeGlyph(FontHandle font, uint32_t codepoint, float pixelS
 	outInfo.BearingY = (float)y0 / uiScale;
 	outInfo.Width  = (float)bw / uiScale;
 	outInfo.Height = (float)bh / uiScale;
+	outInfo.PixelsPerUnit = m_PaintScale;
 
 	// Pack into atlas
 	if (bw > 0 && bh > 0)

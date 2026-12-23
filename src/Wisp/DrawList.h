@@ -411,6 +411,8 @@ public:
 			DrawElement& e = Elements[i];
 			for (glm::vec2* p : { &e.Position, &e.LineP0, &e.LineP1, &e.TriP[0], &e.TriP[1], &e.TriP[2] })
 				move(*p);
+			if (e.Kind == DrawElementKind::Text)
+				e.Position = glm::round(e.Position); // a glyph's bitmap, as elsewhere
 			for (glm::vec2& p : e.PolyPoints)
 				move(p);
 			e.Size *= scale;
