@@ -101,6 +101,8 @@ namespace wisp::code {
 		std::string Cut();
 		bool Undo();
 		bool Redo();
+		bool CanUndo() const { return !m_Undo.empty(); }
+		bool CanRedo() const { return !m_Redo.empty(); }
 		void BreakUndoGroup() { m_CoalesceOpen = false; }
 		// An accepted completion - `range` becomes
 		// `text` in one step, leaving one caret `caretOffset` bytes into the

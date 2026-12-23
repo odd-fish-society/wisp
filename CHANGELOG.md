@@ -34,6 +34,7 @@ disabled widget (`SetEnabled(false)`) now takes no input and no focus.
 - A `Dropdown` has a style of its own, `DropdownStyle`, instead of a panel's;
   a `ScrollBox` can want its content's height (`SetFitContent`), and a
   `Border` takes a padding for each side.
+- `code::EditorModel` says whether there is something to undo or redo.
 
 ## 0.10.0
 
