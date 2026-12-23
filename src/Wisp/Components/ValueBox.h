@@ -38,6 +38,11 @@ public:
 		m_EditText->SetOnTextChanged([this](const std::string&) {
 			m_EditTextDirty = true;
 		});
+		// (At once: what is painted next may be about something else.)
+		m_EditText->SetOnFocusLost([this](const std::string&) {
+			if (m_EditTextDirty)
+				CommitEdit();
+		});
 
 		m_DecBtn = std::make_unique<Button>();
 		SetupParentChild(this, m_DecBtn.get());
@@ -86,6 +91,14 @@ public:
 	void ClearClamp() { m_HasMin = false; m_HasMax = false; }
 	bool HasMin() const { return m_HasMin; }
 	bool HasMax() const { return m_HasMax; }
+
+	/// Words to show in place of 0, for a value that then means none or as it comes ("Auto").
+	void SetZeroText(const std::string& text)
+	{
+		m_ZeroText = text;
+		m_EditText->SetPlaceholder(text);
+		m_EditText->SetText(FormatValue());
+	}
 
 	void SetShowButtons(bool show) { m_ShowButtons = show; InvalidateLayout(); }
 	bool GetShowButtons() const { return m_ShowButtons; }
@@ -246,6 +259,8 @@ private:
 
 	std::string FormatValue() const
 	{
+		if (!m_ZeroText.empty() && m_Value == T(0))
+			return {};
 		char buf[64];
 		if constexpr (std::is_floating_point_v<T>)
 		{
@@ -299,7 +314,11 @@ private:
 	{
 		m_EditTextDirty = false;
 		std::string text = m_EditText->GetText();
-		if (text.empty()) return;
+		if (text.empty())
+		{
+			if (m_ZeroText.empty()) return;
+			text = "0";
+		}
 		bool exprOk = false;
 		T newVal = m_EnableExpressionEval ? EvaluateExpression(text, exprOk) : ParseValue(text);
 		if (!exprOk && m_EnableExpressionEval) { m_IsError = true; return; }
@@ -345,6 +364,7 @@ private:
 	T          m_Step = DefaultStep();
 	T          m_MinValue{}, m_MaxValue{};
 	bool       m_HasMin = false, m_HasMax = false;
+	std::string m_ZeroText;
 	bool       m_ShowButtons = true;
 	float      m_MinimumWidth = 100.0f;
 	bool       m_EnableExpressionEval = true;

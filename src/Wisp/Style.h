@@ -36,6 +36,8 @@ struct ButtonStyle
 	float OutlineWidth = 0.0f;
 	/// The line's colour.
 	glm::vec4 OutlineTint{ 0.0f };
+	/// The ring around it while the keys have brought the focus to it; none with an alpha of 0.
+	glm::vec4 FocusTint = tokens::Accent;
 	bool operator==(const ButtonStyle&) const = default;
 };
 
@@ -48,6 +50,14 @@ struct CheckBoxStyle
 	Brush BoxChecked;
 	Brush BoxHovered;
 	Brush CheckMark;
+	/// The box while it is checked and under the mouse.
+	Brush BoxCheckedHovered{ tokens::AccentHover };
+	/// The line around it while it is not checked.
+	glm::vec4 BorderTint = tokens::BorderStrong;
+	/// The same line under the mouse.
+	glm::vec4 BorderHoveredTint = tokens::TextMuted;
+	/// The ring around it while the keys have brought the focus to it.
+	glm::vec4 FocusTint = tokens::Accent;
 	float BoxSize = 15;
 	Margin LabelPadding{ 6, 0, 0, 0 };
 	bool operator==(const CheckBoxStyle&) const = default;
@@ -63,6 +73,14 @@ struct SliderStyle
 	Brush Thumb;
 	Brush ThumbHovered;
 	Brush ThumbDragged;
+	/// The line around the track.
+	glm::vec4 TrackBorderTint = tokens::Border;
+	/// The line around the thumb.
+	glm::vec4 ThumbBorderTint = tokens::BorderStrong;
+	/// The same line under the mouse and while it is dragged.
+	glm::vec4 ThumbBorderHoveredTint = tokens::Accent;
+	/// The ring around the thumb while the keys have brought the focus to it.
+	glm::vec4 FocusTint = tokens::Accent;
 	float TrackHeight = 4;
 	float ThumbSize = 13;
 	bool operator==(const SliderStyle&) const = default;
@@ -94,7 +112,47 @@ struct EditableTextStyle
 	glm::vec4 FocusTint = tokens::Accent;
 	glm::vec4 TextTint = tokens::TextPrimary;
 	glm::vec4 PlaceholderTint = tokens::TextMuted;
+	/// The space between its edge and the text.
+	glm::vec2 Padding{ 6.0f, 4.0f };
+	/// How round its corners are.
+	float CornerRadius = tokens::RadiusSmall;
 	bool operator==(const EditableTextStyle&) const = default;
+};
+
+// ---- PopupMenuStyle ---------------------------------------------------------
+
+/// How a list that pops up looks, a menu or what a Dropdown opens.
+struct PopupMenuStyle
+{
+	/// The card it is on.
+	WISP_STYLE_TYPE(PopupMenuStyle)
+	Brush Background{ tokens::Popup };
+	/// The line around the card.
+	glm::vec4 BorderTint = tokens::BorderStrong;
+	/// A row under the mouse or picked by the keys.
+	Brush Hovered{ tokens::AccentFill };
+	/// A row that is pressed.
+	Brush Pressed{ tokens::AccentFillPressed };
+	/// A row's words.
+	glm::vec4 TextTint = tokens::TextPrimary;
+	/// The words, icon and check of a row under the mouse.
+	glm::vec4 TextHoveredTint = tokens::TextOnAccent;
+	/// Shortcuts, headings and what stands in the empty filter.
+	glm::vec4 MutedTint = tokens::TextMuted;
+	/// The icon ahead of a row's words.
+	glm::vec4 IconTint = tokens::TextSecondary;
+	/// The check of a row that is on, and the line of the filter being typed in.
+	glm::vec4 AccentTint = tokens::Accent;
+	/// The filter's field.
+	Brush Field{ tokens::Field };
+	/// The line around the empty filter.
+	glm::vec4 FieldBorderTint = tokens::Border;
+	/// How high a row is.
+	float RowHeight = 26.0f;
+	/// How round the card's corners are.
+	float CornerRadius = tokens::RadiusMedium + 1.0f;
+	/// Whether both look the same.
+	bool operator==(const PopupMenuStyle&) const = default;
 };
 
 // ---- DropdownStyle ---------------------------------------------------------
@@ -117,6 +175,12 @@ struct DropdownStyle
 	glm::vec4 TextTint = tokens::TextPrimary;
 	/// The arrow.
 	glm::vec4 IconTint = tokens::TextSecondary;
+	/// The space between its edge and the words.
+	glm::vec2 Padding{ 8.0f, 4.0f };
+	/// How round its corners are.
+	float CornerRadius = tokens::RadiusSmall;
+	/// The list it opens.
+	PopupMenuStyle Popup;
 	/// Whether both look the same.
 	bool operator==(const DropdownStyle&) const = default;
 };

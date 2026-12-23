@@ -4,6 +4,7 @@
 // per named check; scenario helpers rebuild the layout for each case.
 
 #include "Wisp/Docking/DockModel.h"
+#include "Wisp/Docking/DockState.h"
 #include "hamr/test.h"
 
 #include <cmath>
@@ -1455,6 +1456,63 @@ TEST_CASE("dock: fuzz — ser/de round-trip equivalent")
 TEST_CASE("dock: fuzz — deserialized layout validates")
 {
 	CHECK_MESSAGE(RunFuzzScenario().deserializedValidates, "fuzz deserialized layout validates");
+}
+
+TEST_CASE("dock: a well over its whole window, until something else is brought up")
+{
+	// Two wells side by side, and a third panel beside the second one.
+	DockState state;
+	for (const char* id : { "A", "B", "C" })
+		state.RegisterPanel(id, { .DisplayName = id, .Singleton = true });
+	DockLayout layout = MakeDefaultLayout({ "A" });
+	DropPayload b;
+	b.Panel = "B";
+	b.Singleton = true;
+	DropTarget east;
+	east.KindId = DropTarget::Kind::RootEdge;
+	east.RootEdge = Edge::East;
+	state.SetLayout(ApplyDrop(layout, layout.MainWindow().Id, east, b));
+	state.OpenPanelBeside("C", "B");
+	REQUIRE(state.FindPanelWell("A") != 0);
+	REQUIRE(state.FindPanelWell("A") != state.FindPanelWell("B"));
+
+	CHECK_FALSE(state.Maximize("D"));
+	const uint64_t before = state.GetModel().Version;
+	CHECK(state.Maximize("B"));
+	CHECK(state.IsMaximized("B"));
+	CHECK(state.IsMaximized("C"));
+	CHECK_FALSE(state.IsMaximized("A"));
+	CHECK(state.GetModel().Version > before);
+	// (Its own tabs are still there to change between.)
+	state.OpenPanel("B");
+	CHECK(state.IsMaximized("B"));
+	state.OpenPanel("A");
+	CHECK(state.GetMaximizedWell() == 0);
+
+	state.Maximize("B");
+	state.Restore();
+	CHECK_FALSE(state.IsMaximized("B"));
+	// A panel opens beside the one it belongs to.
+	state.RegisterPanel("D", { .DisplayName = "D", .Singleton = true, .Beside = "B" });
+	state.OpenPanel("D");
+	CHECK(state.FindPanelWell("D") == state.FindPanelWell("B"));
+	state.ClosePanel("D");
+	// Closing the panel it was for gives the others back, though its well has another.
+	state.Maximize("C");
+	state.ClosePanel("B");
+	CHECK(state.IsMaximized("C"));
+	state.OpenPanelBeside("B", "C");
+	state.Maximize("C");
+	state.ClosePanel("C");
+	CHECK(state.GetMaximizedWell() == 0);
+	CHECK(state.FindPanelWell("B") != 0);
+	// A well that is gone is over nothing.
+	state.Maximize("A");
+	state.ClosePanel("A");
+	CHECK(state.GetMaximizedWell() == 0);
+	state.Maximize("B");
+	state.ResetLayout();
+	CHECK(state.GetMaximizedWell() == 0);
 }
 
 } // namespace

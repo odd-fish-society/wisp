@@ -22,6 +22,7 @@
 #if defined(WISP_DEBUG_TOOLS)
 #include "Wisp/Components/WidgetReflector.h"
 #endif // WISP_DEBUG_TOOLS
+#include <chrono>
 #include <cstring>
 #include <functional>
 #include <memory>
@@ -151,6 +152,28 @@ public:
 	{
 		m_State->ActivatePanel(id);
 	}
+	/// Gives the well of a panel its window's whole room, or gives the others theirs back.
+	void ToggleMaximized(const dock::PanelId& id)
+	{
+		if (m_State->IsMaximized(id))
+			m_State->Restore();
+		else
+		{
+			m_State->ActivatePanel(id);
+			m_State->Maximize(id);
+		}
+		InvalidateLayout();
+	}
+	// Whether a press on a tab is the second of two on it. (Kept here: the
+	// first one may make the well anew.)
+	bool IsSecondPress(const dock::PanelId& id)
+	{
+		const auto now = std::chrono::steady_clock::now();
+		const bool second = id == m_PressedPanel && now - m_PressedAt < std::chrono::milliseconds(400);
+		m_PressedPanel = second ? dock::PanelId() : id;
+		m_PressedAt = now;
+		return second;
+	}
 
 	// Window close routes to the model — delegates to the shared state;
 	// the OS window itself is destroyed by the projection sync
@@ -177,6 +200,7 @@ public:
 		const dock::WindowNode* win = GetWindowNode();
 
 		auto list = std::make_unique<VerticalBox>(BoxOrientation::Vertical);
+		const bool whole = m_State->IsMaximized(panel);
 		auto addItem = [&](const std::string& label, std::function<void()> fn) {
 			auto row = std::make_unique<Button>();
 			row->SetNormalBrush({ tokens::WithAlpha(tokens::Popup, 0.0f) });
@@ -194,6 +218,8 @@ public:
 			list->AddChild(std::move(row));
 		};
 
+		if (!m_State->IsFloating(wellId))
+			addItem(whole ? "Restore" : "Maximise", [this, panel]() { ToggleMaximized(panel); });
 		addItem("Move to New Window", [this, wellId, tabIndex, panel]() {
 			dock::NodeId newWin = dock::OpenWindow(m_State->GetModelMutable(), wellId, tabIndex);
 			Trace("OpenWindow well=" + std::to_string(wellId) + " panel=" + panel + " -> window=" + std::to_string(newWin));
@@ -436,7 +462,10 @@ public:
 		Trace("rebuild chrome v=" + std::to_string(m_State->GetModel().Version));
 		const dock::WindowNode* win = GetWindowNode();
 		if (!win) return;
-		m_Children.push_back(BuildNodeWidget(win->Main));
+		// (Its own room is the window's while one of its wells has it all.)
+		const dock::NodeId whole = m_State->GetMaximizedWell();
+		const dock::DockNode* over = whole != 0 ? dock::FindNode(win->Main, whole) : nullptr;
+		m_Children.push_back(BuildNodeWidget(over ? *over : win->Main));
 		m_ChildNodeIds.push_back(win->Main.Id);
 		if (m_Children.back())
 			SetupParentChild(const_cast<DockSpace*>(this), m_Children.back().get());
@@ -471,6 +500,7 @@ public:
 			for (const auto& t : node.Tabs)
 				icons.push_back(m_State->IconOf(t.Id));
 			tw->SetTabIcons(std::move(icons));
+			tw->SetMaximized(node.Id == m_State->GetMaximizedWell());
 			if (node.ActiveIndex >= 0 && node.ActiveIndex < (int)node.Tabs.size())
 				tw->SetContent(m_State->GetContent(node.Tabs[node.ActiveIndex].Id));
 			return tw;
@@ -731,6 +761,8 @@ public:
 			+ " srcFloating=" + std::to_string(data->SourceFloating));
 		if (data->SourceFloating == 0)
 			m_State->ActivatePanel(data->Panel);
+		else if (!m_State->IsMaximized(data->Panel))
+			m_State->Restore(); // (it is in a well of its own now)
 		InvalidateLayout();
 		return Reply::Handled_();
 	}
@@ -937,6 +969,8 @@ private:
 	std::shared_ptr<DockState> m_State;
 	dock::NodeId m_WindowId = 0;
 
+	dock::PanelId m_PressedPanel;
+	std::chrono::steady_clock::time_point m_PressedAt{};
 	mutable uint64_t m_ChromeGeneration = 0;
 	mutable uint64_t m_BuiltVersion = ~0ull;
 	mutable std::vector<std::unique_ptr<Widget>> m_Children;
@@ -969,6 +1003,11 @@ inline Reply TabWell::OnMouseButtonDown(const glm::vec2& absPos, int button)
 			m_ScrollX = std::clamp(m_ScrollX + scrollDir * 64.0f, 0.0f, m_MaxScrollX);
 			return Reply::Handled_();
 		}
+		if (HitTestRestore(absPos) && m_DockSpace && m_ActiveIndex < (int)m_Tabs.size())
+		{
+			m_DockSpace->ToggleMaximized(m_Tabs[m_ActiveIndex].Id);
+			return Reply::Handled_();
+		}
 		int tab = HitTestTabs(absPos);
 		if (tab >= 0)
 		{
@@ -983,6 +1022,12 @@ inline Reply TabWell::OnMouseButtonDown(const glm::vec2& absPos, int button)
 			{
 				dock::NodeId well = m_NodeId;
 				dock::PanelId id = m_Tabs[tab].Id;
+				if (m_DockSpace->IsSecondPress(id))
+				{
+					m_PressedTab = -1;
+					m_DockSpace->ToggleMaximized(id);
+					return Reply::Handled_();
+				}
 				m_DockSpace->ActivateTab(well, tab);
 				// Value captures only — the factory runs at drag-threshold time,
 				// possibly after a rebuild destroyed this TabWell.

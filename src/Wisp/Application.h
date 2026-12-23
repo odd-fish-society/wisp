@@ -296,6 +296,8 @@ public:
 	// FOCUSED window's registry.
 	void SetFocus(Widget* widget);
 	Widget* GetFocusWidget() const { return m_FocusWidget; }
+	/// Whether the focus is shown: the keys moved it last. A press of the mouse hides it.
+	static bool IsFocusVisible() { return s_Instance && s_Instance->m_FocusVisible; }
 	void ClearFocus()
 	{
 		if (m_FocusWidget) m_FocusWidget->OnFocusLost();
@@ -444,6 +446,7 @@ private:
 	static UIApplication* s_Instance;
 
 	bool m_FocusDebugOverlay = false;
+	bool m_FocusVisible = false;
 
 	// The tooltip dwell's last tick (UpdateHover; formerly a function-local
 	// static). Empty until the first dwell tick, which takes its time as

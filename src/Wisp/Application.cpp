@@ -797,6 +797,7 @@ bool UIApplication::OnMouseButtonDown(void* window, int button)
 	WindowContext* ctx = window ? GetWindowContext(window) : GetFocusedContext();
 	if (!ctx) return false;
 	ctx->MouseButtonDown[button] = true;
+	m_FocusVisible = false;
 
 	// Screen pick (position-independent capture, e.g. the eyedropper):
 	// consumes the click and fires, popups and all. Runs before the
@@ -860,6 +861,11 @@ bool UIApplication::OnMouseButtonDown(void* window, int button)
 			return true;
 		}
 	}
+
+	// A press elsewhere ends the typing in a field before it is anything
+	// else, so what it does (a Save button) finds what was typed.
+	if (m_FocusWidget && m_FocusWidget->EndsOnPressElsewhere() && std::find(ctx->HoverPath.begin(), ctx->HoverPath.end(), m_FocusWidget) == ctx->HoverPath.end())
+		ClearFocus();
 
 	// The handlers can erase from ctx->HoverPath (the
 	// DismissPopupsBeyond submenu replacement, the ClearInputReferencesTo)
@@ -1053,6 +1059,7 @@ bool UIApplication::OnKeyDown(void* window, int key, int mods)
 	// Tab / Shift-Tab → next/prev in registry
 	if (key == 258 && !m_FocusRegistry.empty())
 	{
+		m_FocusVisible = true;
 		bool shift = (mods & 1) != 0;
 		int currentIdx = -1;
 		for (size_t i = 0; i < m_FocusRegistry.size(); i++)
@@ -1087,6 +1094,7 @@ bool UIApplication::OnKeyDown(void* window, int key, int mods)
 
 	if (dir >= 0 && !m_FocusRegistry.empty())
 	{
+		m_FocusVisible = true;
 		if (!m_FocusWidget)
 		{
 			for (auto& e : m_FocusRegistry)

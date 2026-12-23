@@ -56,12 +56,13 @@ public:
 
 		// A rounded field box; checked = the accent fill + the TinyIcons
 		// check.
+		const bool hovered = m_IsHovered || m_LentHover;
 		const float r = tokens::RadiusSmall;
 		const float rr[4] = { r, r, r, r };
 		if (m_Checked)
 		{
 			drawList.AddRoundedBox(layerId, { absPos.x, boxY }, { bs, bs },
-				m_IsHovered ? tokens::AccentHover : m_Style.BoxChecked.Tint, rr, 0.0f, glm::vec4(0.0f), args.InheritedClipIndex);
+				hovered ? m_Style.BoxCheckedHovered.Tint : m_Style.BoxChecked.Tint, rr, 0.0f, glm::vec4(0.0f), args.InheritedClipIndex);
 			if (UIApplication::IsValid() && UIApplication::Get().GetFontCache())
 			{
 				FontCache* fc = UIApplication::Get().GetFontCache();
@@ -78,8 +79,13 @@ public:
 		else
 		{
 			drawList.AddRoundedBox(layerId, { absPos.x, boxY }, { bs, bs },
-				m_IsHovered ? m_Style.BoxHovered.Tint : m_Style.BoxUnchecked.Tint, rr, 1.0f,
-				m_IsHovered ? tokens::TextMuted : tokens::BorderStrong, args.InheritedClipIndex);
+				hovered ? m_Style.BoxHovered.Tint : m_Style.BoxUnchecked.Tint, rr, 1.0f,
+				hovered ? m_Style.BorderHoveredTint : m_Style.BorderTint, args.InheritedClipIndex);
+		}
+		if ((m_HasFocus || m_Lent) && UIApplication::IsFocusVisible())
+		{
+			const float ring[4] = { r + 2.0f, r + 2.0f, r + 2.0f, r + 2.0f };
+			drawList.AddRoundedBox(layerId, { absPos.x - 3.0f, boxY - 3.0f }, { bs + 6.0f, bs + 6.0f }, glm::vec4(0.0f), ring, 1.5f, m_Style.FocusTint, args.InheritedClipIndex);
 		}
 
 		return layerId + 2;
@@ -105,7 +111,13 @@ public:
 		return Reply::Handled_().ReleaseCapture();
 	}
 
-	bool SupportsFocus() const override { return true; }
+	/// Shows it as under the mouse and as having the focus, for a box that is part of something larger to press.
+	void SetLit(bool hovered, bool focused) { m_LentHover = hovered; m_Lent = focused; }
+	/// Shows its ring.
+	void OnFocusReceived() override { m_HasFocus = true; }
+	/// Takes the ring away.
+	void OnFocusLost() override { m_HasFocus = false; }
+	bool SupportsFocus() const override { return m_SupportsFocus; }
 
 	Reply OnKeyDown(int key, int) override
 	{
@@ -119,6 +131,7 @@ private:
 	bool m_Checked = false;
 	float m_LabelWidth = 0.0f;
 	mutable bool m_IsHovered = false;
+	bool m_HasFocus = false, m_Lent = false, m_LentHover = false;
 	std::function<void(bool)> m_OnStateChanged;
 };
 

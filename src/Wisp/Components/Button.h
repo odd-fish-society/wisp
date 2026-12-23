@@ -1,4 +1,5 @@
 #pragma once
+#include "Wisp/Application.h"
 #include "Wisp/Core.h"
 #include "Wisp/DrawList.h"
 #include "Wisp/Animation.h"
@@ -130,6 +131,13 @@ public:
 				drawList.AddBox(layerId, absPos, geom.LocalSize, tint, args.InheritedClipIndex);
 		}
 
+		if (m_HasFocus && m_Style.FocusTint.a > 0.0f && UIApplication::IsFocusVisible())
+		{
+			const float r = std::max(m_Style.CornerRadius, 0.0f) + 2.0f;
+			const float rr[4] = { r, r, r, r };
+			drawList.AddRoundedBox(layerId, absPos - glm::vec2(2.0f), geom.LocalSize + glm::vec2(4.0f), glm::vec4(0.0f), rr, 2.0f, m_Style.FocusTint, args.InheritedClipIndex);
+		}
+
 		PaintArgs childArgs = args;
 		childArgs.InheritedClipIndex = ApplyWidgetClipping(this, drawList, args.InheritedClipIndex, absPos, geom.LocalSize);
 		ArrangedChildren arranged;
@@ -195,7 +203,6 @@ public:
 		if (m_HasFocus)
 			return;
 		m_HasFocus = true;
-		Light();
 		Tell(m_OnFocused);
 	}
 
@@ -204,7 +211,6 @@ public:
 		if (!m_HasFocus)
 			return;
 		m_HasFocus = false;
-		Light();
 		Tell(m_OnUnfocused);
 	}
 
@@ -248,10 +254,10 @@ private:
 		Tell(doubled);
 	}
 
-	// Lit while the pointer is on it or it has the focus.
+	// Lit while the pointer is on it. (The focus has its ring.)
 	void Light()
 	{
-		const bool lit = m_IsHovered || m_HasFocus;
+		const bool lit = m_IsHovered;
 		if (lit == m_IsLit)
 			return;
 		m_IsLit = lit;

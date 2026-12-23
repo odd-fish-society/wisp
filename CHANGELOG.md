@@ -52,6 +52,28 @@ disabled widget (`SetEnabled(false)`) now takes no input and no focus.
 - `Widget::OnMouseCaptureLost` is told to a widget whose captured mouse is taken
   away, and `Widget::OnFocusClick` is Enter or Space on the focused one, which a
   disabled widget no longer gets.
+- A `Slider` tells when the mouse takes hold of it and lets go
+  (`SetOnCaptureBegin`, `SetOnCaptureEnd`), its arrow keys move it by its step
+  and tell, and Enter leaves it where it is. `EditableText::SetOnFocusLost`
+  tells when a field is left, and `Dropdown::SetOnOpening` before its list opens.
+- A press of the mouse elsewhere ends the typing in an `EditableText`, before
+  what was pressed is told (`Widget::EndsOnPressElsewhere`). A Save button finds
+  what was typed.
+- The keyboard focus has a ring of its own on buttons, checkboxes and sliders,
+  in place of looking like the mouse. It shows once Tab or an arrow key moves
+  the focus and goes with the next press of the mouse
+  (`UIApplication::IsFocusVisible`).
+- Popup menus have a style, `PopupMenuStyle`, and a `Dropdown` opens its list in
+  its own style's (`DropdownStyle::Popup`). Checkboxes and sliders take every
+  colour they draw with from their style, and fields and dropdowns their padding
+  and corners.
+- A `ValueBox` takes what was typed as soon as it is left, and can show words in
+  place of 0 (`SetZeroText`).
+- A dock panel can say which panel it opens beside (`PanelDef::Beside`), and a
+  `Dropdown` under a `ScaleBox` opens a list as large as it is seen.
+- A dock well can have its window's whole room: double-click a tab, or
+  `DockState::Maximize`. The button at the end of its tabs, or a panel brought up
+  in another well, ends it.
 
 ## 0.10.0
 

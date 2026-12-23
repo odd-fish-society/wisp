@@ -73,6 +73,14 @@ public:
 		InvalidateLayout();
 	}
 
+	/// Whether it has its window's whole room, which a button at the end of the strip gives back.
+	void SetMaximized(bool maximized) { m_Maximized = maximized; }
+	/// Whether a point is on that button.
+	bool HitTestRestore(const glm::vec2& absPos) const
+	{
+		return m_Maximized && absPos.x >= m_Restore.x && absPos.x <= m_Restore.x + m_Restore.z && absPos.y >= m_Restore.y && absPos.y <= m_Restore.y + m_Restore.w;
+	}
+
 	void SetTabIcons(std::vector<std::string> icons) { m_Icons = std::move(icons); InvalidateLayout(); }
 
 	// Active tab's cached content (owned by the DockSpace panel cache).
@@ -151,7 +159,8 @@ public:
 		const float arrowSlot = 22.0f;
 		const bool arrowsShown = m_ShowScrollArrows;
 		float stripX = absPos.x;
-		float stripW = geom.LocalSize.x;
+		const float barW = geom.LocalSize.x - (m_Maximized ? 32.0f : 0.0f);
+		float stripW = barW;
 		std::vector<float> widths(m_Tabs.size());
 		float totalW = 2.0f;
 		for (int i = 0; i < (int)m_Tabs.size(); i++)
@@ -275,7 +284,7 @@ public:
 		// (and only when the toggle is on). They occupy their edge slots -
 		// the tab strip above is inset by the same amount, so the arrows
 		// never cover a tab.
-		ComputeScrollArrowRects(absPos, geom.LocalSize.x, arrowsShown);
+		ComputeScrollArrowRects(absPos, barW, arrowsShown);
 		if (m_Overflow && arrowsShown)
 		{
 			auto paintArrow = [&](const glm::vec4& r, const char* glyph) {
@@ -288,6 +297,16 @@ public:
 			};
 			paintArrow(m_ScrollArrowL, icons::ChevronLeft);
 			paintArrow(m_ScrollArrowR, icons::ChevronRight);
+		}
+
+		if (m_Maximized)
+		{
+			m_Restore = { absPos.x + geom.LocalSize.x - 28.0f, absPos.y + (m_Style.TabHeight - 24.0f) * 0.5f, 24.0f, 24.0f };
+			const bool hovered = HitTestRestore(mouse);
+			const float rr[4] = { tokens::RadiusSmall, tokens::RadiusSmall, tokens::RadiusSmall, tokens::RadiusSmall };
+			if (hovered)
+				drawList.AddRoundedBox(layerId + 5, { m_Restore.x, m_Restore.y }, { 24.0f, 24.0f }, tokens::Hover, rr, 0.0f, glm::vec4(0.0f), clip);
+			PaintIcon(drawList, icons::Copy, { m_Restore.x + 3.0f, m_Restore.y + 3.0f }, 18.0f, hovered ? tokens::TextPrimary : tokens::TextSecondary, layerId + 6, clip);
 		}
 
 		// Content
@@ -447,6 +466,8 @@ private:
 	mutable TabStyle m_Style;
 	mutable bool m_StyleDirty = true;
 	int m_PressedTab = -1;
+	bool m_Maximized = false;
+	mutable glm::vec4 m_Restore{ 0, 0, 0, 0 };
 
 	// Horizontal tab-strip scroll state (updated during paint; consumed by
 	// the wheel/arrow handlers between paints).

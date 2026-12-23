@@ -45,6 +45,10 @@ public:
 	/// Makes Enter (without Shift) hand the text to `cb`, for a field that is a form's answer (a name prompt).
 	/// Without it, Enter toggles the field's edit state.
 	void SetOnCommitted(std::function<void(const std::string&)> cb) { m_OnCommitted = std::move(cb); }
+	/// Runs `cb` with the text when the field loses the focus.
+	void SetOnFocusLost(std::function<void(const std::string&)> cb) { m_OnFocusLost = std::move(cb); }
+	/// Typing ends with a press of the mouse anywhere else.
+	bool EndsOnPressElsewhere() const override { return true; }
 	/// Makes Escape call `cb` (closing a prompt), instead of only clearing the selection.
 	void SetOnCancelled(std::function<void()> cb) { m_OnCancelled = std::move(cb); }
 	/// Selects the whole text, so typing replaces it.
@@ -65,18 +69,15 @@ public:
 		if (m_WrapMode != WrapMode::None)
 			wrapW = m_AutoWrap ? m_CachedWrapWidth : -1.0f;
 		auto s = m_FontCache->MeasureText(m_Font, m_Text.empty() ? " " : m_Text, m_FontSize, wrapW, m_WrapMode);
-		return { std::max(s.x + 16.0f, m_MinimumWidth), std::max(s.y + 8.0f, 20.0f) };
+		const EditableTextStyle& style = Style();
+		return { std::max(s.x + style.Padding.x * 2.0f + 4.0f, m_MinimumWidth), std::max(s.y + style.Padding.y * 2.0f, 20.0f) };
 	}
 
 	void ArrangeChildren(const Geometry&, ArrangedChildren&) const override {}
 
 	int OnPaint(const PaintArgs& args, const Geometry& geom, DrawList& drawList, int layerId, const WidgetStyleContext&) const override
 	{
-		if (m_StyleDirty)
-		{
-			m_Style = ResolveStyle(this, GetDefaultStyle());
-			m_StyleDirty = false;
-		}
+		Style();
 		glm::vec2 absPos = geom.LocalToAbsolute({ 0, 0 });
 		m_CachedAbsX = absPos.x;
 		m_CachedAbsY = absPos.y;
@@ -89,7 +90,7 @@ public:
 		// ring.
 		if (!m_Frameless)
 		{
-			const float r = tokens::RadiusSmall;
+			const float r = m_Style.CornerRadius;
 			const float rr[4] = { r, r, r, r };
 			const glm::vec4 border = HasFocus() ? m_Style.FocusTint : (m_IsHovered ? m_Style.BorderHoveredTint : m_Style.BorderTint);
 			drawList.AddRoundedBox(layerId, absPos, { w, h }, bgCol, rr, 1.0f, border, clipIdx);
@@ -101,12 +102,12 @@ public:
 		clipIdx = drawList.PushClip({ absPos.x + 2.0f, absPos.y, std::max(0.0f, w - 4.0f), h }, clipIdx);
 
 		FontMetrics metrics = m_FontCache->GetMetrics(m_Font, m_FontSize);
-		float startX = std::floor(absPos.x + 6.0f);
+		float startX = std::floor(absPos.x + m_Style.Padding.x);
 		if (!m_AutoWrap)
-			startX -= ScrollFor(w - 12.0f);
-		float penX = startX, penY = absPos.y + 4.0f;
+			startX -= ScrollFor(w - m_Style.Padding.x * 2.0f);
+		float penX = startX, penY = absPos.y + m_Style.Padding.y;
 		int   lineBreaks = 0; // count during paint for invalidation
-		float effWrap = m_AutoWrap ? geom.LocalSize.x - 8.0f : -1.0f;
+		float effWrap = m_AutoWrap ? geom.LocalSize.x - m_Style.Padding.x - 2.0f : -1.0f;
 		m_CachedWrapWidth = effWrap;
 		if (effWrap <= 0) effWrap = 1e9f;
 		float absRight = startX + effWrap;
@@ -464,7 +465,7 @@ public:
 
 	bool SupportsFocus() const override { return m_SupportsFocus; }
 	void OnFocusReceived() override { m_HasFocus = true; ResetBlink(); }
-	void OnFocusLost() override { m_HasFocus = false; m_Anchor = m_CaretPos; m_IsEditing = false; }
+	void OnFocusLost() override { m_HasFocus = false; m_Anchor = m_CaretPos; m_IsEditing = false; if (m_OnFocusLost) m_OnFocusLost(m_Text); }
 	bool HasFocus() const { return m_HasFocus; }
 	// A field hosted inside another field's frame (the value box) paints
 	// no background or border of its own.
@@ -477,7 +478,17 @@ public:
 	}
 
 private:
-	std::function<void(const std::string&)> m_OnCommitted;
+	const EditableTextStyle& Style() const
+	{
+		if (m_StyleDirty)
+		{
+			m_Style = ResolveStyle(this, GetDefaultStyle());
+			m_StyleDirty = false;
+		}
+		return m_Style;
+	}
+
+	std::function<void(const std::string&)> m_OnCommitted, m_OnFocusLost;
 	std::function<void()> m_OnCancelled;
 	void NotifyChanged() { if (m_OnTextChanged) m_OnTextChanged(m_Text); InvalidateLayout(); }
 	void ResetBlink() { m_BlinkVisible = true; }

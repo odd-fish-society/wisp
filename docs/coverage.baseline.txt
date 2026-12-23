@@ -20,7 +20,6 @@ constant:ui_text_vert_wgsl
 constant:wisp::InvalidFont
 constant:wisp::dock::kRatioEpsilon
 constant:wisp::popupmenu::kHeaderHeight
-constant:wisp::popupmenu::kRowHeight
 constant:wisp::popupmenu::kSeparatorHeight
 constant:wisp::popupmenu::kShortcutGap
 constant:wisp::tokens::AccentFillHover

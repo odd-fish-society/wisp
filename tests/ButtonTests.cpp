@@ -3,6 +3,7 @@
 
 #include "Wisp/Application.h"
 #include "Wisp/Components/Button.h"
+#include "Wisp/Components/EditableText.h"
 #include "Wisp/Components/Layout.h"
 #include "Wisp/Renderer.h"
 
@@ -51,7 +52,7 @@ namespace wisp::button_tests {
 		{
 			auto button = std::make_unique<Button>();
 			ButtonStyle none;
-			none.Normal.Tint = none.Hovered.Tint = none.Pressed.Tint = glm::vec4(0.0f);
+			none.Normal.Tint = none.Hovered.Tint = none.Pressed.Tint = none.FocusTint = glm::vec4(0.0f);
 			button->SetStyle(none);
 			const auto tell = [this, name](const char* what) { return [this, name, what]() { Heard += std::string(name) + what + " "; }; };
 			button->SetOnClicked(tell(":clicked")).SetOnDoubleClicked(tell(":double")).SetOnPressed(tell(":pressed")).SetOnReleased(tell(":released"));
@@ -161,6 +162,45 @@ namespace wisp::button_tests {
 		w.B->SetEnabled(false);
 		app.OnKeyDown(nullptr, 257, 0);
 		CHECK(w.Take().empty());
+	}
+
+	TEST_CASE("wisp button: the focus is shown once the keys moved it, until the mouse is pressed")
+	{
+		Window w;
+		CHECK_FALSE(UIApplication::IsFocusVisible());
+		UIApplication::Get().OnKeyDown(nullptr, 258, 0);
+		CHECK(UIApplication::IsFocusVisible());
+		w.Move(150, 50);
+		CHECK(UIApplication::IsFocusVisible());
+		w.Down();
+		CHECK_FALSE(UIApplication::IsFocusVisible());
+		w.Up();
+		UIApplication::Get().OnKeyDown(nullptr, 262, 0);
+		CHECK(UIApplication::IsFocusVisible());
+	}
+
+	TEST_CASE("wisp button: a press ends the typing in a field before it is told")
+	{
+		Window w;
+		auto made = std::make_unique<EditableText>(nullptr, InvalidFont, 14.0f, "Rope");
+		EditableText* field = made.get();
+		field->SetFrameless(true); // (it draws nothing)
+		field->SetOnFocusLost([&w](const std::string& text) { w.Heard += "left:" + text + " "; });
+		LayoutSlot slot;
+		slot.Size = { 100.0f, 100.0f };
+		slot.Align = { HAlign::Left, VAlign::Top };
+		slot.Space.Left = 200.0f;
+		w.Root->AddChild(std::move(made), slot);
+		w.Move(250, 50);
+		w.Down();
+		w.Up();
+		CHECK(UIApplication::Get().GetFocusWidget() == field);
+		w.Move(50, 50);
+		w.Take();
+		w.Down();
+		CHECK(w.Take() == "left:Rope a:pressed ");
+		CHECK(UIApplication::Get().GetFocusWidget() == nullptr);
+		w.Up();
 	}
 
 	TEST_CASE("wisp button: disabled and enabled, and the window left, under a pointer that rests")

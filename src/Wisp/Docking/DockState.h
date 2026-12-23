@@ -35,6 +35,8 @@ public:
 		bool KeepAlive = false;
 		glm::vec2 MinSize{ 140.0f, 100.0f };
 		bool TickWhenHidden = false;
+		/// The panel it opens beside, as another tab of its well. Empty is the window's first well.
+		dock::PanelId Beside = {};
 	};
 
 	// Trace sinks - DockSpace projections install their own (trace is a
@@ -68,6 +70,7 @@ public:
 	// ---- Layout / model ----
 	void SetLayout(const dock::DockLayout& model)
 	{
+		m_Maximized = 0;
 		m_Model = dock::CloneLayout(model);
 		m_Model.Version++;
 		Trace("SetLayout " + dock::SerializeLayout(m_Model, false));
@@ -82,6 +85,38 @@ public:
 		m_Model.Version++;
 		Trace("restore snapshot");
 	}
+
+	// ---- One well over its whole window ----
+	/// Gives the well that holds a panel its window's whole room, with the others hidden until Restore. False for a
+	/// panel that floats or is not open. It is not saved. A panel activated in another well of that window ends it,
+	/// and so does closing the panel it was for.
+	bool Maximize(const dock::PanelId& id)
+	{
+		const dock::NodeId well = FindPanelWell(id);
+		if (well == 0 || IsFloating(well))
+			return false;
+		m_MaximizedFor = id;
+		if (well == m_Maximized)
+			return true;
+		m_Maximized = well;
+		m_Model.Version++;
+		Trace("Maximize " + id);
+		return true;
+	}
+	/// Shows every well again.
+	void Restore()
+	{
+		m_MaximizedFor.clear();
+		if (m_Maximized == 0)
+			return;
+		m_Maximized = 0;
+		m_Model.Version++;
+		Trace("Restore");
+	}
+	/// The well that has its window's whole room, or 0.
+	dock::NodeId GetMaximizedWell() const { return m_Maximized != 0 && dock::FindNode(m_Model, m_Maximized) ? m_Maximized : 0; }
+	/// Whether the well that holds a panel has its window's whole room.
+	bool IsMaximized(const dock::PanelId& id) const { return GetMaximizedWell() != 0 && FindPanelWell(id) == m_Maximized; }
 
 	// ---- Panel open/close/activate ----
 	// Default well rule: searches the MAIN window. The optional targetWindow
@@ -111,7 +146,7 @@ public:
 			}
 		}
 
-		dock::NodeId well = (targetWindow != 0) ? FirstWellOf(targetWindow) : DefaultWell();
+		dock::NodeId well = (targetWindow != 0) ? FirstWellOf(targetWindow) : FindPanelWell(def.Beside);
 		if (well == 0) well = DefaultWell();
 		dock::InsertTab(m_Model, well, id, -1, def.Singleton);
 		dock::SetActiveTab(m_Model, well, (int)dock::FindNode(m_Model, well)->Tabs.size() - 1);
@@ -157,6 +192,8 @@ public:
 		}
 
 		ApplyPanelClosePolicy(id);
+		if (m_MaximizedFor == id)
+			Restore();
 		if (m_CurrentPanelId == id)
 			m_CurrentPanelId.clear();
 		Trace("ClosePanel " + id);
@@ -203,6 +240,10 @@ public:
 	void ActivatePanel(const dock::PanelId& id)
 	{
 		m_CurrentPanelId = id;
+		// (What is brought up is seen: not behind a well over the whole window.)
+		if (const dock::NodeId whole = GetMaximizedWell(); whole != 0)
+			if (const dock::NodeId well = FindPanelWell(id); well != 0 && well != whole && dock::FindWindowContainingNode(m_Model, well) == dock::FindWindowContainingNode(m_Model, whole) && !IsFloating(well))
+				Restore();
 		if (!UIApplication::IsValid()) return;
 		UIApplication& app = UIApplication::Get();
 		std::string name = "panel:" + id;
@@ -246,6 +287,7 @@ public:
 				}
 			}
 		}
+		m_Maximized = 0;
 		m_Model = std::move(loaded);
 		m_Model.Version++;
 		m_CurrentPanelId.clear();
@@ -255,6 +297,7 @@ public:
 
 	void ResetLayout()
 	{
+		m_Maximized = 0;
 		m_Model = BuildDefaultModel();
 		m_Model.Version++;
 		m_CurrentPanelId.clear();
@@ -292,6 +335,16 @@ public:
 			}
 		}
 		return 0;
+	}
+
+	/// Whether a node is in a panel that floats over its window.
+	bool IsFloating(dock::NodeId node) const
+	{
+		for (const dock::WindowNode& w : m_Model.Windows)
+			for (const auto& f : w.Floating)
+				if (dock::FindNode(f, node))
+					return true;
+		return false;
 	}
 
 	// An optional icon string per panel (an icons:: glyph) - the tab
@@ -510,6 +563,8 @@ private:
 	dock::DockLayout m_Model;
 	std::unordered_map<dock::PanelId, std::shared_ptr<Widget>> m_Cache;
 	std::string m_CurrentPanelId;
+	dock::NodeId m_Maximized = 0;
+	dock::PanelId m_MaximizedFor;
 	std::unordered_map<const void*, std::function<void(const std::string&)>> m_TraceSinks;
 };
 

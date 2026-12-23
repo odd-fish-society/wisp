@@ -333,6 +333,8 @@ public:
 	virtual void  OnFocusClick() { OnMouseButtonDown({}, 0); OnMouseButtonUp({}, 0); }
 	virtual void  OnFocusReceived()  {}
 	virtual void  OnFocusLost()      {}
+	/// Whether a press of the mouse anywhere else takes the focus from it, as from what is typed in.
+	virtual bool  EndsOnPressElsewhere() const { return false; }
 	virtual NavigationReply OnNavigation(const FocusEvent&) { return NavigationReply::Escape; }
 
 	// --- Drag & drop (router-driven; see Application.cpp) ---

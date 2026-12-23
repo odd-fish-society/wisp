@@ -12,6 +12,7 @@
 #include "Wisp/DrawList.h"
 #include "Wisp/FontCache.h"
 #include "Wisp/Icons.h"
+#include "Wisp/Style.h"
 #include "Wisp/StyleTokens.h"
 #include "Wisp/Components/BoxPanel.h"
 
@@ -52,7 +53,7 @@ struct PopupMenuEntry
 
 namespace popupmenu {
 
-inline constexpr float kRowHeight = 26.0f;
+inline constexpr float kRowHeight = 26.0f; // (PopupMenuStyle::RowHeight, where there is no style)
 inline constexpr float kSeparatorHeight = 9.0f;
 inline constexpr float kHeaderHeight = 24.0f;
 inline constexpr float kPad = 4.0f;          // frame padding
@@ -94,8 +95,8 @@ class PopupMenuRow : public Widget
 public:
 	WISP_WIDGET_TYPE(PopupMenuRow)
 
-	PopupMenuRow(FontCache* fc, FontHandle font, float fontSize, PopupMenuEntry entry)
-		: m_FontCache(fc), m_Font(font), m_FontSize(fontSize), m_Entry(std::move(entry))
+	PopupMenuRow(FontCache* fc, FontHandle font, float fontSize, PopupMenuEntry entry, const PopupMenuStyle& style = {})
+		: m_FontCache(fc), m_Font(font), m_FontSize(fontSize), m_Entry(std::move(entry)), m_Style(style)
 	{
 		if (!m_Entry.Separator && !m_Entry.Header && m_Entry.Enabled)
 			SetCursor(CursorType::Hand);
@@ -110,7 +111,7 @@ public:
 			? m_FontCache->MeasureText(m_Font, m_Entry.Shortcut, tokens::FontSmall).x + popupmenu::kShortcutGap : 0.0f;
 		const float trailingW = m_Entry.TrailingCheck ? 24.0f : 0.0f;
 		return { popupmenu::kLeadColumn + labelW + shortcutW + trailingW + 16.0f,
-			m_Entry.Header ? popupmenu::kHeaderHeight : popupmenu::kRowHeight };
+			m_Entry.Header ? popupmenu::kHeaderHeight : m_Style.RowHeight };
 	}
 
 	void ArrangeChildren(const Geometry&, ArrangedChildren&) const override {}
@@ -134,12 +135,12 @@ public:
 		{
 			const float r[4] = { tokens::RadiusSmall, tokens::RadiusSmall, tokens::RadiusSmall, tokens::RadiusSmall };
 			dl.AddRoundedBox(layerId, { pos.x + 2.0f, pos.y + 1.0f }, { size.x - 4.0f, size.y - 2.0f },
-				m_Pressed ? tokens::AccentFillPressed : tokens::AccentFill, r, 0.0f, glm::vec4(0.0f), clip);
+				m_Pressed ? m_Style.Pressed.Tint : m_Style.Hovered.Tint, r, 0.0f, glm::vec4(0.0f), clip);
 		}
 
-		const glm::vec4 textCol = m_Entry.Header ? tokens::TextMuted
-			: (!m_Entry.Enabled ? tokens::TextDisabled : (hot ? tokens::TextOnAccent : tokens::TextPrimary));
-		const glm::vec4 subCol = hot ? tokens::WithAlpha(tokens::TextOnAccent, 0.9f) : tokens::TextMuted; // 4.9:1 on AccentFill
+		const glm::vec4 textCol = m_Entry.Header ? m_Style.MutedTint
+			: (!m_Entry.Enabled ? tokens::TextDisabled : (hot ? m_Style.TextHoveredTint : m_Style.TextTint));
+		const glm::vec4 subCol = hot ? tokens::WithAlpha(m_Style.TextHoveredTint, 0.9f) : m_Style.MutedTint; // 4.9:1 on AccentFill
 
 		const FontMetrics fm = m_FontCache->GetMetrics(LabelFont(), LabelSize());
 		const float baseline = std::round(pos.y + (size.y - fm.LineHeight) * 0.5f + fm.Ascent);
@@ -154,8 +155,8 @@ public:
 			const float iconPx = 15.0f;
 			const FontMetrics im = m_FontCache->GetMetrics(iconFont, iconPx);
 			const float iy = std::round(pos.y + (size.y - im.LineHeight) * 0.5f + im.Ascent);
-			const glm::vec4 iconCol = leadCheck ? (hot ? tokens::TextOnAccent : tokens::Accent)
-				: (!m_Entry.Enabled ? tokens::TextDisabled : (hot ? tokens::TextOnAccent : tokens::TextSecondary));
+			const glm::vec4 iconCol = leadCheck ? (hot ? m_Style.TextHoveredTint : m_Style.AccentTint)
+				: (!m_Entry.Enabled ? tokens::TextDisabled : (hot ? m_Style.TextHoveredTint : m_Style.IconTint));
 			popupmenu::PaintRun(dl, m_FontCache, iconFont, iconPx, { pos.x + 9.0f, iy }, lead, iconCol, layerId + 1, clip);
 		}
 
@@ -177,7 +178,7 @@ public:
 			const FontMetrics im = m_FontCache->GetMetrics(iconFont, iconPx);
 			const float iy = std::round(pos.y + (size.y - im.LineHeight) * 0.5f + im.Ascent);
 			popupmenu::PaintRun(dl, m_FontCache, iconFont, iconPx, { std::round(pos.x + size.x - 12.0f - iconPx), iy },
-				icons::Check, hot ? tokens::TextOnAccent : tokens::Accent, layerId + 1, clip);
+				icons::Check, hot ? m_Style.TextHoveredTint : m_Style.AccentTint, layerId + 1, clip);
 		}
 		return layerId + 2;
 	}
@@ -235,6 +236,7 @@ private:
 	FontHandle m_Font;
 	float m_FontSize;
 	PopupMenuEntry m_Entry;
+	PopupMenuStyle m_Style;
 	bool m_Hovered = false;
 	bool m_Pressed = false;
 	bool m_Highlighted = false;
@@ -247,8 +249,8 @@ class PopupFrame : public Widget
 public:
 	WISP_WIDGET_TYPE(PopupFrame)
 
-	explicit PopupFrame(std::unique_ptr<Widget> child, float minWidth = 0.0f, float padding = popupmenu::kPad)
-		: m_Child(std::move(child)), m_MinWidth(minWidth), m_Padding(padding)
+	explicit PopupFrame(std::unique_ptr<Widget> child, float minWidth = 0.0f, float padding = popupmenu::kPad, const PopupMenuStyle& style = {})
+		: m_Child(std::move(child)), m_MinWidth(minWidth), m_Padding(padding), m_Style(style)
 	{
 		if (m_Child)
 			SetupParentChild(this, m_Child.get());
@@ -274,12 +276,12 @@ public:
 	int OnPaint(const PaintArgs& args, const Geometry& geom, DrawList& dl, int layerId, const WidgetStyleContext& style) const override
 	{
 		const glm::vec2 pos = geom.LocalToAbsolute({ 0, 0 });
-		const float r = tokens::RadiusMedium + 1.0f;
+		const float r = m_Style.CornerRadius;
 		const float rr[4] = { r, r, r, r };
 		const float sr[4] = { r + 2.0f, r + 2.0f, r + 2.0f, r + 2.0f };
 		dl.AddRoundedBox(layerId, pos + glm::vec2(-1.0f, 3.0f), geom.LocalSize + glm::vec2(2.0f, 3.0f), tokens::WithAlpha(tokens::Shadow, 0.28f), sr, 0.0f, glm::vec4(0.0f), args.InheritedClipIndex);
 		dl.AddRoundedBox(layerId, pos + glm::vec2(0.0f, 1.0f), geom.LocalSize + glm::vec2(0.0f, 1.0f), tokens::WithAlpha(tokens::Shadow, 0.35f), rr, 0.0f, glm::vec4(0.0f), args.InheritedClipIndex);
-		dl.AddRoundedBox(layerId + 1, pos, geom.LocalSize, tokens::Popup, rr, 1.0f, tokens::BorderStrong, args.InheritedClipIndex);
+		dl.AddRoundedBox(layerId + 1, pos, geom.LocalSize, m_Style.Background.Tint, rr, 1.0f, m_Style.BorderTint, args.InheritedClipIndex);
 		int next = layerId + 2;
 		ArrangedChildren arranged;
 		ArrangeChildren(geom, arranged);
@@ -294,6 +296,7 @@ private:
 	std::unique_ptr<Widget> m_Child;
 	float m_MinWidth = 0.0f;
 	float m_Padding = popupmenu::kPad;
+	PopupMenuStyle m_Style;
 };
 
 // The rows of every popup menu and flat dropdown list, typeable. It takes
@@ -312,8 +315,8 @@ public:
 	static constexpr size_t kAlwaysShowFieldAt = 8; // selectable rows
 	static constexpr float kFieldHeight = 30.0f;
 
-	FilterablePopupList(FontCache* fc, FontHandle font, float fontSize, std::vector<PopupMenuEntry> entries)
-		: m_FontCache(fc), m_Font(font), m_FontSize(fontSize), m_Entries(std::move(entries))
+	FilterablePopupList(FontCache* fc, FontHandle font, float fontSize, std::vector<PopupMenuEntry> entries, const PopupMenuStyle& style = {})
+		: m_FontCache(fc), m_Font(font), m_FontSize(fontSize), m_Entries(std::move(entries)), m_Style(style)
 	{
 		SetSupportsFocus(true);
 		size_t selectable = 0;
@@ -321,7 +324,7 @@ public:
 		{
 			if (!e.Separator && !e.Header && e.Enabled)
 				selectable++;
-			m_Width = std::max(m_Width, PopupMenuRow(fc, font, fontSize, e).ComputeDesiredSize().x);
+			m_Width = std::max(m_Width, PopupMenuRow(fc, font, fontSize, e, m_Style).ComputeDesiredSize().x);
 		}
 		m_AlwaysShowField = selectable >= kAlwaysShowFieldAt;
 		Rebuild();
@@ -339,7 +342,7 @@ public:
 			h += d.y;
 		}
 		if (m_Rows.empty())
-			h += popupmenu::kRowHeight;
+			h += m_Style.RowHeight;
 		return { std::max(m_Width, 180.0f), h };
 	}
 
@@ -370,20 +373,20 @@ public:
 			const float r[4] = { tokens::RadiusSmall, tokens::RadiusSmall, tokens::RadiusSmall, tokens::RadiusSmall };
 			const glm::vec2 fieldPos = { pos.x + 2.0f, pos.y + 2.0f };
 			const glm::vec2 fieldSize = { geom.LocalSize.x - 4.0f, kFieldHeight - 6.0f };
-			dl.AddRoundedBox(layerId, fieldPos, fieldSize, tokens::Field, r, 1.0f, m_Filter.empty() ? tokens::Border : tokens::Accent, clip);
+			dl.AddRoundedBox(layerId, fieldPos, fieldSize, m_Style.Field.Tint, r, 1.0f, m_Filter.empty() ? m_Style.FieldBorderTint : m_Style.AccentTint, clip);
 			const FontHandle iconFont = UIApplication::FontOr(FontRole::Icons, m_Font);
 			const FontMetrics im = m_FontCache->GetMetrics(iconFont, 12.0f);
 			popupmenu::PaintRun(dl, m_FontCache, iconFont, 12.0f,
-				{ fieldPos.x + 8.0f, std::round(fieldPos.y + (fieldSize.y - im.LineHeight) * 0.5f + im.Ascent) }, icons::Search, tokens::TextMuted, layerId + 1, clip);
+				{ fieldPos.x + 8.0f, std::round(fieldPos.y + (fieldSize.y - im.LineHeight) * 0.5f + im.Ascent) }, icons::Search, m_Style.MutedTint, layerId + 1, clip);
 			const FontMetrics fm = m_FontCache->GetMetrics(m_Font, tokens::FontSmall);
 			const float baseline = std::round(fieldPos.y + (fieldSize.y - fm.LineHeight) * 0.5f + fm.Ascent);
 			const float textX = fieldPos.x + 26.0f;
 			if (m_Filter.empty())
-				popupmenu::PaintRun(dl, m_FontCache, m_Font, tokens::FontSmall, { textX, baseline }, "Type to filter", tokens::TextMuted, layerId + 1, clip);
+				popupmenu::PaintRun(dl, m_FontCache, m_Font, tokens::FontSmall, { textX, baseline }, "Type to filter", m_Style.MutedTint, layerId + 1, clip);
 			else
 			{
-				const float w = popupmenu::PaintRun(dl, m_FontCache, m_Font, tokens::FontSmall, { textX, baseline }, m_Filter, tokens::TextPrimary, layerId + 1, clip);
-				dl.AddBox(layerId + 1, { textX + w + 1.0f, fieldPos.y + 5.0f }, { 1.0f, fieldSize.y - 10.0f }, tokens::TextPrimary, clip);
+				const float w = popupmenu::PaintRun(dl, m_FontCache, m_Font, tokens::FontSmall, { textX, baseline }, m_Filter, m_Style.TextTint, layerId + 1, clip);
+				dl.AddBox(layerId + 1, { textX + w + 1.0f, fieldPos.y + 5.0f }, { 1.0f, fieldSize.y - 10.0f }, m_Style.TextTint, clip);
 			}
 			next = layerId + 2;
 		}
@@ -392,8 +395,8 @@ public:
 			const FontMetrics fm = m_FontCache->GetMetrics(m_Font, m_FontSize);
 			const float y = pos.y + FieldHeight();
 			popupmenu::PaintRun(dl, m_FontCache, m_Font, m_FontSize,
-				{ pos.x + popupmenu::kLeadColumn, std::round(y + (popupmenu::kRowHeight - fm.LineHeight) * 0.5f + fm.Ascent) },
-				"No matches", tokens::TextMuted, next, clip);
+				{ pos.x + popupmenu::kLeadColumn, std::round(y + (m_Style.RowHeight - fm.LineHeight) * 0.5f + fm.Ascent) },
+				"No matches", m_Style.MutedTint, next, clip);
 			return next + 1;
 		}
 		ArrangedChildren arranged;
@@ -503,7 +506,7 @@ private:
 				if (Lower(e.Label).find(needle) == std::string::npos)
 					continue;
 			}
-			m_Rows.push_back(std::make_unique<PopupMenuRow>(m_FontCache, m_Font, m_FontSize, e));
+			m_Rows.push_back(std::make_unique<PopupMenuRow>(m_FontCache, m_Font, m_FontSize, e, m_Style));
 			SetupParentChild(this, m_Rows.back().get());
 		}
 		// A filter highlights its best (first) match, so Enter runs it.
@@ -543,6 +546,7 @@ private:
 	FontHandle m_Font;
 	float m_FontSize;
 	std::vector<PopupMenuEntry> m_Entries;
+	PopupMenuStyle m_Style;
 	std::vector<std::unique_ptr<PopupMenuRow>> m_Rows;
 	std::string m_Filter;
 	int m_Highlight = -1; // among the selectable rows; -1 = none until the keyboard moves
