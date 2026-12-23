@@ -35,6 +35,13 @@ disabled widget (`SetEnabled(false)`) now takes no input and no focus.
   a `ScrollBox` can want its content's height (`SetFitContent`), and a
   `Border` takes a padding for each side.
 - `code::EditorModel` says whether there is something to undo or redo.
+- `wisp::FindWords` finds where words were painted, for a test that uses the
+  interface by what is read on it.
+- An `EditableText` keeps its words inside the field and follows the caret
+  along a line too long for it.
+- Text under a `ScaleBox` stands on whole pixels, so its letters share a line.
+- `EditorModel::CanUndo` / `CanRedo`, and `kit::AddEmptyState` takes the width
+  its hint wraps at.
 
 ## 0.10.0
 
