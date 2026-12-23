@@ -390,6 +390,42 @@ public:
 		return idx;
 	}
 
+	// Everything painted from `first` on, `opacity` as visible.
+	void FadeFrom(size_t first, float opacity)
+	{
+		for (size_t i = first; i < Elements.size(); i++)
+		{
+			DrawElement& e = Elements[i];
+			for (glm::vec4* colour : { &e.Tint, &e.ImageBrush.Tint, &e.OutlineColour, &e.GradientColorTL, &e.GradientColorTR, &e.GradientColorBR,
+				&e.GradientColorBL, &e.TriC[0], &e.TriC[1], &e.TriC[2] })
+				colour->a *= opacity;
+		}
+	}
+
+	// Everything painted and every clip pushed from these on, scaled about `origin`.
+	void ScaleFrom(size_t firstElement, size_t firstClip, const glm::vec2& origin, float scale)
+	{
+		const auto move = [&](glm::vec2& p) { p = origin + (p - origin) * scale; };
+		for (size_t i = firstElement; i < Elements.size(); i++)
+		{
+			DrawElement& e = Elements[i];
+			for (glm::vec2* p : { &e.Position, &e.LineP0, &e.LineP1, &e.TriP[0], &e.TriP[1], &e.TriP[2] })
+				move(*p);
+			for (glm::vec2& p : e.PolyPoints)
+				move(p);
+			e.Size *= scale;
+			for (float* length : { &e.TextAdvance, &e.TextHeight, &e.CornerRadii[0], &e.CornerRadii[1], &e.CornerRadii[2], &e.CornerRadii[3],
+				&e.OutlineWidth, &e.LineThickness, &e.PolyThickness })
+				*length *= scale;
+		}
+		for (size_t i = firstClip; i < ClipRects.size(); i++)
+		{
+			glm::vec2 at(ClipRects[i]);
+			move(at);
+			ClipRects[i] = { at.x, at.y, ClipRects[i].z * scale, ClipRects[i].w * scale };
+		}
+	}
+
 	void Clear()
 	{
 		Elements.clear();

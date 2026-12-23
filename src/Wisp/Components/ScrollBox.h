@@ -19,6 +19,9 @@ public:
 	// Vertical-only scrolling: the child is laid out at the viewport width
 	// (an inspector's rows compress; nothing ever scrolls sideways).
 	ScrollBox& SetFitWidth(bool fit) { m_FitWidth = fit; InvalidateLayout(); return *this; }
+	// Wants to be as high as its content (what holds it limits it), instead
+	// of a height of its own.
+	ScrollBox& SetFitContent(bool fit) { m_FitContent = fit; InvalidateLayout(); return *this; }
 	// Scroll from code (clamped at the next arrange); ScrollToEnd shows
 	// the bottom - a log's newest lines.
 	void SetScrollY(float y) { m_ScrollOffset.y = std::max(0.0f, y); }
@@ -34,7 +37,7 @@ public:
 		glm::vec2 d = m_Child->ComputeDesiredSize();
 		m_Child->SetCachedDesiredSize(d);
 		if (m_ForcedHeight > 0) return { d.x, m_ForcedHeight };
-		return { d.x, 200.0f };
+		return { d.x + (m_FitContent ? m_ScrollBarWidth : 0.0f), m_FitContent ? d.y : 200.0f };
 	}
 
 	void ArrangeChildren(const Geometry& geom, ArrangedChildren& out) const override
@@ -96,7 +99,7 @@ public:
 
 			// No track, a slim rounded thumb that widens + brightens while
 			// the pointer is over the bar.
-			const glm::vec2 mouse = UIApplication::IsValid() ? UIApplication::Get().GetMousePos() : glm::vec2(-1.0f);
+			const glm::vec2 mouse = UIApplication::IsValid() ? UIApplication::ToWidget(this, UIApplication::Get().GetMousePos()) : glm::vec2(-1.0f);
 			const bool barHot = mouse.x >= barX - 2.0f && mouse.x <= barX + m_ScrollBarWidth
 				&& mouse.y >= absPos.y && mouse.y <= absPos.y + trackH;
 			const float thumbW = barHot ? m_ScrollBarWidth - 3.0f : 5.0f;
@@ -181,6 +184,7 @@ private:
 	mutable glm::vec2 m_ScrollOffset = { 0, 0 };
 	float m_ScrollBarWidth = 10.0f;
 	bool m_FitWidth = false;
+	bool m_FitContent = false;
 	float m_ForcedHeight = -1.0f;  // <0 = use parent-allocated height
 
 	// Cache for scrollbar interaction

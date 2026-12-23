@@ -33,6 +33,18 @@ public:
 	const std::string& GetText() const { return m_Text; }
 	void SetColour(const glm::vec4& c) { m_Colour = c; }
 
+	void SetFont(FontHandle font, float size)
+	{
+		if (font == m_Font && size == m_FontSize)
+			return;
+		m_Font = font;
+		m_FontSize = size;
+		m_CachedWrapWidth = -1.0f;
+		InvalidateLayout();
+	}
+	// Where each line stands in the block's width.
+	void SetAlign(HAlign align) { m_Align = align; }
+
 	void SetWrapMode(WrapMode m) { m_WrapMode = m; InvalidateLayout(); }
 	void SetWrapWidth(float w) { m_WrapWidth = w; InvalidateLayout(); }
 	void SetAutoWrap(bool b) { m_AutoWrap = b; InvalidateLayout(); }
@@ -107,6 +119,15 @@ public:
 		// word per line ("Capture / All").
 		const float wrapLimit = absRight - penX + 0.5f;
 		float lineW = 0.0f;
+		size_t lineStart = drawList.Elements.size();
+		const auto alignLine = [&](float width) {
+			const float left = geom.LocalSize.x - width;
+			const float shift = m_Align == HAlign::Center ? left * 0.5f : m_Align == HAlign::Right ? left : 0.0f;
+			if (shift > 0.0f)
+				for (size_t i = lineStart; i < drawList.Elements.size(); i++)
+					drawList.Elements[i].Position.x += std::floor(shift);
+			lineStart = drawList.Elements.size();
+		};
 
 		while (p < end)
 		{
@@ -116,7 +137,7 @@ public:
 			else if ((*p & 0xF0) == 0xE0 && p+2<end) { cp = ((*p & 0x0F)<<12)|((p[1]&0x3F)<<6)|(p[2]&0x3F); p+=3; }
 			else { p++; continue; }
 
-			if (cp == '\n') { penX = std::floor(geom.LocalToAbsolute({0,0}).x); lineW = 0.0f; penY += metrics.LineHeight; prevCp = 0; continue; }
+			if (cp == '\n') { alignLine(lineW); penX = std::floor(geom.LocalToAbsolute({0,0}).x); lineW = 0.0f; penY += metrics.LineHeight; prevCp = 0; continue; }
 
 			const GlyphInfo* gi = m_FontCache->GetGlyph(m_Font, cp, m_FontSize);
 			if (!gi) continue;
@@ -133,6 +154,7 @@ public:
 			bool overflow = (effectiveWrap > 0.0f && lineW + advance > wrapLimit + 0.01f && lineW > 0.0f);
 			if (overflow && m_WrapMode != WrapMode::None)
 			{
+				alignLine(lineW);
 				penX = std::floor(geom.LocalToAbsolute({0,0}).x);
 				lineW = 0.0f;
 				penY += metrics.LineHeight;
@@ -170,6 +192,7 @@ public:
 					}
 					if (lineW + advance + wordWidth > wrapLimit && lineW > 0.0f)
 					{
+						alignLine(lineW);
 						penX = std::floor(geom.LocalToAbsolute({0,0}).x);
 						lineW = 0.0f;
 						penY += metrics.LineHeight;
@@ -187,6 +210,7 @@ public:
 			lineW += advance;
 			prevCp = cp;
 		}
+		alignLine(lineW);
 		// If text wrapped beyond measured height, invalidate for next-frame reflow
 		if (m_AutoWrap && m_WrapMode != WrapMode::None && m_FontCache)
 		{
@@ -204,6 +228,7 @@ private:
 	float      m_FontSize;
 	std::string m_Text;
 	glm::vec4  m_Colour = { 1,1,1,1 };
+	HAlign     m_Align = HAlign::Left;
 	WrapMode        m_WrapMode = WrapMode::Word;
 	bool            m_AutoWrap = true;
 	float           m_WrapWidth = -1.0f;

@@ -32,6 +32,8 @@ struct ButtonStyle
 	glm::vec2 PressedContentOffset{ 0, 0 };
 	// Rounded by default; 0 = a flat row.
 	float CornerRadius = tokens::RadiusSmall;
+	float OutlineWidth = 0.0f;
+	glm::vec4 OutlineTint{ 0.0f };
 	bool operator==(const ButtonStyle&) const = default;
 };
 
@@ -91,6 +93,21 @@ struct EditableTextStyle
 	glm::vec4 TextTint = tokens::TextPrimary;
 	glm::vec4 PlaceholderTint = tokens::TextMuted;
 	bool operator==(const EditableTextStyle&) const = default;
+};
+
+// ---- DropdownStyle ---------------------------------------------------------
+
+struct DropdownStyle
+{
+	WISP_STYLE_TYPE(DropdownStyle)
+	Brush Background{ tokens::Field };
+	Brush HoveredBackground{ tokens::FieldHover };
+	glm::vec4 BorderTint = tokens::Border;
+	glm::vec4 BorderHoveredTint = tokens::BorderStrong;
+	glm::vec4 FocusTint = tokens::Accent;
+	glm::vec4 TextTint = tokens::TextPrimary;
+	glm::vec4 IconTint = tokens::TextSecondary;
+	bool operator==(const DropdownStyle&) const = default;
 };
 
 // ---- PanelStyle (used by Border) -------------------------------------------

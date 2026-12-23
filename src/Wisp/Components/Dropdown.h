@@ -67,8 +67,6 @@ namespace wisp {
 		: m_FontCache(fc), m_Font(font), m_FontSize(fontSize)
 	{
 		SetSupportsFocus(true);
-		m_BgStyle = PanelStyle();
-		m_BgStyle.Background.Tint = tokens::Field;
 	}
 
 	// The section-header marker (the leading \x01 byte) - such an
@@ -119,7 +117,7 @@ namespace wisp {
 			auto s = m_FontCache->MeasureText(m_Font, o, m_FontSize);
 			maxW = std::max(maxW, s.x);
 		}
-		return { std::max(maxW + 36.0f, 120.0f), tokens::FieldHeight + 2.0f };
+		return { std::max(maxW + 36.0f, 120.0f), std::max(tokens::FieldHeight + 2.0f, std::round(m_FontCache->GetMetrics(m_Font, m_FontSize).LineHeight) + 8.0f) };
 	}
 
 	void ArrangeChildren(const Geometry&, ArrangedChildren&) const override {}
@@ -128,7 +126,7 @@ namespace wisp {
 	{
 		if (m_StyleDirty)
 		{
-			m_BgStyle = ResolveStyle(this, m_BgStyle);
+			m_Style = ResolveStyle(this, DropdownStyle());
 			m_StyleDirty = false;
 		}
 
@@ -140,11 +138,11 @@ namespace wisp {
 		int clipIdx = args.InheritedClipIndex;
 
 		// The field look + a chevron icon.
-		const glm::vec4 bg = m_IsHovered ? tokens::FieldHover : m_BgStyle.Background.Tint;
+		const glm::vec4 bg = m_IsHovered ? m_Style.HoveredBackground.Tint : m_Style.Background.Tint;
 		const float r = tokens::RadiusSmall;
 		const float rr[4] = { r, r, r, r };
 		drawList.AddRoundedBox(layerId, absPos, { w, h }, bg, rr, 1.0f,
-			(UIApplication::IsValid() && UIApplication::Get().GetFocusWidget() == this) ? tokens::Accent : (m_IsHovered ? tokens::BorderStrong : tokens::Border), clipIdx);
+			(UIApplication::IsValid() && UIApplication::Get().GetFocusWidget() == this) ? m_Style.FocusTint : (m_IsHovered ? m_Style.BorderHoveredTint : m_Style.BorderTint), clipIdx);
 
 		if (m_FontCache)
 		{
@@ -153,7 +151,7 @@ namespace wisp {
 			const FontMetrics im = m_FontCache->GetMetrics(iconFont, iconPx);
 			popupmenu::PaintRun(drawList, m_FontCache, iconFont, iconPx,
 				{ std::round(absPos.x + w - 20.0f), std::round(absPos.y + (h - im.LineHeight) * 0.5f + im.Ascent) },
-				icons::ChevronDown, m_IsHovered ? tokens::TextPrimary : tokens::TextSecondary, layerId + 2, clipIdx);
+				icons::ChevronDown, m_IsHovered ? m_Style.TextTint : m_Style.IconTint, layerId + 2, clipIdx);
 		}
 
 		// Selected text (truncated against the chevron)
@@ -170,7 +168,7 @@ namespace wisp {
 				text += "...";
 			}
 			popupmenu::PaintRun(drawList, m_FontCache, m_Font, m_FontSize, { std::round(absPos.x + 8.0f), ty },
-				text, tokens::TextPrimary, layerId + 3, clipIdx);
+				text, m_Style.TextTint, layerId + 3, clipIdx);
 		}
 		return layerId+4;
 	}
@@ -224,7 +222,7 @@ namespace wisp {
 		// desired size is zero until the first arrangement - the
 		// ComputeDesiredSize's floor covers the click-time case).
 		float anchorY = m_CachedAbsY + (GetCachedDesiredSize().y > 0.0f ? GetCachedDesiredSize().y : ComputeDesiredSize().y);
-		UIApplication::Get().ShowPopupAt(std::move(sized), {m_CachedAbsX, anchorY + 2.0f});
+		UIApplication::Get().ShowPopupAt(std::move(sized), UIApplication::ToWindow(this, { m_CachedAbsX, anchorY + 2.0f }));
 		return Reply::Handled_();
 	}
 
@@ -327,7 +325,7 @@ private:
 	mutable float m_CachedAbsX = 0.0f;
 	mutable float m_CachedAbsY = 0.0f;
 	mutable float m_CachedWidth = 0.0f;
-	mutable PanelStyle m_BgStyle;
+	mutable DropdownStyle m_Style;
 	std::function<void(int, const std::string&)> m_OnChanged;
 };
 

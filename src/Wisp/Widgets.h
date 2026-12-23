@@ -23,6 +23,7 @@ template<typename T> class WidgetRef;
 #include "Wisp/Components/SizeBox.h"
 #include "Wisp/Components/ScaleBox.h"
 #include "Wisp/Components/Overlay.h"
+#include "Wisp/Components/Layout.h"
 #include "Wisp/Components/Canvas.h"
 #include "Wisp/Components/ScrollBox.h"
 #include "Wisp/Components/Slider.h"

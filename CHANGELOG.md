@@ -6,7 +6,8 @@ the API; every entry says what callers need to change.
 
 ## Unreleased
 
-Curve and gradient editors. Callers need no change.
+Curve and gradient editors, and the layout panels a visual editor needs. A
+disabled widget (`SetEnabled(false)`) now takes no input and no focus.
 
 - `wisp::CurveEditor` edits a curve over 0..1 (tmath's `CurveKey`): drag
   keys and their slopes, add keys with a double-click or a right-click,
@@ -21,6 +22,18 @@ Curve and gradient editors. Callers need no change.
 - A menu, a tooltip or any popup opened near the window's right or bottom
   edge moves back inside the window (`UIApplication::ShowPopupAt`).
 - tmath is pinned after 0.2.1 (its curves and gradients).
+- `LineLayout`, `LayerLayout` and `GridLayout` keep their children in the same
+  slots (space around, size, limits, alignment, share of the room, opacity),
+  and take children in, out and to another place while they live.
+- `ScaleBox` works: its child lives in a space of its own, is painted scaled
+  with its text made at the size it is seen at, and gets the pointer where it
+  sees it. `UIApplication::ToWidget` and `ToWindow` go between the two.
+- `ButtonStyle` has an outline, `Button::SetStyle` sets it whole, `TextBlock`
+  takes another font (`SetFont`) and an alignment (`SetAlign`), and `Image`
+  keeps its picture's shape (`SetFit`).
+- A `Dropdown` has a style of its own, `DropdownStyle`, instead of a panel's;
+  a `ScrollBox` can want its content's height (`SetFitContent`), and a
+  `Border` takes a padding for each side.
 
 ## 0.10.0
 

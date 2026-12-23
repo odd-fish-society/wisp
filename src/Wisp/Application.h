@@ -245,6 +245,11 @@ public:
 	void SetMousePosition(void* window, const glm::vec2& screenPos);
 	void SetMouseScale(void* window, float sx, float sy);
 	glm::vec2 GetMousePos() const; // focused context's mouse pos
+	// A point of the window as `w` sees it, and back: inside a ScaleBox the
+	// two differ. What a widget is given (the pointer, its geometry) is its
+	// own; a popup's place and what the app gives are the window's.
+	static glm::vec2 ToWidget(const Widget* w, const glm::vec2& windowPoint);
+	static glm::vec2 ToWindow(const Widget* w, glm::vec2 point);
 	bool OnMouseButtonDown(int button);
 	bool OnMouseButtonDown(void* window, int button);
 	bool OnMouseButtonUp(int button);

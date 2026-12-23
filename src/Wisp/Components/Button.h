@@ -28,6 +28,15 @@ public:
 		return s;
 	}
 
+	Button& SetStyle(const ButtonStyle& s)
+	{
+		if (m_HasUserStyle && m_Style == s)
+			return *this;
+		m_Style = s;
+		m_HasUserStyle = true;
+		InvalidateLayout();
+		return *this;
+	}
 	Button& SetNormalBrush(const Brush& b)   { m_Style.Normal = b; m_HasUserStyle = true; return *this; }
 	Button& SetHoveredBrush(const Brush& b)  { m_Style.Hovered = b; m_HasUserStyle = true; return *this; }
 	Button& SetPressedBrush(const Brush& b)  { m_Style.Pressed = b; m_HasUserStyle = true; return *this; }
@@ -84,17 +93,17 @@ public:
 			tint = glm::mix(m_Style.Normal.Tint, m_Style.Hovered.Tint, m_HoverAlpha);
 
 		glm::vec2 absPos = geom.LocalToAbsolute({ 0, 0 });
-		if (tint.a > 0.0f)
+		if (tint.a > 0.0f || m_Style.OutlineWidth > 0.0f)
 		{
 			if (m_HasRadii)
 			{
-				drawList.AddRoundedBox(layerId, absPos, geom.LocalSize, tint, m_Radii, 0.0f, glm::vec4(0.0f), args.InheritedClipIndex);
+				drawList.AddRoundedBox(layerId, absPos, geom.LocalSize, tint, m_Radii, m_Style.OutlineWidth, m_Style.OutlineTint, args.InheritedClipIndex);
 			}
-			else if (m_Style.CornerRadius > 0.0f)
+			else if (m_Style.CornerRadius > 0.0f || m_Style.OutlineWidth > 0.0f)
 			{
 				const float r = m_Style.CornerRadius;
 				const float rr[4] = { r, r, r, r };
-				drawList.AddRoundedBox(layerId, absPos, geom.LocalSize, tint, rr, 0.0f, glm::vec4(0.0f), args.InheritedClipIndex);
+				drawList.AddRoundedBox(layerId, absPos, geom.LocalSize, tint, rr, m_Style.OutlineWidth, m_Style.OutlineTint, args.InheritedClipIndex);
 			}
 			else
 				drawList.AddBox(layerId, absPos, geom.LocalSize, tint, args.InheritedClipIndex);
@@ -125,6 +134,8 @@ public:
 
 	Reply OnMouseLeave() override
 	{
+		if (!m_IsHovered && !m_IsPressed)
+			return Reply::Unhandled();
 		m_IsHovered = false;
 		m_IsPressed = false;
 		m_HoverAnim.Reverse();

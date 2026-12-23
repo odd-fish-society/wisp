@@ -56,6 +56,12 @@ public:
 	void SetUiScale(float scale) { m_UiScale = scale; }
 	float GetUiScale() const { return m_UiScale; }
 
+	// How much larger what is painted now will be shown (ScaleBox sets it
+	// around its child's paint): the glyphs rasterize at that size, and
+	// their metrics stay those of the size asked for.
+	void SetPaintScale(float scale) { m_PaintScale = scale; }
+	float GetPaintScale() const { return m_PaintScale; }
+
 	// Load a font from memory. Returns a handle for subsequent API calls.
 	FontHandle AddFont(const uint8_t* ttfData, size_t ttfSize, const std::string& sourcePath = {});
 
@@ -116,9 +122,10 @@ private:
 		FontHandle Font;
 		uint32_t   Codepoint;
 		float      PixelSize;
-		bool operator==(const GlyphKey& o) const { return Font == o.Font && Codepoint == o.Codepoint && PixelSize == o.PixelSize; }
+		float      PaintScale;
+		bool operator==(const GlyphKey&) const = default;
 	};
-	struct GlyphKeyHash { size_t operator()(const GlyphKey& k) const { return (size_t)k.Font ^ (k.Codepoint << 2) ^ (size_t)(k.PixelSize * 1000.0f); } };
+	struct GlyphKeyHash { size_t operator()(const GlyphKey& k) const { return (size_t)k.Font ^ (k.Codepoint << 2) ^ (size_t)(k.PixelSize * k.PaintScale * 1000.0f); } };
 
 	FontFace* GetFace(FontHandle handle);
 
@@ -139,6 +146,7 @@ private:
 	// atlas were rasterized at (they reset when the two differ).
 	float m_UiScale = 1.0f;
 	float m_RasterizedScale = 1.0f;
+	float m_PaintScale = 1.0f;
 	uint32_t m_AtlasWidth  = 512;
 	uint32_t m_AtlasHeight = 512;
 	mutable bool m_AtlasDirty  = false;

@@ -132,7 +132,7 @@ const GlyphInfo* FontCache::GetGlyph(FontHandle font, uint32_t codepoint, float 
 		m_AtlasDirty = true;
 	}
 
-	GlyphKey key{ font, codepoint, pixelSize };
+	GlyphKey key{ font, codepoint, pixelSize, m_PaintScale };
 	auto it = m_GlyphCache.find(key);
 	if (it != m_GlyphCache.end())
 		return &it->second;
@@ -156,7 +156,7 @@ bool FontCache::RasterizeGlyph(FontHandle font, uint32_t codepoint, float pixelS
 
 	// The size is per-call: every widget rasterizes at the size IT draws
 	// at, independent of whatever any other widget last measured.
-	const float uiScale = m_RasterizedScale;
+	const float uiScale = m_RasterizedScale * m_PaintScale;
 	float scale = stbtt_ScaleForPixelHeight(&stbInfo, pixelSize * uiScale);
 
 	int advanceWidth, leftSideBearing;

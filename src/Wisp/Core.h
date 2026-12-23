@@ -362,7 +362,10 @@ public:
 	// the widgets beneath it receive the input.
 	virtual bool IsHitTestExcluded(const glm::vec2&) const { return false; }
 
+	// A disabled widget, and everything in it, takes no input and no focus.
+	// (The layout panels also fade it.)
 	bool IsEnabled() const { return m_Enabled; }
+	bool IsEnabledInTree() const { return m_Enabled && (!m_Parent || m_Parent->IsEnabledInTree()); }
 	void SetEnabled(bool e) { m_Enabled = e; }
 
 	glm::vec4 GetRenderTint() const { return m_RenderTint; }
@@ -387,6 +390,11 @@ public:
 	// deepest tagged widget of the hover path wins).
 	void SetHelpId(std::string id) { m_HelpId = std::move(id); }
 	const std::string& GetHelpId() const { return m_HelpId; }
+
+	// A widget whose children live in a space of their own (ScaleBox) takes
+	// a point of its own space into theirs, and back.
+	virtual glm::vec2 ToChildSpace(const glm::vec2& p) const { return p; }
+	virtual glm::vec2 FromChildSpace(const glm::vec2& p) const { return p; }
 
 	// Cursor
 	void SetCursor(CursorType c) { m_Cursor = c; }

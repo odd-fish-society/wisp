@@ -30,6 +30,7 @@ public:
 	Border& SetBrush(const Brush& b) { m_Style.Background = b; m_Background = b; m_HasUserStyle = true; return *this; }
 	Border& SetPadding(float uniform) { m_Padding.SetPadding(uniform); return *this; }
 	Border& SetPadding(float h, float v) { m_Padding.SetPadding(h, v); return *this; }
+	Border& SetPadding(const Margin& m) { m_Padding.PaddingLeft = m.Left; m_Padding.PaddingTop = m.Top; m_Padding.PaddingRight = m.Right; m_Padding.PaddingBottom = m.Bottom; InvalidateLayout(); return *this; }
 	Border& SetCornerRadii(float r) { for (int i = 0; i < 4; i++) m_CornerRadii[i] = r; return *this; }
 	Border& SetCornerRadii(float tl, float tr, float br, float bl) { m_CornerRadii[0]=tl; m_CornerRadii[1]=tr; m_CornerRadii[2]=br; m_CornerRadii[3]=bl; return *this; }
 	// A 1 px-class outline (cards, popups, fields); drawn through the

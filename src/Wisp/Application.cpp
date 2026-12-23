@@ -567,11 +567,11 @@ void UIApplication::SetMousePosition(void* window, const glm::vec2& screenPos)
 		if (dx * dx + dy * dy >= threshold * threshold)
 			StartDrag(*ctx, ctx->MousePos);
 		else if (ctx->CaptureWidget)
-			ctx->CaptureWidget->OnMouseMove(ctx->MousePos);
+			ctx->CaptureWidget->OnMouseMove(ToWidget(ctx->CaptureWidget, ctx->MousePos));
 		return;
 	}
 	if (ctx->CaptureWidget)
-		ctx->CaptureWidget->OnMouseMove(ctx->MousePos);
+		ctx->CaptureWidget->OnMouseMove(ToWidget(ctx->CaptureWidget, ctx->MousePos));
 }
 
 void UIApplication::SetMouseScale(void* window, float sx, float sy)
@@ -767,6 +767,19 @@ void UIApplication::ForgetWidget(const Widget* w)
 	}
 }
 
+glm::vec2 UIApplication::ToWidget(const Widget* w, const glm::vec2& p)
+{
+	const Widget* parent = w ? w->GetParent() : nullptr;
+	return parent ? parent->ToChildSpace(ToWidget(parent, p)) : p;
+}
+
+glm::vec2 UIApplication::ToWindow(const Widget* w, glm::vec2 p)
+{
+	for (const Widget* parent = w ? w->GetParent() : nullptr; parent; parent = parent->GetParent())
+		p = parent->FromChildSpace(p);
+	return p;
+}
+
 bool UIApplication::OnMouseButtonDown(int button) { return OnMouseButtonDown(nullptr, button); }
 bool UIApplication::OnMouseButtonUp(int button)   { return OnMouseButtonUp(nullptr, button); }
 void UIApplication::OnMouseWheel(float delta)      { OnMouseWheel(nullptr, delta); }
@@ -850,7 +863,13 @@ bool UIApplication::OnMouseButtonDown(void* window, int button)
 	std::vector<Widget*> hoverPathCopy = ctx->HoverPath;
 	for (auto it = hoverPathCopy.rbegin(); it != hoverPathCopy.rend(); ++it)
 	{
-		Reply reply = (*it)->OnMouseButtonDown(ctx->MousePos, button);
+		// A disabled widget keeps the click from what is behind it.
+		if (!(*it)->IsEnabledInTree())
+		{
+			FlushPendingPopupDismiss();
+			return true;
+		}
+		Reply reply = (*it)->OnMouseButtonDown(ToWidget(*it, ctx->MousePos), button);
 		if (reply.Handled)
 		{
 			if (reply.ShouldCaptureMouse) ctx->CaptureWidget = *it;
@@ -908,7 +927,7 @@ bool UIApplication::OnMouseButtonUp(void* window, int button)
 	Widget* target = ctx->CaptureWidget;
 	if (target)
 	{
-		Reply reply = target->OnMouseButtonUp(ctx->MousePos, button);
+		Reply reply = target->OnMouseButtonUp(ToWidget(target, ctx->MousePos), button);
 		if (reply.ShouldReleaseCapture || !reply.ShouldCaptureMouse)
 			ctx->CaptureWidget = nullptr;
 		FlushPendingPopupDismiss();
@@ -920,7 +939,8 @@ bool UIApplication::OnMouseButtonUp(void* window, int button)
 	std::vector<Widget*> hoverPathCopy = ctx->HoverPath;
 	for (auto it = hoverPathCopy.rbegin(); it != hoverPathCopy.rend(); ++it)
 	{
-		Reply reply = (*it)->OnMouseButtonUp(ctx->MousePos, button);
+		if (!(*it)->IsEnabledInTree()) continue;
+		Reply reply = (*it)->OnMouseButtonUp(ToWidget(*it, ctx->MousePos), button);
 		if (reply.Handled)
 		{
 			FlushPendingPopupDismiss();
@@ -945,7 +965,8 @@ void UIApplication::OnMouseWheel(void* window, float delta)
 	std::vector<Widget*> hoverPathCopy = ctx->HoverPath;
 	for (auto it = hoverPathCopy.rbegin(); it != hoverPathCopy.rend(); ++it)
 	{
-		Reply reply = (*it)->OnMouseWheel(ctx->MousePos, delta);
+		if (!(*it)->IsEnabledInTree()) continue;
+		Reply reply = (*it)->OnMouseWheel(ToWidget(*it, ctx->MousePos), delta);
 		if (reply.Handled) return;
 	}
 }
@@ -1131,7 +1152,7 @@ Widget* UIApplication::PickAbsoluteRecursive(WindowContext& ctx, Widget* w, cons
 	w->ArrangeChildren(geom, arranged);
 	for (int i = (int)arranged.Size() - 1; i >= 0; --i)
 	{
-		Widget* hit = PickAbsoluteRecursive(ctx, arranged[i].WidgetPtr, arranged[i].Geom, pt);
+		Widget* hit = PickAbsoluteRecursive(ctx, arranged[i].WidgetPtr, arranged[i].Geom, w->ToChildSpace(pt));
 		if (hit) return hit;
 	}
 
@@ -1155,7 +1176,7 @@ void UIApplication::CollectHitPath(WindowContext& ctx, Widget* widget, const Geo
 	for (int i = (int)kids.Size() - 1; i >= 0; --i)
 	{
 		size_t before = outPath.size();
-		CollectHitPath(ctx, kids[i].WidgetPtr, kids[i].Geom, absPoint, outPath);
+		CollectHitPath(ctx, kids[i].WidgetPtr, kids[i].Geom, widget->ToChildSpace(absPoint), outPath);
 		if (outPath.size() != before) { childHit = true; break; }
 	}
 	if (childHit)
@@ -1329,7 +1350,9 @@ void UIApplication::RouteDrag(const glm::vec2& pos)
 	// OnDragOver bubbles leaf-first
 	for (auto it = op.CurrentPath.rbegin(); it != op.CurrentPath.rend(); ++it)
 	{
+		op.CurrentPos = ToWidget(*it, targetLocal);
 		Reply r = (*it)->OnDragOver(op);
+		op.CurrentPos = targetLocal;
 		if (r.Handled) break;
 	}
 	if (op.Payload.OnDragged)
@@ -1368,8 +1391,10 @@ void UIApplication::FinishDrag(const glm::vec2& pos, bool cancel)
 	}
 
 	// Drop bubbles leaf-first; first Handled wins.
+	const glm::vec2 at = op.CurrentPos;
 	for (auto it = op.CurrentPath.rbegin(); it != op.CurrentPath.rend(); ++it)
 	{
+		op.CurrentPos = ToWidget(*it, at);
 		Reply r = (*it)->OnDrop(op);
 		if (r.Handled) break;
 	}
@@ -1508,7 +1533,7 @@ bool UIApplication::HitTestRecursive(WindowContext& ctx, Widget* widget, const G
 	bool childHit = false;
 	for (int i = (int)kids.Size() - 1; i >= 0; --i)
 	{
-		if (HitTestRecursive(ctx, kids[i].WidgetPtr, kids[i].Geom, absPoint))
+		if (HitTestRecursive(ctx, kids[i].WidgetPtr, kids[i].Geom, widget->ToChildSpace(absPoint)))
 		{
 			childHit = true;
 			break;
@@ -1545,7 +1570,8 @@ void UIApplication::DiffHoverPaths(WindowContext& ctx)
 		lastCopy[i - 1]->OnMouseLeave();
 
 	for (size_t i = commonLen; i < hoverCopy.size(); ++i)
-		hoverCopy[i]->OnMouseEnter();
+		if (hoverCopy[i]->IsEnabledInTree())
+			hoverCopy[i]->OnMouseEnter();
 }
 
 void UIApplication::Tick(WindowContext& ctx, uint32_t viewportWidth, uint32_t viewportHeight)
@@ -1660,8 +1686,8 @@ void UIApplication::Tick(WindowContext& ctx, uint32_t viewportWidth, uint32_t vi
 			if (!w) return false;
 			if (w == m_HighlightTarget)
 			{
-				glm::vec2 selMin = g.LocalToAbsolute({0,0});
-				glm::vec2 selSize = g.LocalSize;
+				const glm::vec2 selMin = ToWindow(w, g.LocalToAbsolute({0,0}));
+				const glm::vec2 selSize = ToWindow(w, g.LocalToAbsolute(g.LocalSize)) - selMin;
 				const float square[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 				ctx.DrawList.AddRoundedBox(kOverlayLayer + 3, selMin, selSize, glm::vec4(0.0f), square, 2.0f, m_HighlightColor, -1);
 				return true;
@@ -1899,11 +1925,10 @@ void UIApplication::BuildFocusRegistry(WindowContext& ctx, Widget* widget, const
 	if (rootIt != m_FocusLayerRoots.end())
 		layerId = rootIt->second;
 
-	if (widget->SupportsFocus())
+	if (widget->SupportsFocus() && widget->IsEnabledInTree())
 	{
-		glm::vec2 pos = geom.LocalToAbsolute({0, 0});
-		glm::vec2 size = geom.LocalSize;
-		m_FocusRegistry.push_back({widget, pos, pos + size, layerId});
+		const glm::vec2 pos = geom.LocalToAbsolute({0, 0});
+		m_FocusRegistry.push_back({widget, ToWindow(widget, pos), ToWindow(widget, pos + geom.LocalSize), layerId});
 	}
 
 	ArrangedChildren arranged;
