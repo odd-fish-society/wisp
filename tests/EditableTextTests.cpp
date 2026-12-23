@@ -49,4 +49,26 @@ namespace wisp::editable_text_tests {
 		CHECK(field.GetText() == "text");
 	}
 
+	TEST_CASE("wisp editable text: a letter of more than one byte is one letter to the keys")
+	{
+		constexpr int kBackspace = 259, kDelete = 261, kRight = 262, kLeft = 263;
+		EditableText field(nullptr, InvalidFont, 14.0f, "");
+		field.OnFocusReceived();
+		for (const uint32_t letter : { 0x151u, 0x72u, 0x20ACu, 0x1F6A2u }) // two, one, three and four bytes
+			field.OnTextInput(letter);
+		CHECK(field.GetText() == "\u0151r\u20AC\U0001F6A2");
+		field.OnKeyDown(kBackspace, 0);
+		CHECK(field.GetText() == "\u0151r\u20AC");
+		field.OnKeyDown(kLeft, 0);
+		field.OnTextInput('x');
+		CHECK(field.GetText() == "\u0151rx\u20AC");
+		field.OnKeyDown(kDelete, 0);
+		CHECK(field.GetText() == "\u0151rx");
+		for (int i = 0; i < 5; i++)
+			field.OnKeyDown(kLeft, 0);
+		field.OnKeyDown(kRight, 0);
+		field.OnKeyDown(kBackspace, 0);
+		CHECK(field.GetText() == "rx");
+	}
+
 }

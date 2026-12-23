@@ -76,6 +76,8 @@ disabled widget (`SetEnabled(false)`) now takes no input and no focus.
   in another well, ends it.
 - `ScrollBox::ScrollIntoView` and `ScrollBox::Reveal` scroll just as far as it
   takes to show a widget. Moving the focus with Tab or the arrow keys does it.
+- `EditableText` treats a letter of more than one byte as one: Backspace,
+  Delete, the arrow keys, a click and the drawn caret were a byte apart.
 
 ## 0.10.0
 

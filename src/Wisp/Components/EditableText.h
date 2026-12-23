@@ -117,7 +117,6 @@ public:
 		const std::string& displayText = showingPlaceholder ? m_Placeholder : m_Text;
 
 		int selStart = std::min(m_Anchor, m_CaretPos), selEnd = std::max(m_Anchor, m_CaretPos);
-		int glyphIdx = 0;
 		const bool recordGlyphs = !showingPlaceholder;
 
 		// Cache glyph positions for click-to-position (exact match with rendered layout).
@@ -135,10 +134,12 @@ public:
 
 		while (p < end)
 		{
+			const int glyphIdx = (int)(p - (const uint8_t*)displayText.data()); // where the letter begins, as the caret counts
 			uint32_t cp;
 			if      ((*p & 0x80) == 0)      { cp = *p; p += 1; }
 			else if ((*p & 0xE0) == 0xC0 && p+1<end) { cp = ((*p & 0x1F)<<6)|(p[1]&0x3F); p+=2; }
 			else if ((*p & 0xF0) == 0xE0 && p+2<end) { cp = ((*p & 0x0F)<<12)|((p[1]&0x3F)<<6)|(p[2]&0x3F); p+=3; }
+			else if ((*p & 0xF8) == 0xF0 && p+3<end) { cp = ((*p & 0x07)<<18)|((p[1]&0x3F)<<12)|((p[2]&0x3F)<<6)|(p[3]&0x3F); p+=4; }
 			else { p++; continue; }
 
 			if (glyphIdx == m_CaretPos) { caretX = penX; caretY = penY; }
@@ -148,11 +149,11 @@ public:
 				penX = startX; penY += metrics.LineHeight; lineBreaks++;
 				prevCp = 0; lastSpaceP = nullptr;
 				if (recordGlyphs) m_GlyphPositions.push_back({ penX - m_CachedAbsX, penY - m_CachedAbsY, (float)glyphIdx });
-				glyphIdx++; continue;
+				continue;
 			}
 
 			const GlyphInfo* gi = m_FontCache->GetGlyph(m_Font, cp, m_FontSize);
-			if (!gi) { glyphIdx++; continue; }
+			if (!gi) continue;
 
 			float advance = gi->AdvanceX;
 			if (prevCp) advance += m_FontCache->GetKerning(m_Font, prevCp, cp, m_FontSize);
@@ -162,13 +163,13 @@ public:
 			{
 				float ww = 0; const uint8_t* lk = p; uint32_t lp = cp;
 				while (lk < end) { uint32_t lc; if ((*lk&0x80)==0){lc=*lk;lk++;}else if((*lk&0xE0)==0xC0&&lk+1<end){lc=((*lk&0x1F)<<6)|(lk[1]&0x3F);lk+=2;}else if((*lk&0xF0)==0xE0&&lk+2<end){lc=((*lk&0x0F)<<12)|((lk[1]&0x3F)<<6)|(lk[2]&0x3F);lk+=3;}else break; if(lc==' '||lc=='\n')break; auto* lgi=m_FontCache->GetGlyph(m_Font,lc,m_FontSize); float la=lgi?lgi->AdvanceX:0; if(lp!=' ') la+=m_FontCache->GetKerning(m_Font,lp,lc,m_FontSize); ww+=std::round(la); lp=lc; }
-				if (penX + advance + ww > absRight && penX > startX) { penX = startX; penY += metrics.LineHeight; prevCp = 0; lastSpaceP = nullptr; if (glyphIdx <= m_CaretPos) { caretX = penX; caretY = penY; } if (recordGlyphs) m_GlyphPositions.push_back({penX - m_CachedAbsX, penY - m_CachedAbsY, (float)glyphIdx}); glyphIdx++; continue; }
+				if (penX + advance + ww > absRight && penX > startX) { penX = startX; penY += metrics.LineHeight; prevCp = 0; lastSpaceP = nullptr; if (glyphIdx <= m_CaretPos) { caretX = penX; caretY = penY; } if (recordGlyphs) m_GlyphPositions.push_back({penX - m_CachedAbsX, penY - m_CachedAbsY, (float)glyphIdx}); continue; }
 				lastSpaceP = p;
 			}
 
 			bool overflow = (effWrap > 0 && penX + advance > absRight && penX > startX);
 			if (overflow && m_WrapMode == WrapMode::Word && lastSpaceP)
-				{ p = lastSpaceP; penX = startX; penY += metrics.LineHeight; prevCp = 0; lastSpaceP = nullptr; if (glyphIdx <= m_CaretPos) { caretX = penX; caretY = penY; } if (recordGlyphs) m_GlyphPositions.push_back({penX - m_CachedAbsX, penY - m_CachedAbsY, (float)glyphIdx}); glyphIdx++; continue; }
+				{ p = lastSpaceP; penX = startX; penY += metrics.LineHeight; prevCp = 0; lastSpaceP = nullptr; if (glyphIdx <= m_CaretPos) { caretX = penX; caretY = penY; } if (recordGlyphs) m_GlyphPositions.push_back({penX - m_CachedAbsX, penY - m_CachedAbsY, (float)glyphIdx}); continue; }
 			if (overflow && m_WrapMode == WrapMode::Character)
 				{ penX = startX; penY += metrics.LineHeight; prevCp = 0; if (glyphIdx <= m_CaretPos) { caretX = penX; caretY = penY; } }
 
@@ -180,9 +181,9 @@ public:
 				showingPlaceholder ? m_Style.PlaceholderTint : m_Style.TextTint, clipIdx);
 			penX += std::round(advance);
 			if (recordGlyphs) m_GlyphPositions.push_back({ penX - advance * 0.5f - m_CachedAbsX, penY - m_CachedAbsY, (float)glyphIdx });
-			prevCp = cp; glyphIdx++;
+			prevCp = cp;
 		}
-		if (m_CaretPos >= glyphIdx) { caretX = penX; caretY = penY; }
+		if (m_CaretPos >= (int)displayText.size()) { caretX = penX; caretY = penY; }
 
 		if (HasFocus() && m_BlinkVisible)
 			drawList.AddBox(layerId + 4, { caretX, caretY + 2 }, { 1.0f, metrics.LineHeight }, m_Style.CaretTint, clipIdx);
@@ -365,8 +366,9 @@ public:
 			}
 			else if (m_CaretPos > 0)
 			{
-				m_Text.erase(m_CaretPos - 1, 1);
-				m_CaretPos--; m_Anchor = m_CaretPos;
+				const int from = LetterBefore(m_CaretPos);
+				m_Text.erase(from, m_CaretPos - from);
+				m_CaretPos = m_Anchor = from;
 				NotifyChanged();
 			}
 			ResetBlink(); return Reply::Handled_();
@@ -382,7 +384,7 @@ public:
 			}
 			else if (m_CaretPos < (int)m_Text.size())
 			{
-				m_Text.erase(m_CaretPos, 1);
+				m_Text.erase(m_CaretPos, LetterAfter(m_CaretPos) - m_CaretPos);
 				NotifyChanged();
 			}
 			ResetBlink(); return Reply::Handled_();
@@ -395,7 +397,7 @@ public:
 				while (m_CaretPos > 0 && m_Text[m_CaretPos - 1] == ' ') m_CaretPos--;
 				while (m_CaretPos > 0 && m_Text[m_CaretPos - 1] != ' ') m_CaretPos--;
 			}
-			else if (m_CaretPos > 0) m_CaretPos--;
+			else m_CaretPos = LetterBefore(m_CaretPos);
 			if (!shift) m_Anchor = m_CaretPos;
 			ResetBlink(); return Reply::Handled_();
 
@@ -408,7 +410,7 @@ public:
 				while (m_CaretPos < len && m_Text[m_CaretPos] != ' ') m_CaretPos++;
 				while (m_CaretPos < len && m_Text[m_CaretPos] == ' ') m_CaretPos++;
 			}
-			else if (m_CaretPos < (int)m_Text.size()) m_CaretPos++;
+			else m_CaretPos = LetterAfter(m_CaretPos);
 			if (!shift) m_Anchor = m_CaretPos;
 			ResetBlink(); return Reply::Handled_();
 
@@ -455,7 +457,8 @@ public:
 		int len = 0;
 		if (codepoint < 0x80)      { utf8[0] = (char)codepoint; len = 1; }
 		else if (codepoint < 0x800) { utf8[0] = 0xC0|(codepoint>>6); utf8[1] = 0x80|(codepoint&0x3F); len = 2; }
-		else                       { utf8[0] = 0xE0|(codepoint>>12); utf8[1] = 0x80|((codepoint>>6)&0x3F); utf8[2] = 0x80|(codepoint&0x3F); len = 3; }
+		else if (codepoint < 0x10000) { utf8[0] = 0xE0|(codepoint>>12); utf8[1] = 0x80|((codepoint>>6)&0x3F); utf8[2] = 0x80|(codepoint&0x3F); len = 3; }
+		else                       { utf8[0] = 0xF0|(codepoint>>18); utf8[1] = 0x80|((codepoint>>12)&0x3F); utf8[2] = 0x80|((codepoint>>6)&0x3F); utf8[3] = 0x80|(codepoint&0x3F); len = 4; }
 
 		m_Text.insert(m_CaretPos, utf8, len);
 		m_CaretPos += len; m_Anchor = m_CaretPos;
@@ -507,21 +510,36 @@ private:
 	{
 		float localX = pixelX - m_CachedAbsX;
 		float localY = pixelY - m_CachedAbsY;
-		int bestIdx = 0;
+		glm::vec3 best(0.0f);
 		float bestDist = 1e9f;
 		for (auto& gp : m_GlyphPositions)
 		{
 			float dist = std::abs(localX - gp.x) + std::abs(localY - gp.y) * 1.5f;
-			if (dist < bestDist) { bestDist = dist; bestIdx = (int)gp.z; }
+			if (dist < bestDist) { bestDist = dist; best = gp; }
 		}
-		if (bestIdx > 0 && localX > 0 && m_GlyphPositions[bestIdx].x < localX)
-			bestIdx = std::min(bestIdx + 1, (int)m_Text.size());
-		return bestIdx;
+		const int at = std::min((int)best.z, (int)m_Text.size());
+		return !m_GlyphPositions.empty() && localX > 0 && best.x < localX ? LetterAfter(at) : at;
+	}
+
+	// The caret, the anchor and the letters' places count bytes, and always
+	// stand where a letter (UTF-8, up to four bytes) begins.
+	static bool IsInsideLetter(char c) { return ((unsigned char)c & 0xC0) == 0x80; }
+	int LetterBefore(int at) const
+	{
+		if (at > 0) at--;
+		while (at > 0 && IsInsideLetter(m_Text[at])) at--;
+		return at;
+	}
+	int LetterAfter(int at) const
+	{
+		if (at < (int)m_Text.size()) at++;
+		while (at < (int)m_Text.size() && IsInsideLetter(m_Text[at])) at++;
+		return at;
 	}
 
 	static bool IsWordChar(char c)
 	{
-		return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+		return ((unsigned char)c >= 0x80) || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
 	}
 
 	FontCache* m_FontCache;
