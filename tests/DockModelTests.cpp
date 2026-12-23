@@ -1463,7 +1463,7 @@ TEST_CASE("dock: a well over its whole window, until something else is brought u
 	// Two wells side by side, and a third panel beside the second one.
 	DockState state;
 	for (const char* id : { "A", "B", "C" })
-		state.RegisterPanel(id, { .DisplayName = id, .Singleton = true });
+		state.RegisterPanel(id, { .DisplayName = id, .Factory = {}, .Singleton = true });
 	DockLayout layout = MakeDefaultLayout({ "A" });
 	DropPayload b;
 	b.Panel = "B";
@@ -1493,7 +1493,7 @@ TEST_CASE("dock: a well over its whole window, until something else is brought u
 	state.Restore();
 	CHECK_FALSE(state.IsMaximized("B"));
 	// A panel opens beside the one it belongs to.
-	state.RegisterPanel("D", { .DisplayName = "D", .Singleton = true, .Beside = "B" });
+	state.RegisterPanel("D", { .DisplayName = "D", .Factory = {}, .Singleton = true, .Beside = "B" });
 	state.OpenPanel("D");
 	CHECK(state.FindPanelWell("D") == state.FindPanelWell("B"));
 	state.ClosePanel("D");
