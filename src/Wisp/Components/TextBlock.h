@@ -33,6 +33,7 @@ public:
 	const std::string& GetText() const { return m_Text; }
 	void SetColour(const glm::vec4& c) { m_Colour = c; }
 
+	/// Another face and size for its words.
 	void SetFont(FontHandle font, float size)
 	{
 		if (font == m_Font && size == m_FontSize)

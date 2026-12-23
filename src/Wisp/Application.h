@@ -249,6 +249,7 @@ public:
 	// two differ. What a widget is given (the pointer, its geometry) is its
 	// own; a popup's place and what the app gives are the window's.
 	static glm::vec2 ToWidget(const Widget* w, const glm::vec2& windowPoint);
+	/// A point as `w` sees it, on the window.
 	static glm::vec2 ToWindow(const Widget* w, glm::vec2 point);
 	bool OnMouseButtonDown(int button);
 	bool OnMouseButtonDown(void* window, int button);

@@ -365,6 +365,7 @@ public:
 	// A disabled widget, and everything in it, takes no input and no focus.
 	// (The layout panels also fade it.)
 	bool IsEnabled() const { return m_Enabled; }
+	/// Whether it and everything it is in are enabled.
 	bool IsEnabledInTree() const { return m_Enabled && (!m_Parent || m_Parent->IsEnabledInTree()); }
 	void SetEnabled(bool e) { m_Enabled = e; }
 
@@ -394,6 +395,7 @@ public:
 	// A widget whose children live in a space of their own (ScaleBox) takes
 	// a point of its own space into theirs, and back.
 	virtual glm::vec2 ToChildSpace(const glm::vec2& p) const { return p; }
+	/// A point of the children's space in its own.
 	virtual glm::vec2 FromChildSpace(const glm::vec2& p) const { return p; }
 
 	// Cursor

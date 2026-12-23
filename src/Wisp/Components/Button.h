@@ -28,6 +28,7 @@ public:
 		return s;
 	}
 
+	/// Its whole look, in place of the theme's.
 	Button& SetStyle(const ButtonStyle& s)
 	{
 		if (m_HasUserStyle && m_Style == s)

@@ -32,7 +32,9 @@ struct ButtonStyle
 	glm::vec2 PressedContentOffset{ 0, 0 };
 	// Rounded by default; 0 = a flat row.
 	float CornerRadius = tokens::RadiusSmall;
+	/// How thick the line around it is; 0 draws none.
 	float OutlineWidth = 0.0f;
+	/// The line's colour.
 	glm::vec4 OutlineTint{ 0.0f };
 	bool operator==(const ButtonStyle&) const = default;
 };
@@ -97,16 +99,25 @@ struct EditableTextStyle
 
 // ---- DropdownStyle ---------------------------------------------------------
 
+/// How a Dropdown's closed box looks.
 struct DropdownStyle
 {
+	/// The box.
 	WISP_STYLE_TYPE(DropdownStyle)
 	Brush Background{ tokens::Field };
+	/// The box under the mouse.
 	Brush HoveredBackground{ tokens::FieldHover };
+	/// The line around it.
 	glm::vec4 BorderTint = tokens::Border;
+	/// The line under the mouse.
 	glm::vec4 BorderHoveredTint = tokens::BorderStrong;
+	/// The line while it is open or has the focus.
 	glm::vec4 FocusTint = tokens::Accent;
+	/// The words.
 	glm::vec4 TextTint = tokens::TextPrimary;
+	/// The arrow.
 	glm::vec4 IconTint = tokens::TextSecondary;
+	/// Whether both look the same.
 	bool operator==(const DropdownStyle&) const = default;
 };
 

@@ -12,7 +12,7 @@
 
 namespace wisp {
 
-// Where a panel puts one of its children.
+/// Where a panel puts one of its children.
 struct LayoutSlot
 {
 	Margin    Space;                 // around the child
@@ -22,6 +22,7 @@ struct LayoutSlot
 	Alignment Align;                 // in the room it has; Fill takes all of it
 	float     Fill = 0.0f;           // in a line: its share of the room left over (0: only its size)
 	float     Opacity = 1.0f;        // of everything in it
+	/// Whether both place a child the same way.
 	bool operator==(const LayoutSlot& o) const
 	{
 		return Space == o.Space && Size == o.Size && MinSize == o.MinSize && MaxSize == o.MaxSize && Align.H == o.Align.H && Align.V == o.Align.V
@@ -32,12 +33,17 @@ struct LayoutSlot
 // How much a disabled child fades.
 inline constexpr float kDisabledOpacity = 0.4f;
 
+/// A panel whose children can be put in, taken out and moved while it lives, each in a LayoutSlot.
 class LayoutPanel : public Widget
 {
 public:
+	/// How many children it has.
 	size_t GetChildCount() const { return m_Children.size(); }
+	/// A child by its place.
 	Widget* GetChild(size_t index) const { return m_Children[index].Child.get(); }
+	/// How a child is placed.
 	const LayoutSlot& GetSlot(size_t index) const { return m_Children[index].Slot; }
+	/// Places a child another way.
 	void SetSlot(size_t index, const LayoutSlot& slot)
 	{
 		if (m_Children[index].Slot == slot)
@@ -45,14 +51,15 @@ public:
 		m_Children[index].Slot = slot;
 		InvalidateLayout();
 	}
-	// The child's place, or the child count for one it does not have.
+	/// The child's place, or the child count for one it does not have.
 	size_t IndexOf(const Widget* child) const
 	{
 		return (size_t)(std::find_if(m_Children.begin(), m_Children.end(), [&](const Entry& e) { return e.Child.get() == child; }) - m_Children.begin());
 	}
 
+	/// Puts a child after the others and returns it.
 	Widget* AddChild(std::unique_ptr<Widget> child, const LayoutSlot& slot = {}) { return InsertChild(m_Children.size(), std::move(child), slot); }
-	// Puts a child at `index` (at most the child count).
+	/// Puts a child at `index` (at most the child count) and returns it.
 	Widget* InsertChild(size_t index, std::unique_ptr<Widget> child, const LayoutSlot& slot = {})
 	{
 		Widget* raw = child.get();
@@ -61,6 +68,7 @@ public:
 		InvalidateLayout();
 		return raw;
 	}
+	/// Takes a child out and gives it to the caller.
 	std::unique_ptr<Widget> ReleaseChild(size_t index)
 	{
 		std::unique_ptr<Widget> child = std::move(m_Children[index].Child);
@@ -69,7 +77,7 @@ public:
 		InvalidateLayout();
 		return child;
 	}
-	// Moves a child to `to`, its place once it is there.
+	/// Moves a child to `to`, its place once it is there.
 	void MoveChild(size_t from, size_t to)
 	{
 		if (from == to)
@@ -79,8 +87,10 @@ public:
 		m_Children.insert(m_Children.begin() + (std::ptrdiff_t)std::min(to, m_Children.size()), std::move(entry));
 		InvalidateLayout();
 	}
+	/// Destroys every child.
 	void ClearChildren() { m_Children.clear(); InvalidateLayout(); }
 
+	/// Paints the children, faded by their slot and when they are disabled.
 	int OnPaint(const PaintArgs& args, const Geometry& geom, DrawList& drawList, int layerId, const WidgetStyleContext& style) const override
 	{
 		PaintArgs childArgs = args;
@@ -110,6 +120,7 @@ public:
 		return top;
 	}
 
+	/// Visits the children in their order.
 	void ForEachChild(std::function<void(Widget*)> fn) override
 	{
 		for (Entry& entry : m_Children)
@@ -175,16 +186,19 @@ private:
 	bool m_Stacks;
 };
 
-// Its children one after another, down or across, with a gap between them.
+/// Its children one after another, down or across, with a gap between them.
 class LineLayout : public LayoutPanel
 {
 public:
+	/// A column when `down`, else a row.
 	WISP_WIDGET_TYPE(LineLayout)
-
 	explicit LineLayout(bool down) : LayoutPanel(false), m_Axis(down ? 1 : 0) {}
+	/// The space between two children.
 	void SetGap(float gap) { if (gap != m_Gap) { m_Gap = gap; InvalidateLayout(); } }
+	/// Whether it is a column.
 	bool IsDown() const { return m_Axis == 1; }
 
+	/// The size its children need.
 	glm::vec2 ComputeDesiredSize() const override
 	{
 		glm::vec2 total(0.0f);
@@ -200,6 +214,7 @@ public:
 		return total;
 	}
 
+	/// Gives each child its place.
 	void ArrangeChildren(const Geometry& geom, ArrangedChildren& out) const override
 	{
 		// What the children that fill share is what the others leave. One that
@@ -270,15 +285,16 @@ private:
 	float m_Gap = 0.0f;
 };
 
-// Its children over each other, each held to a side, a corner or the middle
-// by its alignment and the space around it.
+/// Its children over each other, each held to a side, a corner or the middle
+/// by its alignment and the space around it.
 class LayerLayout : public LayoutPanel
 {
 public:
+	/// An empty panel.
 	WISP_WIDGET_TYPE(LayerLayout)
-
 	LayerLayout() : LayoutPanel(true) {}
 
+	/// The size its children need.
 	glm::vec2 ComputeDesiredSize() const override
 	{
 		glm::vec2 largest(0.0f);
@@ -288,6 +304,7 @@ public:
 		return largest;
 	}
 
+	/// Gives each child its place.
 	void ArrangeChildren(const Geometry& geom, ArrangedChildren& out) const override
 	{
 		for (const Entry& entry : m_Children)
@@ -296,17 +313,20 @@ public:
 	}
 };
 
-// Its children in rows of `columns` cells. The columns are equally wide; a
-// row is as high as its highest child.
+/// Its children in rows of `columns` cells. The columns are equally wide; a
+/// row is as high as its highest child.
 class GridLayout : public LayoutPanel
 {
 public:
+	/// An empty panel of two columns.
 	WISP_WIDGET_TYPE(GridLayout)
-
 	GridLayout() : LayoutPanel(false) {}
+	/// How many cells a row has, at least one.
 	void SetColumns(int columns) { columns = std::max(1, columns); if (columns != m_Columns) { m_Columns = columns; InvalidateLayout(); } }
+	/// The space between the cells, across and down.
 	void SetGap(const glm::vec2& gap) { if (gap != m_Gap) { m_Gap = gap; InvalidateLayout(); } }
 
+	/// The size its children need.
 	glm::vec2 ComputeDesiredSize() const override
 	{
 		float widest = 0.0f, height = 0.0f, row = 0.0f;
@@ -329,6 +349,7 @@ public:
 		return { widest * columns + m_Gap.x * (columns - 1.0f), height + row };
 	}
 
+	/// Gives each child its place.
 	void ArrangeChildren(const Geometry& geom, ArrangedChildren& out) const override
 	{
 		std::vector<const Entry*> shown;

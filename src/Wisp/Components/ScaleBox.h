@@ -18,11 +18,15 @@ public:
 	WISP_WIDGET_TYPE(ScaleBox)
 
 	void SetScale(float s) { s = std::max(s, 0.01f); if (s != m_Scale) { m_Scale = s; InvalidateLayout(); } }
+	/// How much larger the child is shown.
 	float GetScale() const { return m_Scale; }
 	void SetChild(std::unique_ptr<Widget> child) { m_Child = std::move(child); if (m_Child) SetupParentChild(this, m_Child.get()); InvalidateLayout(); }
+	/// The child, or null.
 	Widget* GetChild() const { return m_Child.get(); }
 
+	/// A point of the box where the child sees it.
 	glm::vec2 ToChildSpace(const glm::vec2& p) const override { return m_Origin + (p - m_Origin) / m_Scale; }
+	/// A point the child sees, in the box.
 	glm::vec2 FromChildSpace(const glm::vec2& p) const override { return m_Origin + (p - m_Origin) * m_Scale; }
 
 	glm::vec2 ComputeDesiredSize() const override

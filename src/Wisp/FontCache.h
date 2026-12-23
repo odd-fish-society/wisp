@@ -61,6 +61,7 @@ public:
 	// around its child's paint): the glyphs rasterize at that size, and
 	// their metrics stay those of the size asked for.
 	void SetPaintScale(float scale) { m_PaintScale = scale; }
+	/// What SetPaintScale set.
 	float GetPaintScale() const { return m_PaintScale; }
 
 	// Load a font from memory. Returns a handle for subsequent API calls.

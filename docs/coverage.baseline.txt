@@ -1354,7 +1354,6 @@ method:wisp::Widget.GetVisibility
 method:wisp::Widget.HasToolTip
 method:wisp::Widget.InvalidateLayout
 method:wisp::Widget.InvalidateStyle
-method:wisp::Widget.IsEnabled
 method:wisp::Widget.IsLayoutDirty
 method:wisp::Widget.OnDragCancelled
 method:wisp::Widget.OnDragDetected
@@ -1655,7 +1654,6 @@ type:wisp::SUniformGridPanel
 type:wisp::SVerticalBox
 type:wisp::SWidgetReflector
 type:wisp::SWrapBox
-type:wisp::ScaleBox
 type:wisp::ScrollBox
 type:wisp::SdfParams
 type:wisp::Separator
