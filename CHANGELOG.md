@@ -42,6 +42,16 @@ disabled widget (`SetEnabled(false)`) now takes no input and no focus.
 - Text under a `ScaleBox` stands on whole pixels, so its letters share a line.
 - `EditorModel::CanUndo` / `CanRedo`, and `kit::AddEmptyState` takes the width
   its hint wraps at.
+- A `Button` tells when it is hovered, unhovered, pressed, released, clicked,
+  double-clicked, focused and unfocused (`SetOnHovered` and the rest), and
+  whether it is hovered or pressed now. A press that is dragged off it and back
+  clicks, as buttons do elsewhere, and its release is told before its click.
+- While a widget has the mouse, nothing beside it is entered. A widget that is
+  disabled under the pointer is left, one that is enabled there is entered, and
+  what was under the pointer is left when that leaves the window.
+- `Widget::OnMouseCaptureLost` is told to a widget whose captured mouse is taken
+  away, and `Widget::OnFocusClick` is Enter or Space on the focused one, which a
+  disabled widget no longer gets.
 
 ## 0.10.0
 

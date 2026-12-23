@@ -327,6 +327,10 @@ public:
 	virtual Reply OnKeyDown(int, int)  { return Reply::Unhandled(); }
 	virtual Reply OnKeyUp(int, int)    { return Reply::Unhandled(); }
 	virtual Reply OnTextInput(uint32_t) { return Reply::Unhandled(); }
+	/// The mouse it had captured was taken from it before the button came up (a drag began, its window lost its input).
+	virtual void  OnMouseCaptureLost() {}
+	/// Enter or Space while it has the focus. A click on it, unless it does something else.
+	virtual void  OnFocusClick() { OnMouseButtonDown({}, 0); OnMouseButtonUp({}, 0); }
 	virtual void  OnFocusReceived()  {}
 	virtual void  OnFocusLost()      {}
 	virtual NavigationReply OnNavigation(const FocusEvent&) { return NavigationReply::Escape; }

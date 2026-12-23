@@ -631,7 +631,6 @@ method:wisp::Button.SetContentPadding
 method:wisp::Button.SetCornerRadius
 method:wisp::Button.SetHoveredBrush
 method:wisp::Button.SetNormalBrush
-method:wisp::Button.SetOnClicked
 method:wisp::Button.SetPressedBrush
 method:wisp::Button.TickAnimation
 method:wisp::ButtonStyle.operator==

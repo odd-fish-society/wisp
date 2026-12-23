@@ -5,6 +5,7 @@
 #include "Wisp/Style.h"
 #include "Wisp/Theme.h"
 #include "Wisp/StyleTokens.h"
+#include <chrono>
 #include <functional>
 
 namespace wisp {
@@ -41,7 +42,26 @@ public:
 	Button& SetNormalBrush(const Brush& b)   { m_Style.Normal = b; m_HasUserStyle = true; return *this; }
 	Button& SetHoveredBrush(const Brush& b)  { m_Style.Hovered = b; m_HasUserStyle = true; return *this; }
 	Button& SetPressedBrush(const Brush& b)  { m_Style.Pressed = b; m_HasUserStyle = true; return *this; }
+	/// Runs `cb` when it is clicked: pressed and let go of on it, or Enter or Space while it has the focus.
 	Button& SetOnClicked(std::function<void()> cb) { m_OnClicked = std::move(cb); return *this; }
+	/// Runs `cb` after the click that follows another one closely.
+	Button& SetOnDoubleClicked(std::function<void()> cb) { m_OnDoubleClicked = std::move(cb); return *this; }
+	/// Runs `cb` when it goes down.
+	Button& SetOnPressed(std::function<void()> cb) { m_OnPressed = std::move(cb); return *this; }
+	/// Runs `cb` when it comes up again, wherever the pointer is by then; before the click, when there is one.
+	Button& SetOnReleased(std::function<void()> cb) { m_OnReleased = std::move(cb); return *this; }
+	/// Runs `cb` when the pointer comes onto it.
+	Button& SetOnHovered(std::function<void()> cb) { m_OnHovered = std::move(cb); return *this; }
+	/// Runs `cb` when the pointer leaves it.
+	Button& SetOnUnhovered(std::function<void()> cb) { m_OnUnhovered = std::move(cb); return *this; }
+	/// Runs `cb` when it gets the focus, which the Tab and arrow keys move.
+	Button& SetOnFocused(std::function<void()> cb) { m_OnFocused = std::move(cb); return *this; }
+	/// Runs `cb` when it loses the focus.
+	Button& SetOnUnfocused(std::function<void()> cb) { m_OnUnfocused = std::move(cb); return *this; }
+	/// Whether the pointer is on it.
+	bool IsHovered() const { return m_IsHovered; }
+	/// Whether it is held down.
+	bool IsPressed() const { return m_IsPressed; }
 	Button& SetCornerRadius(float r) { m_Style.CornerRadius = r; m_RadiusOverride = r; m_HasRadii = false; return *this; }
 	// Per-corner radii (TL, TR, BR, BL) - a card header rounded on top only.
 	Button& SetCornerRadii(float tl, float tr, float br, float bl) { m_Radii[0] = tl; m_Radii[1] = tr; m_Radii[2] = br; m_Radii[3] = bl; m_HasRadii = true; return *this; }
@@ -127,52 +147,65 @@ public:
 
 	Reply OnMouseEnter() override
 	{
+		if (m_IsHovered)
+			return Reply::Unhandled(); // (told again after its window forgot where the pointer was)
 		m_IsHovered = true;
-		m_HoverAnim.Play(m_HoverDuration, m_HoverEasing);
-		RequestAnimationTick();
+		Light();
+		Tell(m_OnHovered);
 		return Reply::Unhandled();
 	}
 
 	Reply OnMouseLeave() override
 	{
-		if (!m_IsHovered && !m_IsPressed)
+		if (!m_IsHovered)
 			return Reply::Unhandled();
+		// (It stays pressed: it has the mouse, and is told when it comes up.)
 		m_IsHovered = false;
-		m_IsPressed = false;
-		m_HoverAnim.Reverse();
-		RequestAnimationTick();
+		Light();
+		Tell(m_OnUnhovered);
 		return Reply::Unhandled();
 	}
 
 	Reply OnMouseButtonDown(const glm::vec2&, int button) override
 	{
 		if (button != 0) return Reply::Unhandled();
-		m_IsPressed = true;
+		Press();
 		return Reply::Handled_().CaptureMouse();
 	}
 
 	Reply OnMouseButtonUp(const glm::vec2&, int button) override
 	{
 		if (button != 0) return Reply::Unhandled();
-		if (m_IsPressed && m_IsHovered && m_OnClicked)
-			m_OnClicked();
-		m_IsPressed = false;
+		Release(m_IsHovered);
 		return Reply::Handled_().ReleaseCapture();
+	}
+
+	/// It comes up without a click.
+	void OnMouseCaptureLost() override { Release(false); }
+
+	/// Pressed, released and clicked, wherever the pointer is.
+	void OnFocusClick() override
+	{
+		Press();
+		Release(true);
 	}
 
 	void OnFocusReceived() override
 	{
-		m_IsHovered = true;
-		m_HoverAnim.Play(m_HoverDuration, m_HoverEasing);
-		RequestAnimationTick();
+		if (m_HasFocus)
+			return;
+		m_HasFocus = true;
+		Light();
+		Tell(m_OnFocused);
 	}
 
 	void OnFocusLost() override
 	{
-		m_IsHovered = false;
-		m_IsPressed = false;
-		m_HoverAnim.Reverse();
-		RequestAnimationTick();
+		if (!m_HasFocus)
+			return;
+		m_HasFocus = false;
+		Light();
+		Tell(m_OnUnfocused);
 	}
 
 	void TickAnimation(float dt) override
@@ -187,6 +220,48 @@ public:
 	void ForEachChild(std::function<void(Widget*)> fn) override { if (m_Child) fn(m_Child.get()); }
 
 private:
+	// (What is called may take the button away, so it is called last, and as
+	// a copy.)
+	static void Tell(std::function<void()> told) { if (told) told(); }
+
+	void Press()
+	{
+		if (m_IsPressed)
+			return;
+		m_IsPressed = true;
+		Tell(m_OnPressed);
+	}
+
+	void Release(bool click)
+	{
+		if (!m_IsPressed)
+			return;
+		m_IsPressed = false;
+		constexpr std::chrono::milliseconds kTwice(500);
+		const auto now = std::chrono::steady_clock::now();
+		const bool twice = click && now - m_LastClick < kTwice;
+		if (click)
+			m_LastClick = twice ? std::chrono::steady_clock::time_point{} : now; // (a third click is a first)
+		const std::function<void()> released = m_OnReleased, clicked = click ? m_OnClicked : nullptr, doubled = twice ? m_OnDoubleClicked : nullptr;
+		Tell(released);
+		Tell(clicked);
+		Tell(doubled);
+	}
+
+	// Lit while the pointer is on it or it has the focus.
+	void Light()
+	{
+		const bool lit = m_IsHovered || m_HasFocus;
+		if (lit == m_IsLit)
+			return;
+		m_IsLit = lit;
+		if (lit)
+			m_HoverAnim.Play(m_HoverDuration, m_HoverEasing);
+		else
+			m_HoverAnim.Reverse();
+		RequestAnimationTick();
+	}
+
 	float m_RadiusOverride = -1.0f;
 	float m_Radii[4] = {};
 	bool m_HasRadii = false;
@@ -194,10 +269,13 @@ private:
 	Margin m_Padding;
 	mutable ButtonStyle m_Style;
 	bool                m_HasUserStyle = false;
-	std::function<void()> m_OnClicked;
+	std::function<void()> m_OnClicked, m_OnDoubleClicked, m_OnPressed, m_OnReleased, m_OnHovered, m_OnUnhovered, m_OnFocused, m_OnUnfocused;
+	std::chrono::steady_clock::time_point m_LastClick{};
 	std::unique_ptr<Widget> m_Child;
-	mutable bool m_IsHovered = false;
+	bool m_IsHovered = false;
 	bool m_IsPressed = false;
+	bool m_HasFocus = false;
+	bool m_IsLit = false;
 
 	// Animation
 	mutable CurveSequence m_HoverAnim;

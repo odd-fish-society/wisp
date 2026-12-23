@@ -60,10 +60,12 @@ struct WindowContext
 	// Input / hover.
 	glm::vec2 MousePos{ -1, -1 };
 	glm::vec2 MouseScale{ 1, 1 };
+	bool PointerInside = true; // of the window
 	bool MouseButtonDown[8] = {};
 	std::vector<Widget*> HoverPath;
 	std::vector<Widget*> LastHoverPath;
 	Widget* CaptureWidget = nullptr;
+	int     CaptureButton = 0; // the one that took it
 
 	// Popups are window-local: they render in this window's overlay
 	// and clip to it.

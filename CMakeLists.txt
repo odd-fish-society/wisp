@@ -252,7 +252,8 @@ if(WISP_BUILD_TESTS)
     wisp_source_of(hamr https://github.com/odd-fish-society/hamr.git ${WISP_HAMR_COMMIT} WISP_HAMR_DIR WISP_HAMR_SOURCE)
 
     add_executable(wisp_tests tests/main.cpp tests/CodeModelTests.cpp tests/ContrastTests.cpp tests/DockModelTests.cpp
-        tests/FontCacheTests.cpp tests/GraphTests.cpp tests/ImmediateTests.cpp tests/LayoutTests.cpp tests/CurveModelTests.cpp)
+        tests/FontCacheTests.cpp tests/GraphTests.cpp tests/ImmediateTests.cpp tests/LayoutTests.cpp tests/CurveModelTests.cpp
+        tests/ButtonTests.cpp)
     target_include_directories(wisp_tests PRIVATE "${WISP_HAMR_SOURCE}/include")
     target_link_libraries(wisp_tests PRIVATE wisp wisp_im hearth::default_host)
     if(WISP_SANITIZE)

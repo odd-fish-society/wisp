@@ -323,6 +323,8 @@ void UIApplication::ClearSelectionHighlight()
 
 void UIApplication::OnCursorEntered(void* window, bool entered)
 {
+	if (WindowContext* ctx = GetWindowContext(window))
+		ctx->PointerInside = entered;
 	if (entered)
 	{
 		WindowContext* ctx = GetWindowContext(window);
@@ -506,10 +508,10 @@ void UIApplication::DismissPopups(WindowContext* ctx)
 	ctx->ModalPopupCount = 0;
 	ctx->TooltipShown = false;
 	m_FocusWidget = nullptr;
-	// The popup tree is gone - drop every input reference to it. HoverPath
-	// is the dangerous one: with a popup open it can hold the popup Canvas,
-	// and a same-frame mouse-up after a click-dismiss iterates it.
-	ctx->LastHoverPath.clear();
+	// The popup tree is gone, and every input reference to it with it
+	// (~Widget). What is under it stays in LastHoverPath, or it would never
+	// be told that the pointer left it. The hit path is worked out again: a
+	// same-frame mouse-up after a click-dismiss walks it.
 	ctx->HoverPath.clear();
 	// A drag in flight may hold a hit path into the popup tree - drop it
 	// or the next RouteDrag diffs against freed widgets.
@@ -553,6 +555,7 @@ void UIApplication::SetMousePosition(void* window, const glm::vec2& screenPos)
 	// The physical position divides back into the logical layout space
 	// the widget tree arranges in.
 	const float uiScale = std::max(0.25f, m_UiScale);
+	ctx->PointerInside = true;
 	ctx->MousePos = { screenPos.x * ctx->MouseScale.x / uiScale, screenPos.y * ctx->MouseScale.y / uiScale };
 	if (m_DragOp)
 	{
@@ -604,6 +607,7 @@ void UIApplication::SyncMousePositions(const glm::vec2& pointerPosition)
 		// space while the layout is the logical (the 1.5-scale
 		// "everything's off" bug).
 		const float uiScale = std::max(0.25f, m_UiScale);
+		ctx->PointerInside = true;
 		ctx->MousePos = { pos.x * ctx->MouseScale.x / uiScale, pos.y * ctx->MouseScale.y / uiScale };
 		if (m_DragOp && m_DragContext == ctx.get())
 			RouteDrag(ctx->MousePos);
@@ -872,7 +876,11 @@ bool UIApplication::OnMouseButtonDown(void* window, int button)
 		Reply reply = (*it)->OnMouseButtonDown(ToWidget(*it, ctx->MousePos), button);
 		if (reply.Handled)
 		{
-			if (reply.ShouldCaptureMouse) ctx->CaptureWidget = *it;
+			if (reply.ShouldCaptureMouse)
+			{
+				ctx->CaptureWidget = *it;
+				ctx->CaptureButton = button;
+			}
 			if (reply.ShouldSetFocus)
 			{
 				if (m_FocusWidget && m_FocusWidget != *it)
@@ -928,7 +936,8 @@ bool UIApplication::OnMouseButtonUp(void* window, int button)
 	if (target)
 	{
 		Reply reply = target->OnMouseButtonUp(ToWidget(target, ctx->MousePos), button);
-		if (reply.ShouldReleaseCapture || !reply.ShouldCaptureMouse)
+		// (Another button coming up does not take it from the one that holds it.)
+		if (reply.ShouldReleaseCapture || (!reply.ShouldCaptureMouse && (reply.Handled || button == ctx->CaptureButton)))
 			ctx->CaptureWidget = nullptr;
 		FlushPendingPopupDismiss();
 		return reply.Handled;
@@ -1196,7 +1205,8 @@ void UIApplication::StartDrag(WindowContext& ctx, const glm::vec2& pos)
 	ctx.PendingDragFactory = nullptr;
 
 	// The router owns input from here — no widget holds capture during a drag.
-	ctx.CaptureWidget = nullptr;
+	if (Widget* held = std::exchange(ctx.CaptureWidget, nullptr))
+		held->OnMouseCaptureLost();
 
 	DragPayload payload = factory ? factory() : DragPayload();
 	if (payload.Type.empty()) return;
@@ -1419,7 +1429,6 @@ void UIApplication::UpdateHover(WindowContext& ctx, const glm::vec2& screenPos)
 		if (!ctx.HoverPath.empty())
 		{
 			DiffHoverPaths(ctx);
-			ctx.LastHoverPath = ctx.HoverPath;
 			return;
 		}
 	}
@@ -1433,7 +1442,6 @@ void UIApplication::UpdateHover(WindowContext& ctx, const glm::vec2& screenPos)
 	}
 
 	DiffHoverPaths(ctx);
-	ctx.LastHoverPath = ctx.HoverPath;
 
 	// Update this window's pick candidate (cross-window fix: every window
 	// tracks its own candidate; the global mirrors the cursor's window).
@@ -1556,22 +1564,38 @@ bool UIApplication::HitTestRecursive(WindowContext& ctx, Widget* widget, const G
 
 void UIApplication::DiffHoverPaths(WindowContext& ctx)
 {
+	// What is disabled is not entered, and is left when it becomes so; one
+	// that is enabled under a resting pointer is entered then. While a widget
+	// has the mouse nothing beside it is entered.
+	const auto within = [](const Widget* widget, const Widget* of) {
+		for (; widget; widget = widget->GetParent())
+			if (widget == of) return true;
+		return false;
+	};
+	const Widget* captor = m_DragOp ? nullptr : ctx.CaptureWidget;
+	std::vector<Widget*> entered;
+	for (Widget* widget : ctx.HoverPath)
+	{
+		if (!widget->IsEnabledInTree() || (captor && !within(captor, widget) && !within(widget, captor)))
+			break;
+		entered.push_back(widget);
+	}
+
 	size_t commonLen = 0;
-	while (commonLen < ctx.LastHoverPath.size() && commonLen < ctx.HoverPath.size()
-		&& ctx.LastHoverPath[commonLen] == ctx.HoverPath[commonLen])
+	while (commonLen < ctx.LastHoverPath.size() && commonLen < entered.size()
+		&& ctx.LastHoverPath[commonLen] == entered[commonLen])
 		commonLen++;
 
-	// Iterate COPIES - the enter handlers can erase
-	// from the paths (the DismissPopupsBeyond submenu replacement's
-	// cleanup, the ClearInputReferencesTo) mid-dispatch.
-	std::vector<Widget*> lastCopy = ctx.LastHoverPath;
-	std::vector<Widget*> hoverCopy = ctx.HoverPath;
-	for (size_t i = lastCopy.size(); i > commonLen; --i)
-		lastCopy[i - 1]->OnMouseLeave();
-
-	for (size_t i = commonLen; i < hoverCopy.size(); ++i)
-		if (hoverCopy[i]->IsEnabledInTree())
-			hoverCopy[i]->OnMouseEnter();
+	// A handler can take widgets away (a submenu's row replaces the popup
+	// beside it), and those are erased from the context's path: the copies are
+	// walked, and what is not in the path any more is not entered.
+	const std::vector<Widget*> left(ctx.LastHoverPath.begin() + (std::ptrdiff_t)commonLen, ctx.LastHoverPath.end());
+	ctx.LastHoverPath = entered;
+	for (auto it = left.rbegin(); it != left.rend(); ++it)
+		(*it)->OnMouseLeave();
+	for (size_t i = commonLen; i < entered.size(); ++i)
+		if (std::find(ctx.LastHoverPath.begin(), ctx.LastHoverPath.end(), entered[i]) != ctx.LastHoverPath.end())
+			entered[i]->OnMouseEnter();
 }
 
 void UIApplication::Tick(WindowContext& ctx, uint32_t viewportWidth, uint32_t viewportHeight)
@@ -1616,10 +1640,15 @@ void UIApplication::Tick(WindowContext& ctx, uint32_t viewportWidth, uint32_t vi
 	ctx.ViewportH = viewportHeight;
 
 	// Update hover after paint
-	if (ctx.MousePos.x >= 0)
+	if (ctx.MousePos.x >= 0 && ctx.PointerInside)
 		UpdateHover(ctx, ctx.MousePos);
-	else if (m_PickMode != PickMode::None)
-		ctx.PickedWidget = nullptr;
+	else
+	{
+		ctx.HoverPath.clear();
+		DiffHoverPaths(ctx);
+		if (m_PickMode != PickMode::None)
+			ctx.PickedWidget = nullptr;
+	}
 
 	// Build focus registry for navigation (focused window only - navigation
 	// routes to the OS-focused window).
@@ -1752,10 +1781,8 @@ void UIApplication::SetFocus(Widget* widget)
 
 void UIApplication::ClickFocusedWidget()
 {
-	if (!m_FocusWidget) return;
-	glm::vec2 zero(0, 0);
-	m_FocusWidget->OnMouseButtonDown(zero, 0);
-	m_FocusWidget->OnMouseButtonUp(zero, 0);
+	if (m_FocusWidget && m_FocusWidget->IsEnabledInTree())
+		m_FocusWidget->OnFocusClick();
 }
 
 int UIApplication::PushFocusLayer(const std::string& name, FocusEntryPolicy policy)
@@ -2026,8 +2053,8 @@ void UIApplication::ResetTransientInputState(WindowContext* ctx)
 {
 	if (!ctx) ctx = GetFocusedContext();
 	if (!ctx) return;
-	ctx->LastHoverPath.clear();
-	ctx->CaptureWidget = nullptr;
+	if (Widget* held = std::exchange(ctx->CaptureWidget, nullptr))
+		held->OnMouseCaptureLost();
 	if (m_DragOp && m_DragContext == ctx)
 	{
 		m_DragOp->CurrentPath.clear();
