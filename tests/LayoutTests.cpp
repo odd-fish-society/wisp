@@ -3,6 +3,7 @@
 
 #include "Wisp/Components/Layout.h"
 #include "Wisp/Components/ScaleBox.h"
+#include "Wisp/Components/ScrollBox.h"
 
 #include "hamr/test.h"
 
@@ -168,6 +169,38 @@ namespace wisp::layout_tests {
 		layers->ArrangeChildren(kids[0].Geom, blocks);
 		CHECK(blocks[0].Geom.IsUnderLocation(seen));
 		(void)block;
+	}
+
+	TEST_CASE("wisp scroll box: a widget is brought into view, no further than it takes")
+	{
+		ScrollBox box;
+		auto line = std::make_unique<LineLayout>(true);
+		std::vector<const Widget*> rows;
+		for (int i = 0; i < 10; i++)
+			rows.push_back(line->AddChild(MakeBlock(50, 20)));
+		box.SetFitWidth(true).SetFitContent(true);
+		box.SetChild(std::move(line));
+		const auto paint = [&] {
+			box.SetCachedDesiredSize(box.ComputeDesiredSize());
+			Geometry geom;
+			geom.LocalSize = { 60, 50 };
+			DrawList list;
+			box.OnPaint({}, geom, list, 0, {});
+			return box.GetScrollY();
+		};
+		const auto shown = [&](const Widget* row) {
+			ScrollBox::Reveal(*row);
+			return paint();
+		};
+		CHECK(shown(rows[1]) == 0.0f);
+		CHECK(shown(rows[4]) == 50.0f);
+		CHECK(shown(rows[3]) == 50.0f); // it is seen already
+		CHECK(shown(rows[9]) == 150.0f);
+		CHECK(shown(rows[2]) == 40.0f);
+		// One that is gone by then is no matter.
+		box.ScrollIntoView(rows[9]);
+		box.SetChild(MakeBlock(50, 200));
+		CHECK(paint() == 40.0f);
 	}
 
 }

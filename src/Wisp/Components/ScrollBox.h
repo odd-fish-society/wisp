@@ -4,6 +4,7 @@
 #include "Wisp/StyleTokens.h"
 #include "Wisp/DrawList.h"
 #include <functional>
+#include <utility>
 
 namespace wisp {
 
@@ -27,8 +28,15 @@ public:
 	void SetScrollY(float y) { m_ScrollOffset.y = std::max(0.0f, y); }
 	float GetScrollY() const { return m_ScrollOffset.y; }
 	void ScrollToEnd() { m_ScrollOffset.y = 1.0e9f; }
-
-
+	/// Scrolls, the next time it is painted, just as far as it takes to show all of a widget inside it.
+	void ScrollIntoView(const Widget* inside) { m_Reveal = inside; }
+	/// Scrolls every scroll box the widget is in, so that it is seen.
+	static void Reveal(const Widget& widget)
+	{
+		for (Widget* parent = widget.GetParent(); parent; parent = parent->GetParent())
+			if (auto* box = dynamic_cast<ScrollBox*>(parent))
+				box->ScrollIntoView(&widget);
+	}
 
 	glm::vec2 ComputeDesiredSize() const override
 	{
@@ -64,6 +72,14 @@ public:
 		glm::vec2 contentSize = m_Child->GetCachedDesiredSize();
 		float viewH = m_CachedViewportHeight;
 		float maxScrollY = std::max(0.0f, contentSize.y - viewH);
+		if (const Widget* wanted = std::exchange(m_Reveal, nullptr))
+		{
+			ArrangedChildren now;
+			ArrangeChildren(geom, now);
+			glm::vec2 span(0.0f);
+			if (FindSpan(now, wanted, geom.LocalToAbsolute({ 0, 0 }).y, span))
+				m_ScrollOffset.y += std::min(span.x, std::max(0.0f, span.y - viewH));
+		}
 		m_ScrollOffset.y = std::max(0.0f, std::min(m_ScrollOffset.y, maxScrollY));
 		float maxScrollX = m_FitWidth ? 0.0f : std::max(0.0f, contentSize.x - geom.LocalSize.x + m_ScrollBarWidth);
 		m_ScrollOffset.x = std::max(0.0f, std::min(m_ScrollOffset.x, maxScrollX));
@@ -180,7 +196,28 @@ public:
 	void ForEachChild(std::function<void(Widget*)> fn) override { if (m_Child) fn(m_Child.get()); }
 
 private:
+	// Where a widget is from top to bottom, below `top`. Only its address is
+	// looked at: it may be gone.
+	static bool FindSpan(const ArrangedChildren& children, const Widget* wanted, float top, glm::vec2& span)
+	{
+		for (const ArrangedChild& child : children)
+		{
+			if (child.WidgetPtr == wanted)
+			{
+				span.x = child.Geom.LocalToAbsolute({ 0, 0 }).y - top;
+				span.y = span.x + child.Geom.LocalSize.y;
+				return true;
+			}
+			ArrangedChildren inside;
+			child.WidgetPtr->ArrangeChildren(child.Geom, inside);
+			if (FindSpan(inside, wanted, top, span))
+				return true;
+		}
+		return false;
+	}
+
 	std::unique_ptr<Widget> m_Child;
+	mutable const Widget* m_Reveal = nullptr;
 	mutable glm::vec2 m_ScrollOffset = { 0, 0 };
 	float m_ScrollBarWidth = 10.0f;
 	bool m_FitWidth = false;

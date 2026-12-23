@@ -1785,6 +1785,8 @@ void UIApplication::SetFocus(Widget* widget)
 		m_FocusWidget->OnFocusLost();
 	m_FocusWidget = widget;
 	m_FocusWidget->OnFocusReceived();
+	if (m_FocusVisible) // moved by the keys, perhaps to where it is not seen
+		ScrollBox::Reveal(*widget);
 }
 
 void UIApplication::ClickFocusedWidget()

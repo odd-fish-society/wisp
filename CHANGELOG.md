@@ -74,6 +74,8 @@ disabled widget (`SetEnabled(false)`) now takes no input and no focus.
 - A dock well can have its window's whole room: double-click a tab, or
   `DockState::Maximize`. The button at the end of its tabs, or a panel brought up
   in another well, ends it.
+- `ScrollBox::ScrollIntoView` and `ScrollBox::Reveal` scroll just as far as it
+  takes to show a widget. Moving the focus with Tab or the arrow keys does it.
 
 ## 0.10.0
 
