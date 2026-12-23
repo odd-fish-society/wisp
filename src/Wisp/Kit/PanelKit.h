@@ -151,7 +151,7 @@ namespace wisp::kit {
 
 	// The centred icon + title + hint block an empty panel shows.
 	inline void AddEmptyState(VerticalBox& vbox, FontCache* fc, FontHandle font, const char* icon,
-		const std::string& title, const std::string& hint, float padTop = 40.0f)
+		const std::string& title, const std::string& hint, float padTop = 40.0f, float wrapWidth = 320.0f)
 	{
 		auto add = [&](std::unique_ptr<TextBlock> w, float top) {
 			w->SetWrapMode(WrapMode::None);
@@ -171,7 +171,7 @@ namespace wisp::kit {
 			auto text = std::make_unique<TextBlock>(fc, font, tokens::FontSmall, hint, tokens::TextMuted);
 			text->SetWrapMode(WrapMode::Word);
 			text->SetAutoWrap(false);
-			text->SetWrapWidth(320.0f); // fewer one-word last lines
+			text->SetWrapWidth(wrapWidth); // fewer one-word last lines
 			auto slot = vbox.AddSlot();
 			slot.HAlign(HAlign::Center);
 			slot.Data.PaddingTop = 4.0f;
